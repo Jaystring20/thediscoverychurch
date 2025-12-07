@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { format, parseISO, isSameDay } from "date-fns";
-import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles } from "lucide-react";
+import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles, Filter } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranch } from "@/contexts/BranchContext";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
@@ -11,6 +12,13 @@ import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
 import type { Tables } from "@/integrations/supabase/types";
 import eventsConference from "@/assets/events-conference.jpg";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Event = Tables<"events"> & {
   branches?: { name: string } | null;
@@ -19,12 +27,14 @@ type Event = Tables<"events"> & {
 
 const Events = () => {
   const { user } = useAuth();
+  const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
   const [events, setEvents] = useState<Event[]>([]);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
   const [loading, setLoading] = useState(true);
   const [userRsvps, setUserRsvps] = useState<string[]>([]);
   const [rsvpLoading, setRsvpLoading] = useState<string | null>(null);
+  const [branchFilter, setBranchFilter] = useState<string>("all");
 
   useEffect(() => {
     fetchEvents();
@@ -100,9 +110,21 @@ const Events = () => {
   };
 
   const eventDates = events.map((e) => parseISO(e.start_date));
-  const filteredEvents = selectedDate
-    ? events.filter((e) => isSameDay(parseISO(e.start_date), selectedDate))
-    : events;
+  
+  // Filter events by selected date and branch
+  const filteredEvents = events
+    .filter((e) => !selectedDate || isSameDay(parseISO(e.start_date), selectedDate))
+    .filter((e) => branchFilter === "all" || e.branch_id === branchFilter)
+    // Sort user's branch events first
+    .sort((a, b) => {
+      if (userBranch) {
+        const aIsUserBranch = a.branch_id === userBranch.id;
+        const bIsUserBranch = b.branch_id === userBranch.id;
+        if (aIsUserBranch && !bIsUserBranch) return -1;
+        if (!aIsUserBranch && bIsUserBranch) return 1;
+      }
+      return 0;
+    });
 
   const featuredEvents = events.filter((e) => e.is_featured);
 
@@ -227,8 +249,34 @@ const Events = () => {
                   className="w-full mt-2 rounded-xl"
                   onClick={() => setSelectedDate(undefined)}
                 >
-                  Show All Events
+                  Show All Dates
                 </Button>
+              </motion.div>
+
+              {/* Branch Filter */}
+              <motion.div
+                className="sticky top-[420px] glass-card-strong rounded-2xl p-4 mt-4"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 }}
+              >
+                <div className="flex items-center gap-2 mb-3">
+                  <Filter className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-medium">Filter by Branch</span>
+                </div>
+                <Select value={branchFilter} onValueChange={setBranchFilter}>
+                  <SelectTrigger className="rounded-xl">
+                    <SelectValue placeholder="All branches" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Branches</SelectItem>
+                    {allBranches.map((branch) => (
+                      <SelectItem key={branch.id} value={branch.id}>
+                        {branch.name} {userBranch?.id === branch.id && "(Your Branch)"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </motion.div>
             </div>
 

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Mail, Lock, User, Loader2, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Loader2, ArrowLeft, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,14 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/ui/Logo";
 import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const signInSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -23,6 +31,7 @@ const signUpSchema = z.object({
   email: z.string().email("Please enter a valid email"),
   password: z.string().min(6, "Password must be at least 6 characters"),
   confirmPassword: z.string(),
+  branchId: z.string().min(1, "Please select your branch"),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
   path: ["confirmPassword"],
@@ -31,10 +40,17 @@ const signUpSchema = z.object({
 type SignInFormData = z.infer<typeof signInSchema>;
 type SignUpFormData = z.infer<typeof signUpSchema>;
 
+type Branch = {
+  id: string;
+  name: string;
+  location: string;
+};
+
 export default function Auth() {
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [branches, setBranches] = useState<Branch[]>([]);
   const navigate = useNavigate();
   const { user, signIn, signUp } = useAuth();
   const { toast } = useToast();
@@ -45,6 +61,22 @@ export default function Auth() {
     }
   }, [user, navigate]);
 
+  // Fetch branches for the dropdown
+  useEffect(() => {
+    const fetchBranches = async () => {
+      const { data } = await supabase
+        .from("branches")
+        .select("id, name, location")
+        .order("name");
+      
+      if (data) {
+        setBranches(data);
+      }
+    };
+
+    fetchBranches();
+  }, []);
+
   const signInForm = useForm<SignInFormData>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: "", password: "" },
@@ -52,7 +84,7 @@ export default function Auth() {
 
   const signUpForm = useForm<SignUpFormData>({
     resolver: zodResolver(signUpSchema),
-    defaultValues: { fullName: "", email: "", password: "", confirmPassword: "" },
+    defaultValues: { fullName: "", email: "", password: "", confirmPassword: "", branchId: "" },
   });
 
   const handleSignIn = async (data: SignInFormData) => {
@@ -79,7 +111,7 @@ export default function Auth() {
 
   const handleSignUp = async (data: SignUpFormData) => {
     setIsLoading(true);
-    const { error } = await signUp(data.email, data.password, data.fullName);
+    const { error } = await signUp(data.email, data.password, data.fullName, data.branchId);
     setIsLoading(false);
 
     if (error) {
@@ -99,6 +131,15 @@ export default function Auth() {
       });
       navigate("/");
     }
+  };
+
+  // Get a friendly location label for each branch
+  const getBranchLabel = (branch: Branch) => {
+    if (branch.name === "Lagos") return "Lagos (Maryland)";
+    if (branch.name === "UI (University of Ibadan)") return "UI (Ibadan)";
+    if (branch.name === "Bodija") return "Bodija (Ibadan)";
+    if (branch.name === "Ring Road") return "Ring Road (Ibadan)";
+    return branch.name;
   };
 
   return (
@@ -297,6 +338,32 @@ export default function Auth() {
                 </div>
                 {signUpForm.formState.errors.email && (
                   <p className="text-sm text-destructive">{signUpForm.formState.errors.email.message}</p>
+                )}
+              </div>
+
+              {/* Branch Selection */}
+              <div className="space-y-2">
+                <Label htmlFor="signup-branch">Your Branch</Label>
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground z-10 pointer-events-none" />
+                  <Select
+                    onValueChange={(value) => signUpForm.setValue("branchId", value)}
+                    defaultValue={signUpForm.getValues("branchId")}
+                  >
+                    <SelectTrigger className="pl-10 h-10">
+                      <SelectValue placeholder="Select your branch" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {branches.map((branch) => (
+                        <SelectItem key={branch.id} value={branch.id}>
+                          {getBranchLabel(branch)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                {signUpForm.formState.errors.branchId && (
+                  <p className="text-sm text-destructive">{signUpForm.formState.errors.branchId.message}</p>
                 )}
               </div>
 

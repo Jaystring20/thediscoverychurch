@@ -11,9 +11,11 @@ import {
   Smile,
   Pin,
   Sparkles,
+  Filter,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranch } from "@/contexts/BranchContext";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -22,6 +24,13 @@ import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
 import type { Tables } from "@/integrations/supabase/types";
 import testimonyMoment from "@/assets/testimony-moment.jpg";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Post = Tables<"posts"> & {
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
@@ -29,12 +38,14 @@ type Post = Tables<"posts"> & {
 
 const Feed = () => {
   const { user } = useAuth();
+  const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
   const [posts, setPosts] = useState<Post[]>([]);
   const [newPost, setNewPost] = useState("");
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
+  const [branchFilter, setBranchFilter] = useState<string>("all");
 
   useEffect(() => {
     fetchPosts();
@@ -174,6 +185,19 @@ const Feed = () => {
     }
   };
 
+  // Filter posts by branch and sort user's branch first
+  const filteredPosts = posts
+    .filter((p) => branchFilter === "all" || p.branch_id === branchFilter)
+    .sort((a, b) => {
+      if (userBranch) {
+        const aIsUserBranch = a.branch_id === userBranch.id;
+        const bIsUserBranch = b.branch_id === userBranch.id;
+        if (aIsUserBranch && !bIsUserBranch) return -1;
+        if (!aIsUserBranch && bIsUserBranch) return 1;
+      }
+      return 0;
+    });
+
   return (
     <MainLayout>
       <div className="min-h-screen bg-background">
@@ -284,6 +308,32 @@ const Feed = () => {
             </motion.div>
           )}
 
+          {/* Branch Filter */}
+          <motion.div 
+            className="mb-6"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Filter className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Filter by Branch</span>
+            </div>
+            <Select value={branchFilter} onValueChange={setBranchFilter}>
+              <SelectTrigger className="rounded-xl glass-card">
+                <SelectValue placeholder="All branches" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Branches</SelectItem>
+                {allBranches.map((branch) => (
+                  <SelectItem key={branch.id} value={branch.id}>
+                    {branch.name} {userBranch?.id === branch.id && "(Your Branch)"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </motion.div>
+
           {/* Posts */}
           {loading ? (
             <div className="space-y-4">
@@ -291,7 +341,7 @@ const Feed = () => {
                 <div key={i} className="h-48 rounded-3xl glass-card animate-pulse" />
               ))}
             </div>
-          ) : posts.length === 0 ? (
+          ) : filteredPosts.length === 0 ? (
             <motion.div 
               className="text-center py-16 glass-card rounded-3xl"
               initial={{ opacity: 0 }}
@@ -306,7 +356,7 @@ const Feed = () => {
           ) : (
             <AnimatePresence>
               <div className="space-y-4">
-                {posts.map((post, index) => {
+                {filteredPosts.map((post, index) => {
                   const isLiked = likedPosts.includes(post.id);
 
                   return (
