@@ -73,16 +73,36 @@ export const UpcomingEventsPreview = () => {
             {events?.map((event, index) => (
               <motion.div
                 key={event.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 50, rotateY: -15 }}
+                whileInView={{ opacity: 1, y: 0, rotateY: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1, duration: 0.5 }}
+                transition={{ delay: index * 0.15, duration: 0.6, type: "spring" }}
               >
                 <motion.div
-                  className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl p-6 overflow-hidden"
-                  whileHover={{ y: -8, scale: 1.02 }}
-                  transition={{ type: "spring", stiffness: 300 }}
+                  className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl p-6 overflow-hidden cursor-pointer"
+                  whileHover={{ 
+                    y: -12, 
+                    scale: 1.03,
+                    boxShadow: "0 25px 50px -12px hsl(var(--primary) / 0.25)",
+                  }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: "spring", stiffness: 400, damping: 25 }}
                 >
+                  {/* Animated border */}
+                  <motion.div 
+                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"
+                    style={{
+                      background: "linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)))",
+                      backgroundSize: "300% 300%",
+                      padding: "2px",
+                    }}
+                    animate={{
+                      backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+                    }}
+                    transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
+                  />
+                  <div className="absolute inset-[2px] bg-card rounded-2xl" />
+                  
                   {/* Glow effect */}
                   <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                   

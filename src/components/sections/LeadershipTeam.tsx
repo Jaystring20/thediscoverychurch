@@ -74,15 +74,20 @@ export const LeadershipTeam = () => {
           {leaders.map((leader, index) => (
             <motion.div
               key={leader.name}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 50, scale: 0.9, rotateY: -10 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1, rotateY: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.1, duration: 0.5 }}
+              transition={{ delay: index * 0.15, duration: 0.6, type: "spring", stiffness: 100 }}
             >
               <motion.div
-                className="group relative"
-                whileHover={{ y: -10 }}
-                transition={{ type: "spring", stiffness: 300 }}
+                className="group relative cursor-pointer"
+                whileHover={{ 
+                  y: -15, 
+                  rotateY: 5,
+                  z: 50,
+                }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
                 {/* Image Container */}
                 <div className="relative mb-6 rounded-2xl overflow-hidden">

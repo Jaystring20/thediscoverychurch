@@ -73,22 +73,29 @@ export const LatestSermonsSection = () => {
             {sermons?.map((sermon, index) => (
               <motion.div
                 key={sermon.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 40, scale: 0.9 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1, duration: 0.5 }}
+                transition={{ delay: index * 0.12, duration: 0.5, type: "spring" }}
               >
                 <motion.div
-                  className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden"
-                  whileHover={{ y: -8 }}
-                  transition={{ type: "spring", stiffness: 300 }}
+                  className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden cursor-pointer"
+                  whileHover={{ 
+                    y: -10, 
+                    rotateY: 5,
+                    boxShadow: "0 30px 60px -15px hsl(var(--secondary) / 0.3)",
+                  }}
+                  whileTap={{ scale: 0.97 }}
+                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 >
                   {/* Thumbnail */}
                   <div className="relative h-48 overflow-hidden">
-                    <img 
+                    <motion.img 
                       src={sermon.thumbnail_url || testimonyImg} 
                       alt={sermon.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      className="w-full h-full object-cover"
+                      whileHover={{ scale: 1.15 }}
+                      transition={{ duration: 0.6 }}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
                     

@@ -71,18 +71,22 @@ export const FAQSection = () => {
           {faqs.map((faq, index) => (
             <motion.div
               key={index}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, x: index % 2 === 0 ? -30 : 30, y: 20 }}
+              whileInView={{ opacity: 1, x: 0, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.05, duration: 0.4 }}
+              transition={{ delay: index * 0.08, duration: 0.5, type: "spring" }}
             >
               <motion.div
                 className={`bg-card/40 backdrop-blur-xl border rounded-2xl overflow-hidden transition-all duration-300 ${
                   openIndex === index 
-                    ? 'border-primary/30 shadow-lg shadow-primary/5' 
+                    ? 'border-primary/30 shadow-lg shadow-primary/10' 
                     : 'border-border/50 hover:border-primary/20'
                 }`}
-                whileHover={{ scale: openIndex === index ? 1 : 1.01 }}
+                whileHover={{ 
+                  scale: openIndex === index ? 1 : 1.02,
+                  boxShadow: "0 20px 40px -15px hsl(var(--accent) / 0.2)",
+                }}
+                whileTap={{ scale: 0.98 }}
               >
                 <button
                   onClick={() => setOpenIndex(openIndex === index ? null : index)}
