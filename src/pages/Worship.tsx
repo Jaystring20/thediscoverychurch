@@ -11,14 +11,14 @@ import { YouTubeEmbed } from "@/components/ui/YouTubeEmbed";
 import type { Tables } from "@/integrations/supabase/types";
 import heroWorship from "@/assets/hero-worship.jpg";
 
-// Featured videos from The Discovery YouTube channels
+// Featured videos from AVALANCHE 2025 Conference
 const featuredVideos = [
-  { id: "hwvcYe7o_yE", title: "The Discovery Lagos", channel: "Lagos" },
-  { id: "rrdqz21I6zo", title: "The Discovery Global", channel: "Global" },
-  { id: "zz-BYQ0aV8M", title: "The Discovery Message", channel: "Global" },
-  { id: "TxJCJ9dBDlw", title: "The Discovery Teaching", channel: "Lagos" },
-  { id: "awXGOfrvHUE", title: "The Discovery Worship", channel: "Global" },
-  { id: "0z3YGoM2jyg", title: "The Discovery Community", channel: "Lagos" },
+  { id: "hwvcYe7o_yE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
+  { id: "rrdqz21I6zo", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
+  { id: "zz-BYQ0aV8M", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
+  { id: "TxJCJ9dBDlw", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
+  { id: "awXGOfrvHUE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
+  { id: "0z3YGoM2jyg", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
 ];
 
 type Sermon = Tables<"sermons">;
@@ -192,11 +192,11 @@ const Worship = () => {
             >
               <h2 className="text-2xl font-display font-bold mb-2 flex items-center gap-2">
                 <span className="w-2 h-8 bg-gradient-to-b from-secondary to-accent rounded-full" />
-                Featured from Our Channels
+                AVALANCHE 2025 Conference
               </h2>
               <p className="text-muted-foreground flex items-center gap-2">
                 <Youtube className="h-4 w-4 text-red-500" />
-                Watch the latest from The Discovery Lagos & Global
+                Watch sessions from AVALANCHE 2025
               </p>
             </motion.div>
 
