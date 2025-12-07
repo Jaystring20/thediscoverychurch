@@ -167,7 +167,7 @@ const Index = () => {
               transition={{ delay: 0.8 }}
             >
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button asChild size="lg" className="group text-lg px-8 py-6 rounded-full bg-primary hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300">
+                <Button asChild size="lg" className="group text-lg px-8 py-6 rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 hover:shadow-xl hover:shadow-highlight/30 transition-all duration-300">
                   <a href="#branches">
                     Explore Branches
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-2 transition-transform" />
@@ -175,7 +175,7 @@ const Index = () => {
                 </Button>
               </motion.div>
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full border-primary/30 hover:border-primary hover:bg-primary/5 transition-all">
+                <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full border-highlight/40 text-foreground hover:border-highlight hover:bg-highlight/10 transition-all">
                   <Link to="/communities">
                     Find Your Community
                   </Link>
@@ -191,8 +191,8 @@ const Index = () => {
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
             >
-              <a href="#branches" className="p-3 rounded-full border border-primary/20 hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer">
-                <ChevronDown className="h-6 w-6 text-primary" />
+              <a href="#branches" className="p-3 rounded-full border border-highlight/30 hover:border-highlight hover:bg-highlight/10 transition-all cursor-pointer">
+                <ChevronDown className="h-6 w-6 text-highlight" />
               </a>
             </motion.div>
           </motion.div>
@@ -232,8 +232,6 @@ const Index = () => {
         </div>
       </section>
 
-      {/* Branches Map Section */}
-      <BranchesMapSection />
 
       {/* Features Grid with Images */}
       <section className="py-24 relative">
@@ -374,7 +372,7 @@ const Index = () => {
                 and group discipleship that challenges, encourages, and equips you to live 
                 out your faith boldly.
               </p>
-              <Button asChild size="lg" className="rounded-full group glow-lime">
+              <Button asChild size="lg" className="rounded-full group bg-highlight text-highlight-foreground hover:bg-highlight/90 glow-lime">
                 <Link to="/communities">
                   Connect with a Discipler
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
@@ -417,6 +415,9 @@ const Index = () => {
           </div>
         </div>
       </section>
+
+      {/* Branches Map Section */}
+      <BranchesMapSection />
 
       {/* CTA Section */}
       <section className="py-32 relative overflow-hidden">
@@ -462,7 +463,7 @@ const Index = () => {
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
               Join The Discovery Movement Today
             </p>
-            <Button asChild size="lg" className="group text-lg px-10 py-7 rounded-full glow-lime">
+            <Button asChild size="lg" className="group text-lg px-10 py-7 rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 glow-lime">
               <Link to="/auth">
                 <Sparkles className="mr-2 h-5 w-5" />
                 Get Started Now
