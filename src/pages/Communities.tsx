@@ -1,0 +1,265 @@
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import { Users, MapPin, Clock, Calendar, Search, UserPlus } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { MainLayout } from "@/components/layout/MainLayout";
+import type { Tables } from "@/integrations/supabase/types";
+
+type Community = Tables<"missional_communities"> & {
+  branches?: { name: string } | null;
+  community_members?: { count: number }[];
+};
+
+const Communities = () => {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [communities, setCommunities] = useState<Community[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [joiningId, setJoiningId] = useState<string | null>(null);
+  const [userCommunities, setUserCommunities] = useState<string[]>([]);
+
+  useEffect(() => {
+    fetchCommunities();
+    if (user) fetchUserCommunities();
+  }, [user]);
+
+  const fetchCommunities = async () => {
+    const { data } = await supabase
+      .from("missional_communities")
+      .select(`
+        *,
+        branches (name),
+        community_members (count)
+      `)
+      .eq("is_active", true)
+      .order("name");
+
+    if (data) setCommunities(data);
+    setLoading(false);
+  };
+
+  const fetchUserCommunities = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("community_members")
+      .select("community_id")
+      .eq("user_id", user.id);
+
+    if (data) setUserCommunities(data.map((m) => m.community_id));
+  };
+
+  const handleJoin = async (communityId: string) => {
+    if (!user) {
+      toast({
+        title: "Sign in required",
+        description: "Please sign in to join a community",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setJoiningId(communityId);
+    const { error } = await supabase.from("community_members").insert({
+      community_id: communityId,
+      user_id: user.id,
+    });
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to join community",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Welcome!",
+        description: "You've joined the community",
+      });
+      setUserCommunities([...userCommunities, communityId]);
+    }
+    setJoiningId(null);
+  };
+
+  const handleLeave = async (communityId: string) => {
+    if (!user) return;
+
+    const { error } = await supabase
+      .from("community_members")
+      .delete()
+      .eq("community_id", communityId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      toast({
+        title: "Error",
+        description: "Failed to leave community",
+        variant: "destructive",
+      });
+    } else {
+      toast({
+        title: "Left community",
+        description: "You've left the community",
+      });
+      setUserCommunities(userCommunities.filter((id) => id !== communityId));
+    }
+  };
+
+  const filteredCommunities = communities.filter(
+    (c) =>
+      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      c.location?.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  return (
+    <MainLayout>
+      <div className="min-h-screen bg-background">
+        {/* Header */}
+        <section className="py-12 bg-gradient-to-br from-secondary/10 via-background to-primary/10">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-center"
+            >
+              <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
+                Missional <span className="gradient-text">Communities</span>
+              </h1>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Join a community of believers doing life together through Prayer, Praise, Evangelism, Giving, and Going (PPEGG)
+              </p>
+            </motion.div>
+          </div>
+        </section>
+
+        <div className="container mx-auto px-4 py-8">
+          {/* Search */}
+          <div className="max-w-md mx-auto mb-8">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search communities..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+          </div>
+
+          {/* Communities Grid */}
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div
+                  key={i}
+                  className="h-64 rounded-2xl bg-muted animate-pulse"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredCommunities.map((community, index) => {
+                const memberCount = community.community_members?.[0]?.count || 0;
+                const isMember = userCommunities.includes(community.id);
+
+                return (
+                  <motion.div
+                    key={community.id}
+                    initial={{ opacity: 0, y: 30 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: index * 0.05 }}
+                    className="glass-card rounded-2xl overflow-hidden border border-border hover:shadow-lg transition-all hover:-translate-y-1"
+                  >
+                    {community.image_url ? (
+                      <img
+                        src={community.image_url}
+                        alt={community.name}
+                        className="w-full h-40 object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+                        <Users className="h-16 w-16 text-primary/50" />
+                      </div>
+                    )}
+
+                    <div className="p-5">
+                      <div className="flex items-start justify-between mb-2">
+                        <h3 className="font-display font-bold text-lg">
+                          {community.name}
+                        </h3>
+                        <Badge variant="outline" className="text-xs">
+                          {community.branches?.name}
+                        </Badge>
+                      </div>
+
+                      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                        {community.description || "Join us for fellowship and community life"}
+                      </p>
+
+                      <div className="space-y-2 text-sm text-muted-foreground mb-4">
+                        {community.meeting_day && (
+                          <p className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4" />
+                            {community.meeting_day}
+                            {community.meeting_time && ` at ${community.meeting_time}`}
+                          </p>
+                        )}
+                        {community.location && (
+                          <p className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4" />
+                            {community.location}
+                          </p>
+                        )}
+                        <p className="flex items-center gap-2">
+                          <Users className="h-4 w-4" />
+                          {memberCount} / {community.max_members || 12} members
+                        </p>
+                      </div>
+
+                      {isMember ? (
+                        <Button
+                          variant="outline"
+                          className="w-full"
+                          onClick={() => handleLeave(community.id)}
+                        >
+                          Leave Community
+                        </Button>
+                      ) : (
+                        <Button
+                          className="w-full"
+                          onClick={() => handleJoin(community.id)}
+                          disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
+                        >
+                          <UserPlus className="h-4 w-4 mr-2" />
+                          {memberCount >= (community.max_members || 12) ? "Full" : "Join Community"}
+                        </Button>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
+
+          {filteredCommunities.length === 0 && !loading && (
+            <div className="text-center py-16">
+              <Users className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-xl font-semibold mb-2">No communities found</h3>
+              <p className="text-muted-foreground">
+                Try adjusting your search or check back later
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    </MainLayout>
+  );
+};
+
+export default Communities;
