@@ -8,6 +8,7 @@ import Communities from "@/pages/Communities";
 import Events from "@/pages/Events";
 import Worship from "@/pages/Worship";
 import Feed from "@/pages/Feed";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import NotFound from "@/pages/NotFound";
 
 export const AnimatedRoutes = () => {
@@ -69,6 +70,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <Feed />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/privacy"
+          element={
+            <PageTransition>
+              <PrivacyPolicy />
             </PageTransition>
           }
         />
