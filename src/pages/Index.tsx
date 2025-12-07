@@ -16,6 +16,15 @@ import {
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { BranchesMapSection } from "@/components/sections/BranchesMapSection";
+import { LiveStreamBanner } from "@/components/sections/LiveStreamBanner";
+import { UpcomingEventsPreview } from "@/components/sections/UpcomingEventsPreview";
+import { FeaturedEventSection } from "@/components/sections/FeaturedEventSection";
+import { LatestSermonsSection } from "@/components/sections/LatestSermonsSection";
+import { TestimonialsCarousel } from "@/components/sections/TestimonialsCarousel";
+import { SocialProofStats } from "@/components/sections/SocialProofStats";
+import { LeadershipTeam } from "@/components/sections/LeadershipTeam";
+import { FAQSection } from "@/components/sections/FAQSection";
+import { NewsletterSection } from "@/components/sections/NewsletterSection";
 import heroWorship from "@/assets/hero-worship.jpg";
 import communityFellowship from "@/assets/community-fellowship.jpg";
 import eventsConference from "@/assets/events-conference.jpg";
@@ -199,6 +208,9 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Live Stream Banner */}
+      <LiveStreamBanner />
+
       {/* Movement Section with Glassmorphism */}
       <section className="py-24 relative overflow-hidden particles-container">
         <div className="absolute inset-0 discovery-pattern" />
@@ -232,6 +244,11 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Upcoming Events Preview */}
+      <UpcomingEventsPreview />
+
+      {/* Featured Event */}
+      <FeaturedEventSection />
 
       {/* Features Grid with Images */}
       <section className="py-24 relative">
@@ -416,8 +433,26 @@ const Index = () => {
         </div>
       </section>
 
+      {/* Latest Sermons */}
+      <LatestSermonsSection />
+
+      {/* Testimonials */}
+      <TestimonialsCarousel />
+
+      {/* Social Proof Stats */}
+      <SocialProofStats />
+
+      {/* Leadership Team */}
+      <LeadershipTeam />
+
+      {/* FAQ Section */}
+      <FAQSection />
+
       {/* Branches Map Section */}
       <BranchesMapSection />
+
+      {/* Newsletter Section */}
+      <NewsletterSection />
 
       {/* CTA Section */}
       <section className="py-32 relative overflow-hidden">
