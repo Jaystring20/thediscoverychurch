@@ -40,16 +40,29 @@ const Feed = () => {
   }, [user]);
 
   const fetchPosts = async () => {
-    const { data } = await supabase
+    // Fetch posts first
+    const { data: postsData } = await supabase
       .from("posts")
-      .select(`
-        *,
-        profiles (full_name, avatar_url)
-      `)
+      .select("*")
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false });
 
-    if (data) setPosts(data);
+    if (postsData) {
+      // Fetch author profiles using security definer function
+      const postsWithProfiles = await Promise.all(
+        postsData.map(async (post) => {
+          const { data: profileData } = await supabase
+            .rpc("get_public_profile", { profile_id: post.author_id });
+          
+          const profile = profileData?.[0] || null;
+          return {
+            ...post,
+            profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null,
+          };
+        })
+      );
+      setPosts(postsWithProfiles);
+    }
     setLoading(false);
   };
 
@@ -73,7 +86,7 @@ const Feed = () => {
         content: newPost,
         author_id: user.id,
       })
-      .select(`*, profiles (full_name, avatar_url)`)
+      .select("*")
       .single();
 
     if (error) {
@@ -83,7 +96,16 @@ const Feed = () => {
         variant: "destructive",
       });
     } else if (data) {
-      setPosts([data, ...posts]);
+      // Fetch the user's own profile for display
+      const { data: profileData } = await supabase
+        .rpc("get_public_profile", { profile_id: user.id });
+      
+      const profile = profileData?.[0] || null;
+      const postWithProfile = {
+        ...data,
+        profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null,
+      };
+      setPosts([postWithProfile, ...posts]);
       setNewPost("");
       toast({ title: "Posted!" });
     }
