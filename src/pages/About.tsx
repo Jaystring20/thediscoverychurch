@@ -153,21 +153,26 @@ const About = () => {
     },
   };
 
-  const letterVariants = {
-    hidden: { opacity: 0, y: 50 },
+  const wordVariants = {
+    hidden: { opacity: 0, y: 40, filter: "blur(10px)" },
     visible: (i: number) => ({
       opacity: 1,
       y: 0,
+      filter: "blur(0px)",
       transition: {
-        delay: i * 0.03,
-        type: "spring",
-        stiffness: 150,
-        damping: 12,
+        delay: 0.4 + i * 0.12,
+        duration: 0.6,
+        ease: [0.25, 0.46, 0.45, 0.94],
       },
     }),
   };
 
-  const headingText = "An Authentic Church Community";
+  const headingWords = [
+    { text: "An", highlight: false },
+    { text: "Authentic", highlight: false },
+    { text: "Church", highlight: true },
+    { text: "Community", highlight: true },
+  ];
 
   return (
     <MainLayout>
@@ -276,28 +281,28 @@ const About = () => {
               </motion.span>
             </motion.span>
 
-            {/* Animated heading with letter-by-letter reveal */}
-            <motion.h1
-              className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-bold mb-10 tracking-tight leading-[1.1]"
-              variants={itemVariants}
-            >
-              <span className="block overflow-hidden">
-                {headingText.split("").map((char, i) => (
+            {/* Animated heading with word reveal */}
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-bold mb-10 tracking-tight leading-[1.1]">
+              <span className="flex flex-wrap justify-center gap-x-4 md:gap-x-6">
+                {headingWords.map((word, i) => (
                   <motion.span
                     key={i}
-                    className={char === "A" && i > 3 ? "text-primary" : char === "C" && i > 10 ? "text-primary" : ""}
+                    className={`inline-block ${word.highlight ? "text-primary" : ""}`}
                     custom={i}
-                    variants={letterVariants}
+                    variants={wordVariants}
                     initial="hidden"
                     animate="visible"
-                    style={{ display: "inline-block" }}
-                    whileHover={{ scale: 1.2, color: "hsl(var(--highlight))" }}
+                    whileHover={{ 
+                      scale: 1.05, 
+                      color: "hsl(var(--highlight))",
+                      transition: { duration: 0.2 }
+                    }}
                   >
-                    {char === " " ? "\u00A0" : char}
+                    {word.text}
                   </motion.span>
                 ))}
               </span>
-            </motion.h1>
+            </h1>
 
             {/* Subtitle with word highlighting */}
             <motion.p
