@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart } from "lucide-react";
+import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useBranch } from "@/contexts/BranchContext";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +11,13 @@ import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
 import type { Tables } from "@/integrations/supabase/types";
 import communityFellowship from "@/assets/community-fellowship.jpg";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Community = Tables<"missional_communities"> & {
   branches?: { name: string } | null;
@@ -18,12 +26,14 @@ type Community = Tables<"missional_communities"> & {
 
 const Communities = () => {
   const { user } = useAuth();
+  const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
   const [communities, setCommunities] = useState<Community[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [userCommunities, setUserCommunities] = useState<string[]>([]);
+  const [branchFilter, setBranchFilter] = useState<string>("all");
 
   useEffect(() => {
     fetchCommunities();
@@ -111,12 +121,24 @@ const Communities = () => {
     }
   };
 
-  const filteredCommunities = communities.filter(
-    (c) =>
-      c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      c.location?.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredCommunities = communities
+    .filter(
+      (c) =>
+        c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        c.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        c.location?.toLowerCase().includes(searchQuery.toLowerCase())
+    )
+    .filter((c) => branchFilter === "all" || c.branch_id === branchFilter)
+    // Sort user's branch communities first
+    .sort((a, b) => {
+      if (userBranch) {
+        const aIsUserBranch = a.branch_id === userBranch.id;
+        const bIsUserBranch = b.branch_id === userBranch.id;
+        if (aIsUserBranch && !bIsUserBranch) return -1;
+        if (!aIsUserBranch && bIsUserBranch) return 1;
+      }
+      return 0;
+    });
 
   return (
     <MainLayout>
@@ -170,9 +192,8 @@ const Communities = () => {
         </section>
 
         <div className="container mx-auto px-4 py-8">
-          {/* Search */}
           <motion.div 
-            className="max-w-md mx-auto mb-12"
+            className="max-w-md mx-auto mb-8"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
@@ -185,6 +206,32 @@ const Communities = () => {
                 className="pl-12 h-14 bg-background/50 border-border/50 rounded-2xl glass-card"
               />
             </div>
+          </motion.div>
+
+          {/* Branch Filter */}
+          <motion.div 
+            className="max-w-xs mx-auto mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Filter className="h-4 w-4 text-primary" />
+              <span className="text-sm font-medium">Filter by Branch</span>
+            </div>
+            <Select value={branchFilter} onValueChange={setBranchFilter}>
+              <SelectTrigger className="rounded-xl glass-card">
+                <SelectValue placeholder="All branches" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Branches</SelectItem>
+                {allBranches.map((branch) => (
+                  <SelectItem key={branch.id} value={branch.id}>
+                    {branch.name} {userBranch?.id === branch.id && "(Your Branch)"}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </motion.div>
 
           {/* Communities Grid */}
