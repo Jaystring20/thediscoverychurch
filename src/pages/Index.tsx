@@ -29,6 +29,7 @@ import { SocialProofStats } from "@/components/sections/SocialProofStats";
 import { LeadershipTeam } from "@/components/sections/LeadershipTeam";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { NewsletterSection } from "@/components/sections/NewsletterSection";
+import { AboutPreviewSection } from "@/components/sections/AboutPreviewSection";
 import heroWorship from "@/assets/hero-worship.jpg";
 import communityFellowship from "@/assets/community-fellowship.jpg";
 import eventsConference from "@/assets/events-conference.jpg";
@@ -253,6 +254,9 @@ const Index = () => {
 
       {/* Live Stream Banner */}
       <LiveStreamBanner />
+
+      {/* About Preview Section */}
+      <AboutPreviewSection />
 
       {/* Movement Section with Glassmorphism */}
       <section className="py-24 relative overflow-hidden particles-container">
