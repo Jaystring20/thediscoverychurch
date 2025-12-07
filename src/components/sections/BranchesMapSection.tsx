@@ -71,10 +71,11 @@ export function BranchesMapSection() {
       // Create custom marker element
       const markerEl = document.createElement("div");
       markerEl.className = "branch-marker";
+      markerEl.style.cssText = "cursor: pointer; position: relative;";
       markerEl.innerHTML = `
-        <div class="relative group cursor-pointer">
-          <div class="w-4 h-4 rounded-full bg-primary animate-ping absolute"></div>
-          <div class="w-4 h-4 rounded-full bg-primary relative z-10 border-2 border-primary-foreground shadow-lg"></div>
+        <div style="position: relative; cursor: pointer;">
+          <div style="width: 20px; height: 20px; border-radius: 50%; background: hsl(75, 100%, 46%); animation: ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; position: absolute; opacity: 0.75;"></div>
+          <div style="width: 20px; height: 20px; border-radius: 50%; background: hsl(75, 100%, 46%); position: relative; z-index: 10; border: 3px solid white; box-shadow: 0 4px 14px rgba(0,0,0,0.3);"></div>
         </div>
       `;
 
@@ -183,6 +184,12 @@ export function BranchesMapSection() {
 
       {/* Custom styles for map markers */}
       <style>{`
+        @keyframes ping {
+          75%, 100% {
+            transform: scale(2);
+            opacity: 0;
+          }
+        }
         .branch-marker {
           cursor: pointer;
         }
@@ -206,9 +213,6 @@ export function BranchesMapSection() {
         }
         .mapboxgl-ctrl-group button:hover {
           background: hsl(var(--muted)) !important;
-        }
-        .mapboxgl-ctrl-group button span {
-          filter: ${document.documentElement.classList.contains('dark') ? 'invert(1)' : 'none'};
         }
       `}</style>
     </section>
