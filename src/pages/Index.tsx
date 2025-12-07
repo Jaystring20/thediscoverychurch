@@ -1,10 +1,8 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { 
-  MapPin, 
   Users, 
   Calendar, 
-  Play, 
   MessageSquare, 
   ArrowRight, 
   ChevronDown,
@@ -16,6 +14,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { BranchesMapSection } from "@/components/sections/BranchesMapSection";
 
 const features = [
   {
@@ -25,14 +24,6 @@ const features = [
     description: "Life's too short to do faith alone. Our Missional Communities are your crew — small groups that live out faith together by praying, playing, eating, growing, and going.",
     link: "/communities",
     cta: "Find Your Community",
-  },
-  {
-    icon: MapPin,
-    title: "Your Home, Everywhere",
-    subtitle: "The Discovery Across Nigeria",
-    description: "From Lagos to UI, Bodija to Ekiti, The Discovery is a growing network of young believers united by faith and purpose.",
-    link: "/branches",
-    cta: "Explore All Branches",
   },
   {
     icon: Calendar,
@@ -157,10 +148,10 @@ const Index = () => {
               transition={{ delay: 0.8 }}
             >
               <Button asChild size="lg" className="group text-lg px-8 py-6 rounded-full">
-                <Link to="/branches">
-                  Join a Branch Near You
+                <a href="#branches">
+                  Explore Branches
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                </Link>
+                </a>
               </Button>
               <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full">
                 <Link to="/communities">
@@ -207,6 +198,9 @@ const Index = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Branches Map Section */}
+      <BranchesMapSection />
 
       {/* Features Grid */}
       <section className="py-24">
