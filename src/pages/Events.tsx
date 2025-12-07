@@ -13,7 +13,7 @@ import type { Tables } from "@/integrations/supabase/types";
 
 type Event = Tables<"events"> & {
   branches?: { name: string } | null;
-  event_rsvps?: { count: number }[];
+  rsvpCount?: number;
 };
 
 const Events = () => {
@@ -31,17 +31,23 @@ const Events = () => {
   }, [user]);
 
   const fetchEvents = async () => {
-    const { data } = await supabase
+    const { data: eventsData } = await supabase
       .from("events")
-      .select(`
-        *,
-        branches (name),
-        event_rsvps (count)
-      `)
+      .select(`*, branches (name)`)
       .gte("start_date", new Date().toISOString())
       .order("start_date");
 
-    if (data) setEvents(data);
+    if (eventsData) {
+      // Fetch RSVP counts using secure function
+      const eventsWithCounts = await Promise.all(
+        eventsData.map(async (event) => {
+          const { data: countData } = await supabase
+            .rpc("get_event_rsvp_count", { event_uuid: event.id });
+          return { ...event, rsvpCount: countData || 0 };
+        })
+      );
+      setEvents(eventsWithCounts);
+    }
     setLoading(false);
   };
 
@@ -214,7 +220,7 @@ const Events = () => {
                 <div className="space-y-4">
                   {filteredEvents.map((event, index) => {
                     const isRsvped = userRsvps.includes(event.id);
-                    const rsvpCount = event.event_rsvps?.[0]?.count || 0;
+                    const rsvpCount = event.rsvpCount || 0;
 
                     return (
                       <motion.div

@@ -746,6 +746,7 @@ export type Database = {
       }
     }
     Functions: {
+      get_event_rsvp_count: { Args: { event_uuid: string }; Returns: number }
       get_public_profile: {
         Args: { profile_id: string }
         Returns: {
