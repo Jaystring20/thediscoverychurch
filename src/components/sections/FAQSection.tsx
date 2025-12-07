@@ -13,7 +13,7 @@ const faqs = [
   },
   {
     question: "Where can I find a Discovery branch?",
-    answer: "We currently have branches in Lagos (our pilot), with plans to expand to UI (Ibadan), Bodija, Ago-Iwoye, and Ekiti. You can explore our locations on the interactive map on this page and find the branch closest to you.",
+    answer: "We currently have 6 branches across Nigeria: Lagos (our pilot), UI (Ibadan), Bodija, Ring Road (Ibadan), Ago-Iwoye, and Ekiti. You can explore our locations on the interactive map on this page and find the branch closest to you.",
   },
   {
     question: "Do I need to be a Christian to attend?",

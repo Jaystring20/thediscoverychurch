@@ -15,7 +15,7 @@ const stats = [
   },
   {
     icon: MapPin,
-    value: 5,
+    value: 6,
     suffix: "",
     label: "Branches",
     description: "Across Nigeria",
