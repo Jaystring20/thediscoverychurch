@@ -10,11 +10,17 @@ import {
   Heart,
   Trophy,
   HandHeart,
-  Flame
+  Flame,
+  Play
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { BranchesMapSection } from "@/components/sections/BranchesMapSection";
+import heroWorship from "@/assets/hero-worship.jpg";
+import communityFellowship from "@/assets/community-fellowship.jpg";
+import eventsConference from "@/assets/events-conference.jpg";
+import testimonyMoment from "@/assets/testimony-moment.jpg";
+import outreachService from "@/assets/outreach-service.jpg";
 
 const features = [
   {
@@ -24,6 +30,7 @@ const features = [
     description: "Life's too short to do faith alone. Our Missional Communities are your crew — small groups that live out faith together by praying, playing, eating, growing, and going.",
     link: "/communities",
     cta: "Find Your Community",
+    image: communityFellowship,
   },
   {
     icon: Calendar,
@@ -32,6 +39,7 @@ const features = [
     description: "Worship that moves you, workshops that equip you, and events that connect you with people who inspire. There's always something happening.",
     link: "/events",
     cta: "View Events",
+    image: eventsConference,
   },
   {
     icon: Trophy,
@@ -40,6 +48,7 @@ const features = [
     description: "Your faith journey is unique. Track your growth, unlock badges, and celebrate every step as you become the person God created you to be.",
     link: "/auth",
     cta: "Start Your Journey",
+    image: testimonyMoment,
   },
   {
     icon: MessageSquare,
@@ -48,6 +57,7 @@ const features = [
     description: "This isn't just our story — it's yours. Share your testimony, art, music, and thoughts. Connect, celebrate, and inspire others.",
     link: "/feed",
     cta: "Join the Conversation",
+    image: null,
   },
   {
     icon: HandHeart,
@@ -56,29 +66,39 @@ const features = [
     description: "Faith without action is incomplete. Join outreach programs, volunteer, and track your impact as we work together to change communities.",
     link: "/communities",
     cta: "Get Involved",
+    image: outreachService,
   },
 ];
 
 const Index = () => {
   return (
     <MainLayout>
-      {/* Hero Section */}
+      {/* Hero Section with Background Image */}
       <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden">
-        {/* Animated background */}
-        <div className="absolute inset-0 discovery-pattern" />
-        <div className="absolute inset-0 overflow-hidden">
+        {/* Background Image */}
+        <div className="absolute inset-0">
+          <img 
+            src={heroWorship} 
+            alt="Youth worship gathering" 
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/60 to-background" />
+        </div>
+
+        {/* Animated Orbs */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
-            className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-primary/20 blur-[100px]"
+            className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-primary/30 blur-[100px]"
             animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.5, 0.3] }}
             transition={{ duration: 10, repeat: Infinity }}
           />
           <motion.div
-            className="absolute -bottom-60 -left-40 w-[600px] h-[600px] rounded-full bg-secondary/15 blur-[120px]"
+            className="absolute -bottom-60 -left-40 w-[600px] h-[600px] rounded-full bg-secondary/20 blur-[120px]"
             animate={{ scale: [1.2, 1, 1.2], opacity: [0.4, 0.2, 0.4] }}
             transition={{ duration: 12, repeat: Infinity }}
           />
           <motion.div
-            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-accent/10 blur-[80px]"
+            className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-accent/15 blur-[80px]"
             animate={{ scale: [1, 1.2, 1], rotate: [0, 180, 360] }}
             transition={{ duration: 20, repeat: Infinity }}
           />
@@ -97,7 +117,7 @@ const Index = () => {
               animate={{ scale: 1 }}
               transition={{ delay: 0.3, type: "spring" }}
             >
-              <span className="px-5 py-2.5 rounded-full bg-primary/10 text-primary text-sm font-semibold border border-primary/20 backdrop-blur-sm flex items-center gap-2">
+              <span className="px-5 py-2.5 rounded-full glass-card text-primary text-sm font-semibold flex items-center gap-2 animate-border-glow">
                 <Flame className="h-4 w-4" />
                 Welcome to The Discovery
               </span>
@@ -105,7 +125,7 @@ const Index = () => {
 
             <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-bold mb-8 tracking-tight leading-[1.1]">
               <motion.span
-                className="gradient-text block"
+                className="gradient-text block text-glow"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
@@ -121,7 +141,7 @@ const Index = () => {
                 Find Your Purpose.
               </motion.span>
               <motion.span
-                className="gradient-text block"
+                className="gradient-text block text-glow"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.6 }}
@@ -147,13 +167,13 @@ const Index = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8 }}
             >
-              <Button asChild size="lg" className="group text-lg px-8 py-6 rounded-full">
+              <Button asChild size="lg" className="group text-lg px-8 py-6 rounded-full glow-lime">
                 <a href="#branches">
                   Explore Branches
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </a>
               </Button>
-              <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full">
+              <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full glass-button">
                 <Link to="/communities">
                   Find Your Community
                 </Link>
@@ -167,14 +187,18 @@ const Index = () => {
             animate={{ y: [0, 12, 0] }}
             transition={{ duration: 2, repeat: Infinity }}
           >
-            <ChevronDown className="h-10 w-10 text-primary/50" />
+            <div className="glass-card p-3 rounded-full">
+              <ChevronDown className="h-8 w-8 text-primary" />
+            </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Movement Section */}
-      <section className="py-24 bg-muted/30 relative overflow-hidden">
+      {/* Movement Section with Glassmorphism */}
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 discovery-pattern" />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
             className="max-w-4xl mx-auto text-center"
@@ -182,7 +206,7 @@ const Index = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-primary font-semibold text-sm uppercase tracking-wider mb-4 block">
+            <span className="inline-block px-4 py-2 rounded-full glass-card text-primary font-semibold text-sm uppercase tracking-wider mb-6">
               More Than Church
             </span>
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-8">
@@ -202,9 +226,24 @@ const Index = () => {
       {/* Branches Map Section */}
       <BranchesMapSection />
 
-      {/* Features Grid */}
-      <section className="py-24">
-        <div className="container mx-auto px-4">
+      {/* Features Grid with Images */}
+      <section className="py-24 relative">
+        <div className="absolute inset-0 discovery-pattern opacity-50" />
+        <div className="container mx-auto px-4 relative z-10">
+          <motion.div
+            className="text-center mb-16"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <span className="inline-block px-4 py-2 rounded-full glass-card text-primary font-semibold text-sm uppercase tracking-wider mb-4">
+              Get Involved
+            </span>
+            <h2 className="text-4xl md:text-5xl font-display font-bold">
+              Experience The <span className="gradient-text">Movement</span>
+            </h2>
+          </motion.div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, index) => (
               <motion.div
@@ -218,15 +257,40 @@ const Index = () => {
                   to={feature.link}
                   className="group block h-full"
                 >
-                  <div className="glass-card h-full p-8 rounded-3xl hover:shadow-xl transition-all duration-500 hover:-translate-y-2 border border-border/50 relative overflow-hidden">
-                    {/* Hover gradient */}
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-secondary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                    
-                    <div className="relative z-10">
-                      <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-300 shadow-lg">
-                        <feature.icon className="h-8 w-8 text-primary-foreground" />
+                  <div className="glass-card-strong h-full rounded-3xl overflow-hidden hover-lift glow-border">
+                    {/* Image Header */}
+                    {feature.image ? (
+                      <div className="relative h-48 overflow-hidden">
+                        <img 
+                          src={feature.image} 
+                          alt={feature.title}
+                          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/20 to-transparent" />
+                        <div className="absolute bottom-4 left-4">
+                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg animate-glow">
+                            <feature.icon className="h-6 w-6 text-primary-foreground" />
+                          </div>
+                        </div>
                       </div>
-                      
+                    ) : (
+                      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/20 via-secondary/20 to-accent/20">
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <motion.div
+                            className="w-24 h-24 rounded-full bg-gradient-to-br from-primary/30 to-secondary/30 blur-2xl"
+                            animate={{ scale: [1, 1.2, 1] }}
+                            transition={{ duration: 4, repeat: Infinity }}
+                          />
+                        </div>
+                        <div className="absolute bottom-4 left-4">
+                          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-secondary flex items-center justify-center shadow-lg">
+                            <feature.icon className="h-6 w-6 text-primary-foreground" />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    
+                    <div className="p-6">
                       <span className="text-sm text-primary font-medium uppercase tracking-wider">
                         {feature.subtitle}
                       </span>
@@ -253,15 +317,29 @@ const Index = () => {
       </section>
 
       {/* Discipleship Section */}
-      <section className="py-24 bg-gradient-to-br from-primary/5 via-background to-secondary/5 relative overflow-hidden">
-        <div className="container mx-auto px-4">
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-background to-secondary/5" />
+          <motion.div
+            className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-primary/10 blur-[100px]"
+            animate={{ scale: [1, 1.2, 1] }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+          <motion.div
+            className="absolute -bottom-20 -left-20 w-80 h-80 rounded-full bg-secondary/10 blur-[80px]"
+            animate={{ scale: [1.2, 1, 1.2] }}
+            transition={{ duration: 10, repeat: Infinity }}
+          />
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-primary font-semibold text-sm uppercase tracking-wider mb-4 block">
+              <span className="inline-block px-4 py-2 rounded-full glass-card text-primary font-semibold text-sm uppercase tracking-wider mb-6">
                 Discipleship That Transforms
               </span>
               <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
@@ -272,7 +350,7 @@ const Index = () => {
                 and group discipleship that challenges, encourages, and equips you to live 
                 out your faith boldly.
               </p>
-              <Button asChild size="lg" className="rounded-full group">
+              <Button asChild size="lg" className="rounded-full group glow-lime">
                 <Link to="/communities">
                   Connect with a Discipler
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
@@ -295,21 +373,22 @@ const Index = () => {
                 ].map((item, index) => (
                   <motion.div
                     key={item.label}
-                    className="glass-card p-6 rounded-2xl text-center"
+                    className="glass-card-strong p-6 rounded-2xl text-center hover-lift"
                     initial={{ opacity: 0, scale: 0.8 }}
                     whileInView={{ opacity: 1, scale: 1 }}
                     viewport={{ once: true }}
                     transition={{ delay: index * 0.1 }}
+                    whileHover={{ scale: 1.05 }}
                   >
-                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center mx-auto mb-3`}>
-                      <item.icon className="h-7 w-7 text-white" />
+                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center mx-auto mb-3 shadow-lg`}>
+                      <item.icon className="h-7 w-7 text-secondary-foreground" />
                     </div>
                     <span className="font-semibold">{item.label}</span>
                   </motion.div>
                 ))}
               </div>
-              <div className="absolute -top-4 -right-4 w-32 h-32 bg-primary/20 rounded-full blur-3xl" />
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-secondary/20 rounded-full blur-2xl" />
+              <div className="absolute -top-4 -right-4 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-float" />
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-secondary/20 rounded-full blur-2xl animate-float-delayed" />
             </motion.div>
           </div>
         </div>
@@ -324,24 +403,42 @@ const Index = () => {
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
         >
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/20 rounded-full blur-[100px] animate-pulse" />
-          <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-secondary/20 rounded-full blur-[80px] animate-pulse" />
+          <motion.div 
+            className="absolute top-1/4 left-1/4 w-64 h-64 bg-primary/20 rounded-full blur-[100px]"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.5, 0.3] }}
+            transition={{ duration: 6, repeat: Infinity }}
+          />
+          <motion.div 
+            className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-secondary/20 rounded-full blur-[80px]"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.4, 0.2, 0.4] }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
         </motion.div>
         
         <div className="container mx-auto px-4 relative z-10">
           <motion.div
-            className="text-center max-w-4xl mx-auto"
+            className="glass-card-strong rounded-[2rem] p-12 md:p-16 text-center max-w-4xl mx-auto"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
+            <motion.div
+              animate={{ rotate: [0, 360] }}
+              transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              className="w-20 h-20 mx-auto mb-8 rounded-full bg-gradient-to-br from-primary via-secondary to-accent p-[2px]"
+            >
+              <div className="w-full h-full rounded-full bg-card flex items-center justify-center">
+                <Sparkles className="h-8 w-8 text-primary" />
+              </div>
+            </motion.div>
+
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
               Ready to live a faith that <span className="gradient-text">matters?</span>
             </h2>
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
               Join The Discovery Movement Today
             </p>
-            <Button asChild size="lg" className="group text-lg px-10 py-7 rounded-full shadow-lg shadow-primary/25">
+            <Button asChild size="lg" className="group text-lg px-10 py-7 rounded-full glow-lime">
               <Link to="/auth">
                 <Sparkles className="mr-2 h-5 w-5" />
                 Get Started Now
