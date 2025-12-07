@@ -507,9 +507,6 @@ const Index = () => {
       {/* Social Proof Stats */}
       <SocialProofStats />
 
-      {/* Leadership Team */}
-      <LeadershipTeam />
-
       {/* FAQ Section */}
       <FAQSection />
 

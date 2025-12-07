@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { LeadershipTeam } from "@/components/sections/LeadershipTeam";
 
 const coreValues = [
   {
@@ -264,6 +265,9 @@ const About = () => {
           </div>
         </div>
       </section>
+
+      {/* Leadership Team */}
+      <LeadershipTeam />
 
       {/* CTA Section */}
       <section className="py-24 relative overflow-hidden">
