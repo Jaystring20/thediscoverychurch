@@ -1,0 +1,77 @@
+import { Routes, Route, useLocation } from "react-router-dom";
+import { AnimatePresence } from "framer-motion";
+import { PageTransition } from "./PageTransition";
+import Index from "@/pages/Index";
+import Auth from "@/pages/Auth";
+import Communities from "@/pages/Communities";
+import Events from "@/pages/Events";
+import Worship from "@/pages/Worship";
+import Feed from "@/pages/Feed";
+import NotFound from "@/pages/NotFound";
+
+export const AnimatedRoutes = () => {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <Routes location={location} key={location.pathname}>
+        <Route
+          path="/"
+          element={
+            <PageTransition>
+              <Index />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/auth"
+          element={
+            <PageTransition>
+              <Auth />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/communities"
+          element={
+            <PageTransition>
+              <Communities />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/events"
+          element={
+            <PageTransition>
+              <Events />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/worship"
+          element={
+            <PageTransition>
+              <Worship />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/feed"
+          element={
+            <PageTransition>
+              <Feed />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="*"
+          element={
+            <PageTransition>
+              <NotFound />
+            </PageTransition>
+          }
+        />
+      </Routes>
+    </AnimatePresence>
+  );
+};
