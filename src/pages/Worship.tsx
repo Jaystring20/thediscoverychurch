@@ -99,7 +99,7 @@ const Worship = () => {
                 On-Demand Content
               </motion.span>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
-                Worship <span className="gradient-text">Library</span>
+                <span className="gradient-text">Sermons</span>
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
                 Access sermons, teachings, and worship content from The Discovery community
