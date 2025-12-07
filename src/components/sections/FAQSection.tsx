@@ -25,7 +25,7 @@ const faqs = [
   },
   {
     question: "What is PPEGG?",
-    answer: "PPEGG stands for Prayer, Praise, Evangelism, Giving & Going. These are the five core practices that shape our discipleship journey at The Discovery. Every member is encouraged to grow in these areas as they develop their faith.",
+    answer: "PPEGG stands for Prayer, Play, Eat, Grow, and Go Together. These are the five core rhythms that shape life in our Missional Communities at The Discovery. Every community gathers to pray together, play and enjoy fellowship, eat and share meals, grow through Scripture, and go together on mission.",
   },
 ];
 

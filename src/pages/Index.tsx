@@ -11,8 +11,12 @@ import {
   Trophy,
   HandHeart,
   Flame,
-  Play
+  Gamepad2,
+  Utensils,
+  TrendingUp,
+  ArrowRightCircle
 } from "lucide-react";
+import { YouTubeEmbed } from "@/components/ui/YouTubeEmbed";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { BranchesMapSection } from "@/components/sections/BranchesMapSection";
@@ -411,7 +415,7 @@ const Index = () => {
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
@@ -424,9 +428,9 @@ const Index = () => {
                 Connect, Grow, <span className="text-secondary">Lead</span>
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-                Discipleship is at our core. Connect with leaders and peers for one-on-one 
-                and group discipleship that challenges, encourages, and equips you to live 
-                out your faith boldly.
+                Watch how discipleship works at The Discovery. We believe in doing life together — 
+                growing through authentic relationships, accountability, and living out our faith 
+                in everyday moments.
               </p>
               <Button asChild size="lg" className="rounded-full group bg-highlight text-highlight-foreground hover:bg-highlight/90 glow-lime">
                 <Link to="/communities">
@@ -436,39 +440,57 @@ const Index = () => {
               </Button>
             </motion.div>
             
-            <motion.div
-              className="relative"
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-            >
-              <div className="grid grid-cols-2 gap-4">
-                {[
-                  { icon: Heart, label: "Prayer", color: "from-red-500 to-pink-500" },
-                  { icon: Sparkles, label: "Praise", color: "from-yellow-500 to-orange-500" },
-                  { icon: Users, label: "Evangelism", color: "from-green-500 to-emerald-500" },
-                  { icon: HandHeart, label: "Giving & Going", color: "from-blue-500 to-indigo-500" },
-                ].map((item, index) => (
-                  <motion.div
-                    key={item.label}
-                    className="glass-card-strong p-6 rounded-2xl text-center hover-lift"
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                    whileHover={{ scale: 1.05 }}
-                  >
-                    <div className={`w-14 h-14 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center mx-auto mb-3 shadow-lg`}>
-                      <item.icon className="h-7 w-7 text-secondary-foreground" />
-                    </div>
-                    <span className="font-semibold">{item.label}</span>
-                  </motion.div>
-                ))}
-              </div>
+            {/* YouTube Video Embed */}
+            <div className="relative">
+              <YouTubeEmbed 
+                videoId="EE_fxv_bCdo" 
+                title="What is discipleship at The Discovery?"
+              />
               <div className="absolute -top-4 -right-4 w-32 h-32 bg-primary/20 rounded-full blur-3xl animate-float" />
               <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-secondary/20 rounded-full blur-2xl animate-float-delayed" />
-            </motion.div>
+            </div>
           </div>
+
+          {/* PPEGG Pillars Strip */}
+          <motion.div
+            className="glass-card-strong rounded-2xl p-6 md:p-8"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <motion.p 
+              className="text-center text-sm text-muted-foreground uppercase tracking-wider mb-6"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+            >
+              The 5 Rhythms of Community Life — <span className="text-primary font-semibold">PPEGG</span>
+            </motion.p>
+            <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+              {[
+                { icon: Heart, label: "Prayer", color: "from-red-500 to-pink-500" },
+                { icon: Gamepad2, label: "Play", color: "from-yellow-500 to-orange-500" },
+                { icon: Utensils, label: "Eat", color: "from-green-500 to-emerald-500" },
+                { icon: TrendingUp, label: "Grow", color: "from-blue-500 to-cyan-500" },
+                { icon: ArrowRightCircle, label: "Go Together", color: "from-purple-500 to-indigo-500" },
+              ].map((item, index) => (
+                <motion.div
+                  key={item.label}
+                  className="flex items-center gap-3 px-4 py-3 rounded-xl bg-background/50 border border-border/50 hover:border-primary/30 transition-all"
+                  initial={{ opacity: 0, y: 20, scale: 0.9 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1, type: "spring" }}
+                  whileHover={{ scale: 1.05, y: -2 }}
+                >
+                  <div className={`w-10 h-10 rounded-lg bg-gradient-to-br ${item.color} flex items-center justify-center shadow-lg`}>
+                    <item.icon className="h-5 w-5 text-white" />
+                  </div>
+                  <span className="font-semibold text-sm md:text-base">{item.label}</span>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
         </div>
       </section>
 
