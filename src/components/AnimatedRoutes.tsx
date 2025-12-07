@@ -3,6 +3,7 @@ import { AnimatePresence } from "framer-motion";
 import { PageTransition } from "./PageTransition";
 import Index from "@/pages/Index";
 import Auth from "@/pages/Auth";
+import About from "@/pages/About";
 import Communities from "@/pages/Communities";
 import Events from "@/pages/Events";
 import Worship from "@/pages/Worship";
@@ -28,6 +29,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <Auth />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/about"
+          element={
+            <PageTransition>
+              <About />
             </PageTransition>
           }
         />
