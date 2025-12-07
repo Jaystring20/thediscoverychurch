@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { supabase } from "@/integrations/supabase/client";
-import { MapPin } from "lucide-react";
+import { MapPin, ChevronRight, Star } from "lucide-react";
 
 interface Branch {
   id: string;
@@ -20,6 +20,18 @@ export function BranchesMapSection() {
   const map = useRef<mapboxgl.Map | null>(null);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [mapboxToken, setMapboxToken] = useState<string>("");
+  const [selectedBranch, setSelectedBranch] = useState<string | null>(null);
+
+  const handleBranchClick = (branch: Branch) => {
+    setSelectedBranch(branch.id);
+    if (map.current) {
+      map.current.flyTo({
+        center: [branch.longitude, branch.latitude],
+        zoom: 10,
+        duration: 1500,
+      });
+    }
+  };
 
   useEffect(() => {
     const fetchToken = async () => {
@@ -179,6 +191,57 @@ export function BranchesMapSection() {
               <span className="text-muted-foreground">Discovery Branch</span>
             </div>
           </div>
+        </motion.div>
+
+        {/* Branch List */}
+        <motion.div
+          className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.2 }}
+        >
+          {branches.map((branch, index) => (
+            <motion.button
+              key={branch.id}
+              onClick={() => handleBranchClick(branch)}
+              className={`group relative p-4 rounded-2xl border text-left transition-all duration-300 ${
+                selectedBranch === branch.id
+                  ? "bg-primary/10 border-primary shadow-lg shadow-primary/10"
+                  : "bg-card/50 border-border hover:bg-card hover:border-primary/50 hover:shadow-md"
+              }`}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: index * 0.05 }}
+              whileHover={{ y: -2 }}
+            >
+              {branch.is_pilot && (
+                <div className="absolute -top-2 -right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center">
+                  <Star className="w-3 h-3 text-primary-foreground fill-current" />
+                </div>
+              )}
+              
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex-1 min-w-0">
+                  <h4 className={`font-semibold truncate transition-colors ${
+                    selectedBranch === branch.id ? "text-primary" : "group-hover:text-primary"
+                  }`}>
+                    {branch.name}
+                  </h4>
+                  <p className="text-sm text-muted-foreground flex items-center gap-1 mt-1">
+                    <MapPin className="w-3 h-3 flex-shrink-0" />
+                    <span className="truncate">{branch.location}</span>
+                  </p>
+                </div>
+                <ChevronRight className={`w-4 h-4 flex-shrink-0 mt-1 transition-all ${
+                  selectedBranch === branch.id 
+                    ? "text-primary translate-x-0" 
+                    : "text-muted-foreground group-hover:text-primary group-hover:translate-x-1"
+                }`} />
+              </div>
+            </motion.button>
+          ))}
         </motion.div>
       </div>
 
