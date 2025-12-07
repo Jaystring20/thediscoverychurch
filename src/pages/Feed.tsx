@@ -10,6 +10,7 @@ import {
   Image as ImageIcon,
   Smile,
   Pin,
+  Sparkles,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -20,6 +21,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
 import type { Tables } from "@/integrations/supabase/types";
+import testimonyMoment from "@/assets/testimony-moment.jpg";
 
 type Post = Tables<"posts"> & {
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
@@ -40,7 +42,6 @@ const Feed = () => {
   }, [user]);
 
   const fetchPosts = async () => {
-    // Fetch posts first
     const { data: postsData } = await supabase
       .from("posts")
       .select("*")
@@ -48,7 +49,6 @@ const Feed = () => {
       .order("created_at", { ascending: false });
 
     if (postsData) {
-      // Fetch author profiles using security definer function
       const postsWithProfiles = await Promise.all(
         postsData.map(async (post) => {
           const { data: profileData } = await supabase
@@ -96,7 +96,6 @@ const Feed = () => {
         variant: "destructive",
       });
     } else if (data) {
-      // Fetch the user's own profile for display
       const { data: profileData } = await supabase
         .rpc("get_public_profile", { profile_id: user.id });
       
@@ -178,18 +177,48 @@ const Feed = () => {
   return (
     <MainLayout>
       <div className="min-h-screen bg-background">
-        {/* Header */}
-        <section className="py-12 bg-gradient-to-br from-secondary/10 via-background to-accent/10">
-          <div className="container mx-auto px-4">
+        {/* Hero Header */}
+        <section className="relative py-24 overflow-hidden">
+          <div className="absolute inset-0">
+            <img 
+              src={testimonyMoment} 
+              alt="Testimony moment" 
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/70 to-background" />
+          </div>
+
+          {/* Animated Orbs */}
+          <motion.div
+            className="absolute top-20 left-20 w-64 h-64 rounded-full bg-secondary/20 blur-[80px]"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+          <motion.div
+            className="absolute bottom-20 right-20 w-48 h-48 rounded-full bg-accent/20 blur-[60px]"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.4, 0.2, 0.4] }}
+            transition={{ duration: 10, repeat: Infinity }}
+          />
+
+          <div className="container mx-auto px-4 relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center"
+              className="text-center max-w-3xl mx-auto"
             >
-              <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              <motion.span 
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-primary text-sm font-semibold mb-6"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring" }}
+              >
+                <Sparkles className="h-4 w-4" />
+                Share Your Story
+              </motion.span>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
                 Community <span className="gradient-text">Feed</span>
               </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
                 Share testimonies, prayer requests, and stay connected with The Discovery family
               </p>
             </motion.div>
@@ -202,12 +231,12 @@ const Feed = () => {
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass-card rounded-2xl p-4 mb-8 border border-border"
+              className="glass-card-strong rounded-3xl p-6 mb-8"
             >
-              <div className="flex gap-3">
-                <Avatar>
+              <div className="flex gap-4">
+                <Avatar className="w-12 h-12">
                   <AvatarImage src="" />
-                  <AvatarFallback className="bg-primary/10 text-primary">
+                  <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-primary-foreground">
                     {getInitials(user.user_metadata?.full_name)}
                   </AvatarFallback>
                 </Avatar>
@@ -216,21 +245,21 @@ const Feed = () => {
                     placeholder="Share something with the community..."
                     value={newPost}
                     onChange={(e) => setNewPost(e.target.value)}
-                    className="min-h-[100px] border-0 bg-transparent resize-none focus-visible:ring-0 p-0"
+                    className="min-h-[100px] border-0 bg-transparent resize-none focus-visible:ring-0 p-0 text-lg"
                   />
-                  <div className="flex items-center justify-between pt-3 border-t border-border">
+                  <div className="flex items-center justify-between pt-4 border-t border-border/30">
                     <div className="flex gap-2">
-                      <Button variant="ghost" size="sm" className="text-muted-foreground">
-                        <ImageIcon className="h-4 w-4" />
+                      <Button variant="ghost" size="sm" className="text-muted-foreground rounded-full hover:bg-primary/10">
+                        <ImageIcon className="h-5 w-5" />
                       </Button>
-                      <Button variant="ghost" size="sm" className="text-muted-foreground">
-                        <Smile className="h-4 w-4" />
+                      <Button variant="ghost" size="sm" className="text-muted-foreground rounded-full hover:bg-primary/10">
+                        <Smile className="h-5 w-5" />
                       </Button>
                     </div>
                     <Button
                       onClick={handlePost}
                       disabled={!newPost.trim() || posting}
-                      size="sm"
+                      className="rounded-full glow-lime"
                     >
                       <Send className="h-4 w-4 mr-2" />
                       Post
@@ -240,27 +269,40 @@ const Feed = () => {
               </div>
             </motion.div>
           ) : (
-            <div className="glass-card rounded-2xl p-6 mb-8 text-center border border-border">
-              <p className="text-muted-foreground mb-3">Sign in to share with the community</p>
-              <Button asChild>
+            <motion.div 
+              className="glass-card-strong rounded-3xl p-8 mb-8 text-center"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <div className="w-16 h-16 rounded-full glass-card mx-auto mb-4 flex items-center justify-center">
+                <MessageCircle className="h-8 w-8 text-primary" />
+              </div>
+              <p className="text-muted-foreground mb-4">Sign in to share with the community</p>
+              <Button asChild className="rounded-full glow-lime">
                 <a href="/auth">Sign In</a>
               </Button>
-            </div>
+            </motion.div>
           )}
 
           {/* Posts */}
           {loading ? (
             <div className="space-y-4">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-48 rounded-2xl bg-muted animate-pulse" />
+                <div key={i} className="h-48 rounded-3xl glass-card animate-pulse" />
               ))}
             </div>
           ) : posts.length === 0 ? (
-            <div className="text-center py-16">
-              <MessageCircle className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <motion.div 
+              className="text-center py-16 glass-card rounded-3xl"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <div className="w-20 h-20 rounded-full glass-card mx-auto mb-6 flex items-center justify-center">
+                <MessageCircle className="h-10 w-10 text-muted-foreground" />
+              </div>
               <h3 className="text-xl font-semibold mb-2">No posts yet</h3>
               <p className="text-muted-foreground">Be the first to share something!</p>
-            </div>
+            </motion.div>
           ) : (
             <AnimatePresence>
               <div className="space-y-4">
@@ -274,14 +316,14 @@ const Feed = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -20 }}
                       transition={{ delay: index * 0.05 }}
-                      className="glass-card rounded-2xl p-5 border border-border hover:shadow-md transition-shadow"
+                      className="glass-card-strong rounded-3xl p-6 hover-lift"
                     >
                       {/* Post Header */}
                       <div className="flex items-start justify-between mb-4">
                         <div className="flex items-center gap-3">
-                          <Avatar>
+                          <Avatar className="w-12 h-12">
                             <AvatarImage src={post.profiles?.avatar_url || ""} />
-                            <AvatarFallback className="bg-primary/10 text-primary">
+                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-primary-foreground">
                               {getInitials(post.profiles?.full_name)}
                             </AvatarFallback>
                           </Avatar>
@@ -305,45 +347,48 @@ const Feed = () => {
                           {post.post_type && post.post_type !== "general" && (
                             <Badge
                               variant="outline"
-                              className={getPostTypeColor(post.post_type)}
+                              className={`rounded-full ${getPostTypeColor(post.post_type)}`}
                             >
                               {post.post_type}
                             </Badge>
                           )}
-                          <Button variant="ghost" size="sm">
+                          <Button variant="ghost" size="sm" className="rounded-full">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </div>
                       </div>
 
                       {/* Post Content */}
-                      <p className="text-foreground whitespace-pre-wrap mb-4">
+                      <p className="text-foreground whitespace-pre-wrap mb-4 text-lg leading-relaxed">
                         {post.content}
                       </p>
 
                       {post.image_url && (
-                        <img
-                          src={post.image_url}
-                          alt="Post image"
-                          className="rounded-xl mb-4 w-full"
-                        />
+                        <div className="rounded-2xl overflow-hidden mb-4">
+                          <img
+                            src={post.image_url}
+                            alt="Post image"
+                            className="w-full"
+                          />
+                        </div>
                       )}
 
                       {/* Post Actions */}
-                      <div className="flex items-center gap-6 pt-3 border-t border-border">
-                        <button
+                      <div className="flex items-center gap-6 pt-4 border-t border-border/30">
+                        <motion.button
                           onClick={() => handleLike(post.id)}
                           className={`flex items-center gap-2 text-sm transition-colors ${
                             isLiked
-                              ? "text-red-500"
+                              ? "text-accent"
                               : "text-muted-foreground hover:text-foreground"
                           }`}
+                          whileTap={{ scale: 0.9 }}
                         >
                           <Heart
                             className={`h-5 w-5 ${isLiked ? "fill-current" : ""}`}
                           />
                           {post.likes_count || 0}
-                        </button>
+                        </motion.button>
                         <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
                           <MessageCircle className="h-5 w-5" />
                           {post.comments_count || 0}

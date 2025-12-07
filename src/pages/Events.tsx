@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { format, parseISO, isAfter, isSameDay } from "date-fns";
-import { Calendar, MapPin, Clock, Users, Video, Check, X } from "lucide-react";
+import { format, parseISO, isSameDay } from "date-fns";
+import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
 import type { Tables } from "@/integrations/supabase/types";
+import eventsConference from "@/assets/events-conference.jpg";
 
 type Event = Tables<"events"> & {
   branches?: { name: string } | null;
@@ -38,7 +39,6 @@ const Events = () => {
       .order("start_date");
 
     if (eventsData) {
-      // Fetch RSVP counts using secure function
       const eventsWithCounts = await Promise.all(
         eventsData.map(async (event) => {
           const { data: countData } = await supabase
@@ -109,18 +109,48 @@ const Events = () => {
   return (
     <MainLayout>
       <div className="min-h-screen bg-background">
-        {/* Header */}
-        <section className="py-12 bg-gradient-to-br from-accent/10 via-background to-primary/10">
-          <div className="container mx-auto px-4">
+        {/* Hero Header */}
+        <section className="relative py-24 overflow-hidden">
+          <div className="absolute inset-0">
+            <img 
+              src={eventsConference} 
+              alt="Events conference" 
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/70 to-background" />
+          </div>
+
+          {/* Animated Orbs */}
+          <motion.div
+            className="absolute top-20 left-20 w-64 h-64 rounded-full bg-accent/20 blur-[80px]"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+          <motion.div
+            className="absolute bottom-20 right-20 w-48 h-48 rounded-full bg-primary/20 blur-[60px]"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.4, 0.2, 0.4] }}
+            transition={{ duration: 10, repeat: Infinity }}
+          />
+
+          <div className="container mx-auto px-4 relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center"
+              className="text-center max-w-3xl mx-auto"
             >
-              <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              <motion.span 
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-primary text-sm font-semibold mb-6"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring" }}
+              >
+                <Sparkles className="h-4 w-4" />
+                What's Happening
+              </motion.span>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
                 Upcoming <span className="gradient-text">Events</span>
               </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
                 Join us for worship services, conferences, outreaches, and community gatherings
               </p>
             </motion.div>
@@ -129,9 +159,12 @@ const Events = () => {
 
         {/* Featured Events */}
         {featuredEvents.length > 0 && (
-          <section className="py-8 border-b border-border">
+          <section className="py-8 border-b border-border/50">
             <div className="container mx-auto px-4">
-              <h2 className="text-2xl font-display font-bold mb-6">Featured Events</h2>
+              <h2 className="text-2xl font-display font-bold mb-6 flex items-center gap-2">
+                <span className="w-2 h-8 bg-gradient-to-b from-accent to-primary rounded-full" />
+                Featured Events
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {featuredEvents.slice(0, 3).map((event, index) => (
                   <motion.div
@@ -139,11 +172,12 @@ const Events = () => {
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.1 }}
-                    className="relative rounded-2xl overflow-hidden group"
+                    className="relative rounded-2xl overflow-hidden group hover-lift"
                   >
                     <div className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-accent opacity-90" />
+                    <div className="absolute inset-0 glass-morphism opacity-30" />
                     <div className="relative p-6 text-primary-foreground">
-                      <Badge className="bg-white/20 text-white mb-3">Featured</Badge>
+                      <Badge className="glass-card text-primary-foreground border-primary-foreground/30 mb-3">Featured</Badge>
                       <h3 className="text-xl font-display font-bold mb-2">{event.title}</h3>
                       <p className="text-sm opacity-90 line-clamp-2 mb-4">
                         {event.description}
@@ -170,7 +204,11 @@ const Events = () => {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Calendar */}
             <div className="lg:col-span-1">
-              <div className="sticky top-24 glass-card rounded-2xl p-4 border border-border">
+              <motion.div 
+                className="sticky top-24 glass-card-strong rounded-2xl p-4"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+              >
                 <CalendarComponent
                   mode="single"
                   selected={selectedDate}
@@ -186,17 +224,18 @@ const Events = () => {
                 />
                 <Button
                   variant="ghost"
-                  className="w-full mt-2"
+                  className="w-full mt-2 rounded-xl"
                   onClick={() => setSelectedDate(undefined)}
                 >
                   Show All Events
                 </Button>
-              </div>
+              </motion.div>
             </div>
 
             {/* Events List */}
             <div className="lg:col-span-3">
-              <h2 className="text-2xl font-display font-bold mb-6">
+              <h2 className="text-2xl font-display font-bold mb-6 flex items-center gap-2">
+                <span className="w-2 h-8 bg-gradient-to-b from-primary to-secondary rounded-full" />
                 {selectedDate
                   ? `Events on ${format(selectedDate, "MMMM d, yyyy")}`
                   : "All Upcoming Events"}
@@ -205,17 +244,23 @@ const Events = () => {
               {loading ? (
                 <div className="space-y-4">
                   {[1, 2, 3].map((i) => (
-                    <div key={i} className="h-40 rounded-2xl bg-muted animate-pulse" />
+                    <div key={i} className="h-40 rounded-2xl glass-card animate-pulse" />
                   ))}
                 </div>
               ) : filteredEvents.length === 0 ? (
-                <div className="text-center py-16">
-                  <Calendar className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+                <motion.div 
+                  className="text-center py-16 glass-card rounded-3xl"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  <div className="w-20 h-20 rounded-full glass-card mx-auto mb-6 flex items-center justify-center">
+                    <Calendar className="h-10 w-10 text-muted-foreground" />
+                  </div>
                   <h3 className="text-xl font-semibold mb-2">No events found</h3>
                   <p className="text-muted-foreground">
                     {selectedDate ? "No events on this date" : "Check back soon for upcoming events"}
                   </p>
-                </div>
+                </motion.div>
               ) : (
                 <div className="space-y-4">
                   {filteredEvents.map((event, index) => {
@@ -228,12 +273,12 @@ const Events = () => {
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        className="glass-card rounded-2xl p-6 border border-border hover:shadow-lg transition-all"
+                        className="glass-card-strong rounded-2xl p-6 hover-lift glow-border"
                       >
                         <div className="flex flex-col md:flex-row md:items-center gap-6">
                           {/* Date Badge */}
                           <div className="flex-shrink-0 text-center">
-                            <div className="w-20 h-20 rounded-xl bg-primary/10 flex flex-col items-center justify-center">
+                            <div className="w-20 h-20 rounded-xl glass-card flex flex-col items-center justify-center">
                               <span className="text-sm font-medium text-primary">
                                 {format(parseISO(event.start_date), "MMM")}
                               </span>
@@ -252,17 +297,17 @@ const Events = () => {
                                 </h3>
                                 <div className="flex flex-wrap gap-2 mt-1">
                                   {event.branches?.name && (
-                                    <Badge variant="outline">{event.branches.name}</Badge>
+                                    <Badge variant="outline" className="rounded-full">{event.branches.name}</Badge>
                                   )}
                                   <Badge
                                     variant="secondary"
-                                    className={
+                                    className={`rounded-full ${
                                       event.event_type === "online"
                                         ? "bg-blue-500/10 text-blue-500"
                                         : event.event_type === "hybrid"
                                         ? "bg-purple-500/10 text-purple-500"
                                         : ""
-                                    }
+                                    }`}
                                   >
                                     {event.event_type === "online" && <Video className="h-3 w-3 mr-1" />}
                                     {event.event_type || "In-person"}
@@ -277,17 +322,17 @@ const Events = () => {
 
                             <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
                               <span className="flex items-center gap-1">
-                                <Clock className="h-4 w-4" />
+                                <Clock className="h-4 w-4 text-primary" />
                                 {format(parseISO(event.start_date), "h:mm a")}
                               </span>
                               {event.location && (
                                 <span className="flex items-center gap-1">
-                                  <MapPin className="h-4 w-4" />
+                                  <MapPin className="h-4 w-4 text-primary" />
                                   {event.location}
                                 </span>
                               )}
                               <span className="flex items-center gap-1">
-                                <Users className="h-4 w-4" />
+                                <Users className="h-4 w-4 text-primary" />
                                 {rsvpCount} attending
                               </span>
                             </div>
@@ -299,7 +344,7 @@ const Events = () => {
                               variant={isRsvped ? "outline" : "default"}
                               onClick={() => handleRsvp(event.id)}
                               disabled={rsvpLoading === event.id}
-                              className="min-w-[120px]"
+                              className={`min-w-[120px] rounded-full ${isRsvped ? '' : 'glow-lime'}`}
                             >
                               {isRsvped ? (
                                 <>

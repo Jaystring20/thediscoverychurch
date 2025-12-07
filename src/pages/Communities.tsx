@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Users, MapPin, Clock, Calendar, Search, UserPlus } from "lucide-react";
+import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Input } from "@/components/ui/input";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
 import type { Tables } from "@/integrations/supabase/types";
+import communityFellowship from "@/assets/community-fellowship.jpg";
 
 type Community = Tables<"missional_communities"> & {
   branches?: { name: string } | null;
@@ -120,18 +121,48 @@ const Communities = () => {
   return (
     <MainLayout>
       <div className="min-h-screen bg-background">
-        {/* Header */}
-        <section className="py-12 bg-gradient-to-br from-secondary/10 via-background to-primary/10">
-          <div className="container mx-auto px-4">
+        {/* Hero Header */}
+        <section className="relative py-24 overflow-hidden">
+          <div className="absolute inset-0">
+            <img 
+              src={communityFellowship} 
+              alt="Community fellowship" 
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/70 to-background" />
+          </div>
+
+          {/* Animated Orbs */}
+          <motion.div
+            className="absolute top-20 right-20 w-64 h-64 rounded-full bg-secondary/20 blur-[80px]"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+          <motion.div
+            className="absolute bottom-20 left-20 w-48 h-48 rounded-full bg-primary/20 blur-[60px]"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.4, 0.2, 0.4] }}
+            transition={{ duration: 10, repeat: Infinity }}
+          />
+
+          <div className="container mx-auto px-4 relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center"
+              className="text-center max-w-3xl mx-auto"
             >
-              <h1 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              <motion.span 
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-primary text-sm font-semibold mb-6"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.2, type: "spring" }}
+              >
+                <Heart className="h-4 w-4" />
+                Find Your Tribe
+              </motion.span>
+              <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
                 Missional <span className="gradient-text">Communities</span>
               </h1>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
                 Join a community of believers doing life together through Prayer, Praise, Evangelism, Giving, and Going (PPEGG)
               </p>
             </motion.div>
@@ -140,17 +171,21 @@ const Communities = () => {
 
         <div className="container mx-auto px-4 py-8">
           {/* Search */}
-          <div className="max-w-md mx-auto mb-8">
+          <motion.div 
+            className="max-w-md mx-auto mb-12"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
               <Input
                 placeholder="Search communities..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10"
+                className="pl-12 h-14 bg-background/50 border-border/50 rounded-2xl glass-card"
               />
             </div>
-          </div>
+          </motion.div>
 
           {/* Communities Grid */}
           {loading ? (
@@ -158,7 +193,7 @@ const Communities = () => {
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div
                   key={i}
-                  className="h-64 rounded-2xl bg-muted animate-pulse"
+                  className="h-80 rounded-3xl glass-card animate-pulse"
                 />
               ))}
             </div>
@@ -174,17 +209,29 @@ const Communities = () => {
                     initial={{ opacity: 0, y: 30 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: index * 0.05 }}
-                    className="glass-card rounded-2xl overflow-hidden border border-border hover:shadow-lg transition-all hover:-translate-y-1"
+                    className="glass-card-strong rounded-3xl overflow-hidden hover-lift glow-border"
                   >
                     {community.image_url ? (
-                      <img
-                        src={community.image_url}
-                        alt={community.name}
-                        className="w-full h-40 object-cover"
-                      />
+                      <div className="relative h-48 overflow-hidden">
+                        <img
+                          src={community.image_url}
+                          alt={community.name}
+                          className="w-full h-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
+                      </div>
                     ) : (
-                      <div className="w-full h-40 bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
-                        <Users className="h-16 w-16 text-primary/50" />
+                      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/20 via-secondary/10 to-accent/20">
+                        <motion.div
+                          className="absolute inset-0 flex items-center justify-center"
+                          animate={{ scale: [1, 1.1, 1] }}
+                          transition={{ duration: 4, repeat: Infinity }}
+                        >
+                          <div className="w-32 h-32 rounded-full bg-primary/20 blur-3xl" />
+                        </motion.div>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <Users className="h-16 w-16 text-primary/50" />
+                        </div>
                       </div>
                     )}
 
@@ -193,7 +240,7 @@ const Communities = () => {
                         <h3 className="font-display font-bold text-lg">
                           {community.name}
                         </h3>
-                        <Badge variant="outline" className="text-xs">
+                        <Badge variant="outline" className="text-xs rounded-full">
                           {community.branches?.name}
                         </Badge>
                       </div>
@@ -205,19 +252,19 @@ const Communities = () => {
                       <div className="space-y-2 text-sm text-muted-foreground mb-4">
                         {community.meeting_day && (
                           <p className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4" />
+                            <Calendar className="h-4 w-4 text-primary" />
                             {community.meeting_day}
                             {community.meeting_time && ` at ${community.meeting_time}`}
                           </p>
                         )}
                         {community.location && (
                           <p className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4" />
+                            <MapPin className="h-4 w-4 text-primary" />
                             {community.location}
                           </p>
                         )}
                         <p className="flex items-center gap-2">
-                          <Users className="h-4 w-4" />
+                          <Users className="h-4 w-4 text-primary" />
                           {memberCount} / {community.max_members || 12} members
                         </p>
                       </div>
@@ -225,14 +272,14 @@ const Communities = () => {
                       {isMember ? (
                         <Button
                           variant="outline"
-                          className="w-full"
+                          className="w-full rounded-xl"
                           onClick={() => handleLeave(community.id)}
                         >
                           Leave Community
                         </Button>
                       ) : (
                         <Button
-                          className="w-full"
+                          className={`w-full rounded-xl ${memberCount >= (community.max_members || 12) ? '' : 'glow-lime'}`}
                           onClick={() => handleJoin(community.id)}
                           disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
                         >
@@ -248,13 +295,19 @@ const Communities = () => {
           )}
 
           {filteredCommunities.length === 0 && !loading && (
-            <div className="text-center py-16">
-              <Users className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
+            <motion.div 
+              className="text-center py-16 glass-card rounded-3xl"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+            >
+              <div className="w-20 h-20 rounded-full glass-card mx-auto mb-6 flex items-center justify-center">
+                <Users className="h-10 w-10 text-muted-foreground" />
+              </div>
               <h3 className="text-xl font-semibold mb-2">No communities found</h3>
               <p className="text-muted-foreground">
                 Try adjusting your search or check back later
               </p>
-            </div>
+            </motion.div>
           )}
         </div>
       </div>
