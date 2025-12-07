@@ -1,15 +1,17 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play } from "lucide-react";
+import videoThumbnail from "@/assets/video-thumbnail.jpg";
 
 interface YouTubeEmbedProps {
   videoId: string;
   title?: string;
+  customThumbnail?: string;
 }
 
-export const YouTubeEmbed = ({ videoId, title = "YouTube video" }: YouTubeEmbedProps) => {
+export const YouTubeEmbed = ({ videoId, title = "YouTube video", customThumbnail }: YouTubeEmbedProps) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+  const thumbnailUrl = customThumbnail || videoThumbnail;
 
   return (
     <motion.div
