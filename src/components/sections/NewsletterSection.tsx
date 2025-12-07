@@ -52,13 +52,27 @@ export const NewsletterSection = () => {
       <div className="container mx-auto px-4 relative z-10">
         <div className="max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="bg-card/40 backdrop-blur-xl border border-border/50 rounded-3xl p-8 md:p-12"
+            transition={{ duration: 0.7, type: "spring", stiffness: 100 }}
+            className="bg-card/40 backdrop-blur-xl border border-border/50 rounded-3xl p-8 md:p-12 relative overflow-hidden"
           >
-            <div className="grid md:grid-cols-2 gap-12 items-center">
+            {/* Animated gradient border */}
+            <motion.div 
+              className="absolute inset-0 rounded-3xl opacity-50"
+              style={{
+                background: "linear-gradient(45deg, hsl(var(--highlight)), hsl(var(--primary)), hsl(var(--accent)), hsl(var(--highlight)))",
+                backgroundSize: "400% 400%",
+                padding: "1px",
+              }}
+              animate={{
+                backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+              }}
+              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+            />
+            <div className="absolute inset-[1px] bg-card rounded-3xl" />
+            <div className="grid md:grid-cols-2 gap-12 items-center relative z-10">
               {/* Left - Content */}
               <div>
                 <motion.div 

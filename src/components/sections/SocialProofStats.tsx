@@ -128,15 +128,20 @@ export const SocialProofStats = () => {
           {stats.map((stat, index) => (
             <motion.div
               key={stat.label}
-              initial={{ opacity: 0, y: 40 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0, y: 60, rotateX: -30 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.1, duration: 0.5 }}
+              transition={{ delay: index * 0.15, duration: 0.6, type: "spring", stiffness: 100 }}
             >
               <motion.div
                 className="relative group h-full"
-                whileHover={{ y: -8 }}
-                transition={{ type: "spring", stiffness: 300 }}
+                whileHover={{ 
+                  y: -12, 
+                  scale: 1.05,
+                  rotateY: 5,
+                }}
+                whileTap={{ scale: 0.95 }}
+                transition={{ type: "spring", stiffness: 400, damping: 20 }}
               >
                 {/* Card */}
                 <div className="relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl p-8 text-center overflow-hidden">

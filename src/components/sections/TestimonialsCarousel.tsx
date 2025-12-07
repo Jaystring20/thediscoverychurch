@@ -102,10 +102,10 @@ export const TestimonialsCarousel = () => {
           <AnimatePresence mode="wait">
             <motion.div
               key={current}
-              initial={{ opacity: 0, x: 100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -100 }}
-              transition={{ duration: 0.5, ease: "easeInOut" }}
+              initial={{ opacity: 0, x: 100, rotateY: 20, scale: 0.9 }}
+              animate={{ opacity: 1, x: 0, rotateY: 0, scale: 1 }}
+              exit={{ opacity: 0, x: -100, rotateY: -20, scale: 0.9 }}
+              transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
               className="relative"
             >
               <div className="bg-card/40 backdrop-blur-xl border border-border/50 rounded-3xl p-8 md:p-12">

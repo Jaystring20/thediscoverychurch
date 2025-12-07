@@ -91,6 +91,8 @@ const Index = () => {
             animate={{ 
               scale: [1, 1.3, 1], 
               opacity: [0.3, 0.5, 0.3],
+              x: [0, 50, 0],
+              y: [0, -30, 0],
             }}
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
           />
@@ -99,6 +101,8 @@ const Index = () => {
             animate={{ 
               scale: [1.2, 1, 1.2], 
               opacity: [0.4, 0.2, 0.4],
+              x: [0, -40, 0],
+              y: [0, 40, 0],
             }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
           />
@@ -106,10 +110,35 @@ const Index = () => {
             className="absolute top-1/2 right-1/3 w-[300px] h-[300px] rounded-full bg-secondary/15 blur-[100px]"
             animate={{ 
               scale: [1, 1.2, 1], 
-              opacity: [0.2, 0.4, 0.2]
+              opacity: [0.2, 0.4, 0.2],
+              rotate: [0, 180, 360],
             }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
           />
+          
+          {/* Floating particles */}
+          {[...Array(6)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-2 h-2 rounded-full bg-highlight/40"
+              style={{
+                left: `${15 + i * 15}%`,
+                top: `${20 + (i % 3) * 25}%`,
+              }}
+              animate={{
+                y: [0, -30, 0],
+                x: [0, i % 2 === 0 ? 15 : -15, 0],
+                opacity: [0.4, 0.8, 0.4],
+                scale: [1, 1.5, 1],
+              }}
+              transition={{
+                duration: 3 + i * 0.5,
+                repeat: Infinity,
+                delay: i * 0.3,
+                ease: "easeInOut",
+              }}
+            />
+          ))}
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
@@ -133,26 +162,36 @@ const Index = () => {
 
             <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-bold mb-8 tracking-tight leading-[1.1]">
               <motion.span
-                className="text-primary block"
-                initial={{ opacity: 0, x: -50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4, type: "spring" }}
+                className="text-primary block relative"
+                initial={{ opacity: 0, x: -50, rotateX: -90 }}
+                animate={{ opacity: 1, x: 0, rotateX: 0 }}
+                transition={{ delay: 0.4, type: "spring", stiffness: 100 }}
+                whileHover={{ scale: 1.05, textShadow: "0 0 40px hsl(var(--primary) / 0.5)" }}
               >
                 Break Free!
+                <motion.span 
+                  className="absolute -right-8 top-0"
+                  animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  ✨
+                </motion.span>
               </motion.span>
               <motion.span
                 className="text-foreground block"
-                initial={{ opacity: 0, scale: 0.8 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.5, type: "spring" }}
+                initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                transition={{ delay: 0.5, type: "spring", stiffness: 100 }}
+                whileHover={{ letterSpacing: "0.05em" }}
               >
                 Find Your Purpose!
               </motion.span>
               <motion.span
                 className="text-accent block"
-                initial={{ opacity: 0, x: 50 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.6, type: "spring" }}
+                initial={{ opacity: 0, x: 50, rotateX: 90 }}
+                animate={{ opacity: 1, x: 0, rotateX: 0 }}
+                transition={{ delay: 0.6, type: "spring", stiffness: 100 }}
+                whileHover={{ scale: 1.05, textShadow: "0 0 40px hsl(var(--accent) / 0.5)" }}
               >
                 Join The Movement!
               </motion.span>
