@@ -19,7 +19,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/communities", label: "Communities" },
   { href: "/events", label: "Events" },
-  { href: "/worship", label: "Worship" },
+  { href: "/worship", label: "Sermons" },
   { href: "/feed", label: "Feed" },
 ];
 
