@@ -73,57 +73,33 @@ const features = [
 const Index = () => {
   return (
     <MainLayout>
-      {/* Hero Section with Background Image */}
-      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0">
-          <img 
-            src={heroWorship} 
-            alt="Youth worship gathering" 
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/70 via-background/50 to-background" />
-        </div>
-
-        {/* Animated Orbs - Purple/Pink/Blue themed */}
+      {/* Hero Section - Clean Background */}
+      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden bg-background">
+        {/* Animated Orbs - Subtle Purple/Pink/Blue */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div
-            className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full bg-accent/40 blur-[100px]"
+            className="absolute -top-40 -right-40 w-[400px] h-[400px] rounded-full bg-primary/20 blur-[120px]"
             animate={{ 
-              scale: [1, 1.4, 1], 
-              opacity: [0.4, 0.6, 0.4],
-              x: [0, 30, 0],
-              y: [0, -20, 0]
-            }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          />
-          <motion.div
-            className="absolute -bottom-60 -left-40 w-[600px] h-[600px] rounded-full bg-primary/30 blur-[120px]"
-            animate={{ 
-              scale: [1.2, 1, 1.2], 
-              opacity: [0.5, 0.3, 0.5],
-              x: [0, -30, 0]
+              scale: [1, 1.3, 1], 
+              opacity: [0.3, 0.5, 0.3],
             }}
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
-            className="absolute top-1/3 right-1/4 w-[300px] h-[300px] rounded-full bg-secondary/25 blur-[80px]"
+            className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-accent/15 blur-[120px]"
             animate={{ 
-              scale: [1, 1.3, 1], 
-              rotate: [0, 180, 360],
-              opacity: [0.3, 0.5, 0.3]
-            }}
-            transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
-          />
-          {/* Morphing blob */}
-          <motion.div
-            className="absolute top-1/2 left-1/4 w-[250px] h-[250px] bg-accent/20 blur-[60px] animate-morph"
-            animate={{ 
-              scale: [1, 1.2, 0.9, 1],
-              x: [0, 50, -50, 0],
-              y: [0, -30, 30, 0]
+              scale: [1.2, 1, 1.2], 
+              opacity: [0.4, 0.2, 0.4],
             }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute top-1/2 right-1/3 w-[300px] h-[300px] rounded-full bg-secondary/15 blur-[100px]"
+            animate={{ 
+              scale: [1, 1.2, 1], 
+              opacity: [0.2, 0.4, 0.2]
+            }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
           />
         </div>
 
@@ -148,7 +124,7 @@ const Index = () => {
 
             <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-bold mb-8 tracking-tight leading-[1.1]">
               <motion.span
-                className="gradient-text block text-glow"
+                className="text-primary block"
                 initial={{ opacity: 0, x: -50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.4, type: "spring" }}
@@ -156,7 +132,7 @@ const Index = () => {
                 Break Free!
               </motion.span>
               <motion.span
-                className="block"
+                className="text-foreground block"
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: 0.5, type: "spring" }}
@@ -164,7 +140,7 @@ const Index = () => {
                 Find Your Purpose!
               </motion.span>
               <motion.span
-                className="gradient-text block text-glow"
+                className="text-accent block"
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: 0.6, type: "spring" }}
@@ -185,13 +161,13 @@ const Index = () => {
             </motion.p>
 
             <motion.div
-              className="flex flex-col sm:flex-row gap-4 justify-center"
+              className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8 }}
             >
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button asChild size="lg" className="group text-lg px-8 py-6 rounded-full bg-gradient-to-r from-primary via-accent to-secondary hover:shadow-xl hover:shadow-accent/30 transition-all duration-300 animate-scale-pulse">
+                <Button asChild size="lg" className="group text-lg px-8 py-6 rounded-full bg-primary hover:bg-primary/90 hover:shadow-xl hover:shadow-primary/30 transition-all duration-300">
                   <a href="#branches">
                     Explore Branches
                     <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-2 transition-transform" />
@@ -199,24 +175,26 @@ const Index = () => {
                 </Button>
               </motion.div>
               <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full glass-button hover:border-accent/50">
+                <Button asChild variant="outline" size="lg" className="text-lg px-8 py-6 rounded-full border-primary/30 hover:border-primary hover:bg-primary/5 transition-all">
                   <Link to="/communities">
                     Find Your Community
                   </Link>
                 </Button>
               </motion.div>
             </motion.div>
-          </motion.div>
 
-          {/* Scroll indicator */}
-          <motion.div
-            className="absolute bottom-12 left-1/2 -translate-x-1/2"
-            animate={{ y: [0, 15, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <div className="glass-card p-3 rounded-full border border-accent/30 hover:border-accent/60 transition-colors cursor-pointer">
-              <ChevronDown className="h-8 w-8 text-accent" />
-            </div>
+            {/* Scroll indicator - Now below buttons */}
+            <motion.div
+              className="flex justify-center"
+              animate={{ y: [0, 10, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+            >
+              <a href="#branches" className="p-3 rounded-full border border-primary/20 hover:border-primary/50 hover:bg-primary/5 transition-all cursor-pointer">
+                <ChevronDown className="h-6 w-6 text-primary" />
+              </a>
+            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -241,7 +219,7 @@ const Index = () => {
               More Than Church!
             </motion.span>
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-8">
-              A Movement for <span className="gradient-text text-glow-accent">Real!</span>
+              A Movement for <span className="text-accent">Real!</span>
             </h2>
             <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-3xl mx-auto">
               Performative religion? Not here! The Discovery is a movement for young people who 
@@ -275,7 +253,7 @@ const Index = () => {
               Get Involved!
             </motion.span>
             <h2 className="text-4xl md:text-5xl font-display font-bold">
-              Experience The <span className="gradient-text text-glow">Movement!</span>
+              Experience The <span className="text-primary">Movement!</span>
             </h2>
           </motion.div>
 
@@ -389,7 +367,7 @@ const Index = () => {
                 Discipleship That Transforms
               </span>
               <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
-                Connect, Grow, <span className="gradient-text">Lead</span>
+                Connect, Grow, <span className="text-secondary">Lead</span>
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed mb-8">
                 Discipleship is at our core. Connect with leaders and peers for one-on-one 
@@ -479,7 +457,7 @@ const Index = () => {
             </motion.div>
 
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
-              Ready to live a faith that <span className="gradient-text">matters?</span>
+              Ready to live a faith that <span className="text-accent">matters?</span>
             </h2>
             <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
               Join The Discovery Movement Today
