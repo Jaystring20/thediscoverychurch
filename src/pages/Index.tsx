@@ -214,7 +214,7 @@ const Index = () => {
             y: 0
           }} transition={{
             delay: 0.7
-          }}>Join The Discovery — a global movement where young people grow spiritually, experience the supernatural, and become bold followers of Christ. This is not surface-level faith; this is real transformation, real community, and real impact.</motion.p>
+          }}>Join The Discovery — a global movement of disciple making youths committed to following christ's teachings and examples, and helping others become followers of Christ. This is not surface-level faith; this is real transformation, real community, and real impact.</motion.p>
 
             <motion.div className="flex flex-col sm:flex-row gap-4 justify-center mb-16" initial={{
             opacity: 0,
