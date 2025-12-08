@@ -473,7 +473,7 @@ const Index = () => {
               </p>
               <Button asChild size="lg" className="rounded-full group bg-highlight text-highlight-foreground hover:bg-highlight/90 glow-lime">
                 <Link to="/communities">
-                  Connect with a Discipler
+                  Connect with your Clan   
                   <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </Button>
