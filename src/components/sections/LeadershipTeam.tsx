@@ -4,27 +4,27 @@ import communityImg from "@/assets/community-fellowship.jpg";
 
 const leaders = [
   {
-    name: "Pastor David Adeola",
-    role: "Lead Pastor",
-    bio: "Passionate about raising a generation of world-changers who live out their faith authentically.",
+    name: "Rev. Victor Adeyemi",
+    role: "Global Lead Pastor, Global Harvest & The Discovery",
+    bio: "Leading with vision and passion to raise a generation of world-changers across the nations.",
     image: communityImg,
   },
   {
-    name: "Pastor Grace Okonkwo",
-    role: "Co-Lead Pastor",
-    bio: "Dedicated to nurturing disciples and creating spaces for genuine spiritual growth.",
+    name: "Pastor Jumoke Adeyemi",
+    role: "Vice President, Global Harvest Church & The Discovery",
+    bio: "Dedicated to nurturing disciples and building a community of purpose-driven believers.",
     image: communityImg,
   },
   {
-    name: "Tunde Akinola",
-    role: "Worship Director",
-    bio: "Leading the community into powerful encounters with God through creative worship.",
+    name: "Pastor Dotun",
+    role: "National Lead Pastor, The Discovery",
+    bio: "Committed to equipping and empowering the next generation for kingdom impact.",
     image: communityImg,
   },
   {
-    name: "Amaka Eze",
-    role: "Community Director",
-    bio: "Building bridges and fostering authentic relationships across all our branches.",
+    name: "Pastor Elijah Ayodele Samuel",
+    role: "Lead Pastor, The Discovery Lagos",
+    bio: "Passionate about authentic worship and transforming lives through the power of the Gospel.",
     image: communityImg,
   },
 ];
