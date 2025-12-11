@@ -1,31 +1,34 @@
 import { motion } from "framer-motion";
 import { Users, Linkedin, Twitter, Mail } from "lucide-react";
-import communityImg from "@/assets/community-fellowship.jpg";
+import revVictorImg from "@/assets/rev-victor-adeyemi.jpg";
+import pastorJumokeImg from "@/assets/pastor-jumoke-adeyemi.jpg";
+import pastorDotunImg from "@/assets/pastor-dotun-oyawoye.jpg";
+import pastorElijahImg from "@/assets/pastor-elijah-samuel.jpg";
 
 const leaders = [
   {
     name: "Rev. Victor Adeyemi",
     role: "Global Lead Pastor, Global Harvest & The Discovery",
     bio: "Leading with vision and passion to raise a generation of world-changers across the nations.",
-    image: communityImg,
+    image: revVictorImg,
   },
   {
     name: "Pastor Jumoke Adeyemi",
     role: "Vice President, Global Harvest Church & The Discovery",
     bio: "Dedicated to nurturing disciples and building a community of purpose-driven believers.",
-    image: communityImg,
+    image: pastorJumokeImg,
   },
   {
-    name: "Pastor Dotun",
+    name: "Pastor Dotun Oyawoye",
     role: "National Lead Pastor, The Discovery",
     bio: "Committed to equipping and empowering the next generation for kingdom impact.",
-    image: communityImg,
+    image: pastorDotunImg,
   },
   {
     name: "Pastor Elijah Ayodele Samuel",
     role: "Lead Pastor, The Discovery Lagos",
     bio: "Passionate about authentic worship and transforming lives through the power of the Gospel.",
-    image: communityImg,
+    image: pastorElijahImg,
   },
 ];
 
