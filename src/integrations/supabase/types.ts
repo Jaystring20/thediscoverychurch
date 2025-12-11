@@ -57,6 +57,9 @@ export type Database = {
           location: string
           longitude: number
           name: string
+          pastor_bio: string | null
+          pastor_image_url: string | null
+          pastor_name: string | null
           slug: string
           updated_at: string | null
         }
@@ -72,6 +75,9 @@ export type Database = {
           location: string
           longitude: number
           name: string
+          pastor_bio?: string | null
+          pastor_image_url?: string | null
+          pastor_name?: string | null
           slug: string
           updated_at?: string | null
         }
@@ -87,6 +93,9 @@ export type Database = {
           location?: string
           longitude?: number
           name?: string
+          pastor_bio?: string | null
+          pastor_image_url?: string | null
+          pastor_name?: string | null
           slug?: string
           updated_at?: string | null
         }
@@ -263,6 +272,7 @@ export type Database = {
       missional_communities: {
         Row: {
           branch_id: string
+          category: string | null
           created_at: string | null
           description: string | null
           id: string
@@ -278,6 +288,7 @@ export type Database = {
         }
         Insert: {
           branch_id: string
+          category?: string | null
           created_at?: string | null
           description?: string | null
           id?: string
@@ -293,6 +304,7 @@ export type Database = {
         }
         Update: {
           branch_id?: string
+          category?: string | null
           created_at?: string | null
           description?: string | null
           id?: string

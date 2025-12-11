@@ -24,6 +24,17 @@ type Community = Tables<"missional_communities"> & {
   community_members?: { count: number }[];
 };
 
+const COMMUNITY_CATEGORIES = [
+  { value: "all", label: "All Categories" },
+  { value: "business", label: "Business & Entrepreneurs" },
+  { value: "corporate", label: "Corporate Professionals" },
+  { value: "education", label: "Education" },
+  { value: "family", label: "Family, Health & Lifestyle" },
+  { value: "governance", label: "Governance, Politics & Nation Building" },
+  { value: "tech", label: "Tech & Creatives" },
+  { value: "diaspora", label: "The Diaspora" },
+] as const;
+
 const Communities = () => {
   const { user } = useAuth();
   const { userBranch, allBranches } = useBranch();
@@ -33,7 +44,7 @@ const Communities = () => {
   const [loading, setLoading] = useState(true);
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [userCommunities, setUserCommunities] = useState<string[]>([]);
-  const [branchFilter, setBranchFilter] = useState<string>("all");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
 
   useEffect(() => {
     fetchCommunities();
@@ -128,7 +139,7 @@ const Communities = () => {
         c.description?.toLowerCase().includes(searchQuery.toLowerCase()) ||
         c.location?.toLowerCase().includes(searchQuery.toLowerCase())
     )
-    .filter((c) => branchFilter === "all" || c.branch_id === branchFilter)
+    .filter((c) => categoryFilter === "all" || c.category === categoryFilter)
     // Sort user's branch communities first
     .sort((a, b) => {
       if (userBranch) {
@@ -208,26 +219,25 @@ const Communities = () => {
             </div>
           </motion.div>
 
-          {/* Branch Filter */}
+          {/* Category Filter */}
           <motion.div 
-            className="max-w-xs mx-auto mb-12"
+            className="max-w-sm mx-auto mb-12"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
           >
             <div className="flex items-center gap-2 mb-2">
               <Filter className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Filter by Branch</span>
+              <span className="text-sm font-medium">Filter by Category</span>
             </div>
-            <Select value={branchFilter} onValueChange={setBranchFilter}>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
               <SelectTrigger className="rounded-xl glass-card">
-                <SelectValue placeholder="All branches" />
+                <SelectValue placeholder="All categories" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All Branches</SelectItem>
-                {allBranches.map((branch) => (
-                  <SelectItem key={branch.id} value={branch.id}>
-                    {branch.name} {userBranch?.id === branch.id && "(Your Branch)"}
+                {COMMUNITY_CATEGORIES.map((category) => (
+                  <SelectItem key={category.value} value={category.value}>
+                    {category.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -288,7 +298,7 @@ const Communities = () => {
                           {community.name}
                         </h3>
                         <Badge variant="outline" className="text-xs rounded-full">
-                          {community.branches?.name}
+                          {COMMUNITY_CATEGORIES.find(cat => cat.value === community.category)?.label || community.branches?.name}
                         </Badge>
                       </div>
 
