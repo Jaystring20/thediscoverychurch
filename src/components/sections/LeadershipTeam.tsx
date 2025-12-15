@@ -1,11 +1,13 @@
 import { motion } from "framer-motion";
 import { Users, Linkedin, Twitter, Mail } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import revVictorImg from "@/assets/rev-victor-adeyemi.jpg";
 import pastorJumokeImg from "@/assets/pastor-jumoke-adeyemi.jpg";
 import pastorDotunImg from "@/assets/pastor-dotun-oyawoye.jpg";
 import pastorElijahImg from "@/assets/pastor-elijah-samuel.jpg";
 
-const leaders = [
+const globalLeaders = [
   {
     name: "Rev. Victor Adeyemi",
     role: "Global Lead Pastor, Global Harvest & The Discovery",
@@ -33,6 +35,30 @@ const leaders = [
 ];
 
 export const LeadershipTeam = () => {
+  const { data: branches } = useQuery({
+    queryKey: ["branches-pastors"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("branches")
+        .select("id, name, pastor_name, pastor_image_url, pastor_bio")
+        .not("pastor_name", "is", null);
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  // Convert branch pastors to leader format, excluding Lagos (already in global leaders)
+  const branchPastors = (branches || [])
+    .filter(branch => branch.name !== "Lagos" && branch.pastor_name)
+    .map(branch => ({
+      name: branch.pastor_name!,
+      role: `Lead Pastor, The Discovery ${branch.name}`,
+      bio: branch.pastor_bio || "Serving faithfully to build disciples and transform communities.",
+      image: branch.pastor_image_url || null,
+    }));
+
+  const allLeaders = [...globalLeaders, ...branchPastors];
+
   return (
     <section className="py-24 relative overflow-hidden">
       {/* Background */}
@@ -74,7 +100,7 @@ export const LeadershipTeam = () => {
 
         {/* Leaders Grid */}
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {leaders.map((leader, index) => (
+          {allLeaders.map((leader, index) => (
             <motion.div
               key={leader.name}
               initial={{ opacity: 0, y: 50, scale: 0.9, rotateY: -10 }}
@@ -95,11 +121,17 @@ export const LeadershipTeam = () => {
                 {/* Image Container */}
                 <div className="relative mb-6 rounded-2xl overflow-hidden">
                   <div className="aspect-[3/4] relative">
-                    <img 
-                      src={leader.image} 
-                      alt={leader.name}
-                      className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                    />
+                    {leader.image ? (
+                      <img 
+                        src={leader.image} 
+                        alt={leader.name}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-secondary/20 to-accent/20 flex items-center justify-center">
+                        <Users className="h-16 w-16 text-muted-foreground/50" />
+                      </div>
+                    )}
                     {/* Gradient overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent opacity-60 group-hover:opacity-40 transition-opacity" />
                     
