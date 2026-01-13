@@ -10,14 +10,15 @@ import { CountdownTimer } from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import anniversaryFlier from "@/assets/anniversary-flier.png";
+import enthronementHero from "@/assets/enthronement-hero.png";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
 import speakerDotun from "@/assets/speaker-dotun-oyawoye.jpg";
 import speakerJames from "@/assets/speaker-james-awojobi.jpg";
 
-// Career Conference: January 24, 2025, 9:00 AM WAT
-const CAREER_CONFERENCE_DATE = new Date("2025-01-24T09:00:00+01:00");
+// Career Conference: January 24, 2026, 9:00 AM WAT
+const CAREER_CONFERENCE_DATE = new Date("2026-01-24T09:00:00+01:00");
 
 const manifesto = [
   {
@@ -151,11 +152,11 @@ const Anniversary = () => {
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <img 
-            src={anniversaryFlier} 
-            alt="Anniversary Flier" 
-            className="w-full h-full object-cover opacity-20"
+            src={enthronementHero} 
+            alt="Enthronement - The Joshua Generation" 
+            className="w-full h-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/90 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
         </div>
 
         {/* Animated Background Elements */}
@@ -216,7 +217,7 @@ const Anniversary = () => {
             <div className="flex flex-wrap justify-center gap-4 md:gap-6 mb-10 text-sm md:text-base">
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Calendar className="w-5 h-5 text-primary" />
-                <span>24th - 25th January, 2025</span>
+                <span>24th - 25th January, 2026</span>
               </div>
               <div className="flex items-center gap-2 text-muted-foreground">
                 <Clock className="w-5 h-5 text-primary" />
@@ -281,7 +282,7 @@ const Anniversary = () => {
                     <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-1">
                       <div className="flex items-center gap-2 text-foreground">
                         <Calendar className="w-4 h-4 text-primary" />
-                        <span className="font-medium">Friday, 24th January 2025</span>
+                        <span className="font-medium">Friday, 24th January 2026</span>
                       </div>
                       <div className="flex items-center gap-2 text-foreground">
                         <Clock className="w-4 h-4 text-primary" />
@@ -310,7 +311,7 @@ const Anniversary = () => {
                     <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-1">
                       <div className="flex items-center gap-2 text-foreground">
                         <Calendar className="w-4 h-4 text-primary" />
-                        <span className="font-medium">Sunday, 25th January 2025</span>
+                        <span className="font-medium">Saturday, 25th January 2026</span>
                       </div>
                       <div className="flex items-center gap-2 text-foreground">
                         <Clock className="w-4 h-4 text-primary" />
