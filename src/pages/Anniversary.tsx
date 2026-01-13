@@ -59,21 +59,21 @@ const speakers = [
   },
   {
     name: "Uwa Michael-Okafor",
-    role: "Panelist",
+    role: "Keynote Speaker",
     organization: "Group Chief Human Resource Officer",
     image: speakerUwa,
     isHost: false
   },
   {
     name: "Dotun Oyawoye",
-    role: "Panelist",
+    role: "Speaker",
     organization: "MD/CEO, UltraShift Consulting",
     image: speakerDotun,
     isHost: false
   },
   {
     name: "James Awojobi",
-    role: "Panelist",
+    role: "Speaker",
     organization: "COO, Geodetic Informatic Systems Limited",
     image: speakerJames,
     isHost: false
