@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { format, parseISO, isSameDay } from "date-fns";
-import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles, Filter } from "lucide-react";
+import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles, Filter, ArrowRight } from "lucide-react";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranch } from "@/contexts/BranchContext";
@@ -130,6 +131,33 @@ const Events = () => {
 
   return (
     <MainLayout>
+      {/* Anniversary Banner */}
+      <section className="bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 border-b border-primary/20">
+        <div className="container mx-auto px-4 py-4">
+          <Link to="/anniversary">
+            <motion.div
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col sm:flex-row items-center justify-between gap-4 cursor-pointer group"
+            >
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/20 border border-primary/30">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium text-primary">3rd Anniversary</span>
+                </span>
+                <p className="text-sm md:text-base text-foreground">
+                  <span className="font-semibold">FUTURE FORCE: MARKETPLACE IMPACT</span>
+                  <span className="hidden md:inline text-muted-foreground"> — Career Conference Jan 24th • Anniversary Jan 25th</span>
+                </p>
+              </div>
+              <Button size="sm" variant="outline" className="rounded-full group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                Learn More <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+            </motion.div>
+          </Link>
+        </div>
+      </section>
+
       <div className="min-h-screen bg-background">
         {/* Hero Header */}
         <section className="relative py-24 overflow-hidden">
