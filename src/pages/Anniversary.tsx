@@ -3,13 +3,12 @@ import { motion } from "framer-motion";
 import { 
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
   BookOpen, Handshake, Sparkles, Target, Brain, Lightbulb,
-  CheckCircle2, ArrowRight, ChevronRight, Rocket
+  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import anniversaryFlier from "@/assets/anniversary-flier.png";
 import enthronementHero from "@/assets/enthronement-hero.png";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
@@ -141,129 +140,277 @@ const Anniversary = () => {
   const [activeDay, setActiveDay] = useState("day1");
 
   const handleRegister = () => {
-    // Open Google Form in new tab - placeholder URL
     window.open("https://forms.google.com/your-form-url", "_blank");
   };
 
   return (
     <MainLayout>
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        {/* Background Image */}
+      {/* Hero Section - Matching Homepage Vibe */}
+      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden bg-background">
+        {/* Background Image with Better Overlay */}
         <div className="absolute inset-0 z-0">
           <img 
             src={enthronementHero} 
             alt="Enthronement - The Joshua Generation" 
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-top"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/60 via-background/80 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background" />
         </div>
 
-        {/* Animated Background Elements */}
+        {/* Animated Orbs - Purple/Pink/Blue */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <motion.div
-            animate={{ rotate: 360 }}
-            transition={{ duration: 50, repeat: Infinity, ease: "linear" }}
-            className="absolute -top-1/2 -left-1/2 w-full h-full"
-          >
-            <div className="absolute top-1/2 left-1/2 w-[600px] h-[600px] bg-primary/10 rounded-full blur-3xl" />
-          </motion.div>
-          <motion.div
-            animate={{ rotate: -360 }}
-            transition={{ duration: 70, repeat: Infinity, ease: "linear" }}
-            className="absolute -bottom-1/2 -right-1/2 w-full h-full"
-          >
-            <div className="absolute top-1/2 left-1/2 w-[500px] h-[500px] bg-accent/10 rounded-full blur-3xl" />
-          </motion.div>
+          <motion.div 
+            className="absolute -top-40 -right-40 w-[400px] h-[400px] rounded-full bg-primary/20 blur-[120px]"
+            animate={{
+              scale: [1, 1.3, 1],
+              opacity: [0.3, 0.5, 0.3],
+              x: [0, 50, 0],
+              y: [0, -30, 0]
+            }}
+            transition={{
+              duration: 10,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          />
+          <motion.div 
+            className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-accent/15 blur-[120px]"
+            animate={{
+              scale: [1.2, 1, 1.2],
+              opacity: [0.4, 0.2, 0.4],
+              x: [0, -40, 0],
+              y: [0, 40, 0]
+            }}
+            transition={{
+              duration: 12,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          />
+          <motion.div 
+            className="absolute top-1/2 right-1/3 w-[300px] h-[300px] rounded-full bg-secondary/15 blur-[100px]"
+            animate={{
+              scale: [1, 1.2, 1],
+              opacity: [0.2, 0.4, 0.2],
+              rotate: [0, 180, 360]
+            }}
+            transition={{
+              duration: 20,
+              repeat: Infinity,
+              ease: "linear"
+            }}
+          />
+          
+          {/* Floating particles */}
+          {[...Array(6)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-2 h-2 rounded-full bg-highlight/40"
+              style={{
+                left: `${15 + i * 15}%`,
+                top: `${20 + (i % 3) * 25}%`
+              }}
+              animate={{
+                y: [0, -30, 0],
+                x: [0, i % 2 === 0 ? 15 : -15, 0],
+                opacity: [0.4, 0.8, 0.4],
+                scale: [1, 1.5, 1]
+              }}
+              transition={{
+                duration: 3 + i * 0.5,
+                repeat: Infinity,
+                delay: i * 0.3,
+                ease: "easeInOut"
+              }}
+            />
+          ))}
         </div>
 
-        <div className="container relative z-10 px-4 py-20 md:py-32">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
+        <div className="container mx-auto px-4 relative z-10">
+          <motion.div 
+            className="text-center max-w-5xl mx-auto"
+            initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-4xl mx-auto text-center"
+            transition={{ duration: 1 }}
           >
             {/* Event Badge */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 border border-primary/30 mb-6"
+            <motion.div 
+              className="inline-flex items-center gap-2 mb-8"
+              initial={{ scale: 0, rotate: -10 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
             >
-              <Sparkles className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">The Discovery 3rd Anniversary | Joshua Generation</span>
+              <span className="px-5 py-2.5 rounded-full glass-card text-accent text-sm font-semibold flex items-center gap-2 animate-border-glow border border-accent/30">
+                <Flame className="h-4 w-4 animate-pulse" />
+                The Discovery 3rd Anniversary | Joshua Generation
+              </span>
             </motion.div>
 
             {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold mb-4 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-              FUTURE FORCE:
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-bold mb-6 tracking-tight leading-[1.1]">
+              <motion.span 
+                className="text-primary block relative"
+                initial={{ opacity: 0, x: -50, rotateX: -90 }}
+                animate={{ opacity: 1, x: 0, rotateX: 0 }}
+                transition={{ delay: 0.4, type: "spring", stiffness: 100 }}
+                whileHover={{ scale: 1.05, textShadow: "0 0 40px hsl(var(--primary) / 0.5)" }}
+              >
+                Future Force!
+                <motion.span 
+                  className="absolute -right-8 top-0"
+                  animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.2, 1] }}
+                  transition={{ duration: 2, repeat: Infinity }}
+                >
+                  ✨
+                </motion.span>
+              </motion.span>
+              <motion.span 
+                className="text-foreground block"
+                initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                transition={{ delay: 0.5, type: "spring", stiffness: 100 }}
+                whileHover={{ letterSpacing: "0.05em" }}
+              >
+                Marketplace Impact!
+              </motion.span>
+              <motion.span 
+                className="text-accent block text-3xl sm:text-4xl md:text-5xl mt-2"
+                initial={{ opacity: 0, x: 50, rotateX: 90 }}
+                animate={{ opacity: 1, x: 0, rotateX: 0 }}
+                transition={{ delay: 0.6, type: "spring", stiffness: 100 }}
+                whileHover={{ scale: 1.05, textShadow: "0 0 40px hsl(var(--accent) / 0.5)" }}
+              >
+                "Empowered to Lead, Equipped to Succeed"
+              </motion.span>
             </h1>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-6 text-foreground">
-              MARKETPLACE IMPACT
-            </h2>
-
-            {/* Tagline */}
-            <p className="text-xl md:text-2xl text-muted-foreground mb-6 italic">
-              "Empowered to Lead, Equipped to Succeed"
-            </p>
 
             {/* Hero Introduction */}
-            <p className="text-lg md:text-xl text-muted-foreground mb-8 max-w-3xl mx-auto">
+            <motion.p 
+              className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.7 }}
+            >
               What if your Monday morning wasn't just about clocking in, but about carrying divine assignments into the very places others call "secular"?
-            </p>
+            </motion.p>
 
-            {/* Event Details */}
-            <div className="flex flex-wrap justify-center gap-4 md:gap-6 mb-10 text-sm md:text-base">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Calendar className="w-5 h-5 text-primary" />
+            {/* Event Details - Glass Cards */}
+            <motion.div 
+              className="flex flex-wrap justify-center gap-3 md:gap-4 mb-10"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.8 }}
+            >
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm md:text-base">
+                <Calendar className="w-4 h-4 text-primary" />
                 <span>24th - 25th January, 2026</span>
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Clock className="w-5 h-5 text-primary" />
-                <span>Career Conference: 9:00 AM</span>
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm md:text-base">
+                <Clock className="w-4 h-4 text-primary" />
+                <span>9:00 AM</span>
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <MapPin className="w-5 h-5 text-primary" />
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm md:text-base">
+                <MapPin className="w-4 h-4 text-primary" />
                 <span>378 Ikorodu Road, Maryland, Lagos</span>
               </div>
-            </div>
+            </motion.div>
 
             {/* Countdown Timer */}
-            <div className="mb-10">
-              <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider">Career Conference Starts In</p>
-              <CountdownTimer targetDate={CAREER_CONFERENCE_DATE} />
-            </div>
-
-            {/* CTA Button */}
-            <Button 
-              size="lg" 
-              onClick={handleRegister}
-              className="text-lg px-8 py-6 rounded-full shadow-lg hover:shadow-primary/25 transition-all"
+            <motion.div 
+              className="mb-10"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.9 }}
             >
-              Secure Your Spot <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
+              <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Career Conference Starts In</p>
+              <CountdownTimer targetDate={CAREER_CONFERENCE_DATE} />
+            </motion.div>
+
+            {/* CTA Buttons */}
+            <motion.div 
+              className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1 }}
+            >
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                <Button 
+                  size="lg" 
+                  onClick={handleRegister}
+                  className="group text-lg px-8 py-6 rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 hover:shadow-xl hover:shadow-highlight/30 transition-all duration-300"
+                >
+                  Secure Your Spot
+                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-2 transition-transform" />
+                </Button>
+              </motion.div>
+              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                <Button 
+                  variant="outline" 
+                  size="lg" 
+                  className="text-lg px-8 py-6 rounded-full border-highlight/40 text-foreground hover:border-highlight hover:bg-highlight/10 transition-all"
+                  onClick={() => document.getElementById('speakers')?.scrollIntoView({ behavior: 'smooth' })}
+                >
+                  Meet The Speakers
+                </Button>
+              </motion.div>
+            </motion.div>
+
+            {/* Scroll indicator */}
+            <motion.div 
+              className="flex justify-center"
+              animate={{ y: [0, 10, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+            >
+              <button 
+                onClick={() => document.getElementById('schedule')?.scrollIntoView({ behavior: 'smooth' })}
+                className="p-3 rounded-full border border-highlight/30 hover:border-highlight hover:bg-highlight/10 transition-all cursor-pointer"
+              >
+                <ChevronDown className="h-6 w-6 text-highlight" />
+              </button>
+            </motion.div>
           </motion.div>
         </div>
       </section>
 
       {/* Event Schedule */}
-      <section className="py-20 bg-muted/30">
-        <div className="container px-4">
+      <section id="schedule" className="py-24 relative overflow-hidden particles-container">
+        <div className="absolute inset-0 discovery-pattern" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        
+        <div className="container px-4 relative z-10">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
             className="max-w-4xl mx-auto"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-12">Event Schedule</h2>
+            <div className="text-center mb-12">
+              <motion.span 
+                className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-6 border border-accent/20"
+                whileHover={{ scale: 1.05 }}
+              >
+                Event Schedule
+              </motion.span>
+              <h2 className="text-4xl md:text-5xl font-display font-bold">
+                Two Days of <span className="text-primary">Transformation!</span>
+              </h2>
+            </div>
             
             <Tabs value={activeDay} onValueChange={setActiveDay} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-8">
-                <TabsTrigger value="day1" className="text-sm md:text-base py-3">
+              <TabsList className="grid w-full grid-cols-2 mb-8 p-1 bg-muted/50 rounded-xl">
+                <TabsTrigger 
+                  value="day1" 
+                  className="text-sm md:text-base py-3 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all"
+                >
                   Day 1: Career Conference
                 </TabsTrigger>
-                <TabsTrigger value="day2" className="text-sm md:text-base py-3">
+                <TabsTrigger 
+                  value="day2" 
+                  className="text-sm md:text-base py-3 rounded-lg data-[state=active]:bg-primary data-[state=active]:text-primary-foreground transition-all"
+                >
                   Day 2: Anniversary
                 </TabsTrigger>
               </TabsList>
@@ -272,25 +419,25 @@ const Anniversary = () => {
                 <motion.div
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="bg-card rounded-2xl p-6 md:p-8 border shadow-lg"
+                  className="glass-card-strong rounded-3xl p-6 md:p-8 hover-glow transition-all"
                 >
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
                     <div>
-                      <h3 className="text-2xl font-bold text-primary mb-2">FUTURE FORCE: MARKETPLACE IMPACT</h3>
+                      <h3 className="text-2xl md:text-3xl font-display font-bold text-primary mb-2">FUTURE FORCE: MARKETPLACE IMPACT</h3>
                       <p className="text-muted-foreground">Career Conference</p>
                     </div>
-                    <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-1">
-                      <div className="flex items-center gap-2 text-foreground">
-                        <Calendar className="w-4 h-4 text-primary" />
-                        <span className="font-medium">Friday, 24th January 2026</span>
+                    <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-2">
+                      <div className="flex items-center gap-2 text-foreground font-medium">
+                        <Calendar className="w-4 h-4 text-accent" />
+                        <span>Friday, 24th January 2026</span>
                       </div>
-                      <div className="flex items-center gap-2 text-foreground">
-                        <Clock className="w-4 h-4 text-primary" />
-                        <span className="font-medium">9:00 AM - 4:30 PM</span>
+                      <div className="flex items-center gap-2 text-foreground font-medium">
+                        <Clock className="w-4 h-4 text-accent" />
+                        <span>9:00 AM - 4:30 PM</span>
                       </div>
                     </div>
                   </div>
-                  <p className="text-muted-foreground">
+                  <p className="text-muted-foreground leading-relaxed">
                     Join us for a transformative career conference featuring keynote sessions, panel discussions, 
                     business pitch competitions, LinkedIn optimization labs, and speed networking with industry leaders.
                   </p>
@@ -301,25 +448,25 @@ const Anniversary = () => {
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="bg-card rounded-2xl p-6 md:p-8 border shadow-lg"
+                  className="glass-card-strong rounded-3xl p-6 md:p-8 hover-glow transition-all"
                 >
                   <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
                     <div>
-                      <h3 className="text-2xl font-bold text-primary mb-2">THE ENTHRONEMENT OF THE JOSHUA GENERATION</h3>
+                      <h3 className="text-2xl md:text-3xl font-display font-bold text-primary mb-2">THE ENTHRONEMENT OF THE JOSHUA GENERATION</h3>
                       <p className="text-muted-foreground">3rd Anniversary Celebration</p>
                     </div>
-                    <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-1">
-                      <div className="flex items-center gap-2 text-foreground">
-                        <Calendar className="w-4 h-4 text-primary" />
-                        <span className="font-medium">Saturday, 25th January 2026</span>
+                    <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-2">
+                      <div className="flex items-center gap-2 text-foreground font-medium">
+                        <Calendar className="w-4 h-4 text-accent" />
+                        <span>Saturday, 25th January 2026</span>
                       </div>
-                      <div className="flex items-center gap-2 text-foreground">
-                        <Clock className="w-4 h-4 text-primary" />
-                        <span className="font-medium">2:00 PM</span>
+                      <div className="flex items-center gap-2 text-foreground font-medium">
+                        <Clock className="w-4 h-4 text-accent" />
+                        <span>2:00 PM</span>
                       </div>
                     </div>
                   </div>
-                  <p className="text-muted-foreground">
+                  <p className="text-muted-foreground leading-relaxed">
                     Celebrate our 3rd anniversary as we enthrone the Joshua Generation. 
                     A special service of worship, word, and celebration of what God has done.
                   </p>
@@ -330,17 +477,120 @@ const Anniversary = () => {
         </div>
       </section>
 
+      {/* Speakers Section - Modern Grid Layout */}
+      <section id="speakers" className="py-24 relative">
+        <div className="absolute inset-0 discovery-pattern opacity-50" />
+        <div className="container px-4 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <motion.span 
+              className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-4 border border-accent/20"
+              whileHover={{ scale: 1.05, rotate: [-1, 1, -1, 0] }}
+              transition={{ duration: 0.3 }}
+            >
+              Industry Leaders
+            </motion.span>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              Meet Your <span className="text-primary">Speakers!</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+              Learn from leaders who've navigated the intersection of faith and work
+            </p>
+          </motion.div>
+
+          {/* Host - Featured Large */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-md mx-auto mb-12"
+          >
+            <div className="glass-card-strong rounded-3xl p-6 text-center hover-lift glow-border">
+              <div className="relative mb-6 mx-auto w-40 h-40 md:w-48 md:h-48">
+                <motion.div 
+                  className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-accent to-secondary opacity-60 blur-xl"
+                  animate={{ scale: [1, 1.1, 1], opacity: [0.4, 0.7, 0.4] }}
+                  transition={{ duration: 3, repeat: Infinity }}
+                />
+                <img
+                  src={speakers[0].image}
+                  alt={speakers[0].name}
+                  className="relative w-full h-full object-cover object-top rounded-full border-4 border-primary/30 shadow-2xl"
+                />
+                <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-primary to-accent text-primary-foreground text-sm font-semibold rounded-full shadow-lg">
+                  Host
+                </span>
+              </div>
+              <h3 className="text-2xl font-display font-bold mb-1">{speakers[0].name}</h3>
+              <p className="text-accent font-medium mb-1">{speakers[0].role}</p>
+              <p className="text-sm text-muted-foreground">{speakers[0].organization}</p>
+            </div>
+          </motion.div>
+
+          {/* Other Speakers - Grid */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto">
+            {speakers.slice(1).map((speaker, index) => (
+              <motion.div
+                key={speaker.name}
+                initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
+                whileHover={{ y: -8 }}
+                className="group"
+              >
+                <div className="glass-card-strong rounded-3xl p-5 text-center h-full hover-glow glow-border transition-all duration-500">
+                  <div className="relative mb-4 mx-auto w-28 h-28 md:w-32 md:h-32">
+                    <motion.div 
+                      className="absolute inset-0 rounded-full bg-gradient-to-br from-primary to-accent opacity-0 group-hover:opacity-50 transition-opacity blur-xl"
+                    />
+                    <img
+                      src={speaker.image}
+                      alt={speaker.name}
+                      className="relative w-full h-full object-cover object-top rounded-full border-3 border-background shadow-lg group-hover:scale-105 transition-transform duration-300"
+                    />
+                    {speaker.role === "Keynote Speaker" && (
+                      <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-accent text-accent-foreground text-xs font-medium rounded-full">
+                        Keynote
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-bold text-lg group-hover:text-accent transition-colors">{speaker.name}</h3>
+                  <p className="text-sm text-primary font-medium">{speaker.role}</p>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{speaker.organization}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Marketplace Manifesto */}
-      <section className="py-20">
-        <div className="container px-4">
+      <section className="py-24 relative overflow-hidden particles-container">
+        <div className="absolute inset-0 discovery-pattern" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        
+        <div className="container px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">The New Marketplace Manifesto</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
+            <motion.span 
+              className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-6 border border-accent/20"
+              whileHover={{ scale: 1.05 }}
+            >
+              A New Paradigm
+            </motion.span>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              The New Marketplace <span className="text-accent">Manifesto!</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
               A new paradigm for the Joshua Generation in the marketplace
             </p>
           </motion.div>
@@ -349,17 +599,33 @@ const Anniversary = () => {
             {manifesto.map((item, index) => (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="group p-6 rounded-2xl bg-card border hover:border-primary/50 hover:shadow-lg transition-all"
+                transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
+                whileHover={{ y: -8 }}
+                className="group"
               >
-                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                  <item.icon className="w-6 h-6 text-primary" />
+                <div className="glass-card-strong h-full rounded-3xl p-6 hover-glow glow-border transition-all duration-500">
+                  <motion.div 
+                    className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center mb-4 shadow-lg"
+                    whileHover={{ rotate: 10, scale: 1.1 }}
+                    animate={{
+                      boxShadow: [
+                        "0 0 20px hsl(336 100% 67% / 0.3)",
+                        "0 0 40px hsl(336 100% 67% / 0.6)",
+                        "0 0 20px hsl(336 100% 67% / 0.3)"
+                      ]
+                    }}
+                    transition={{
+                      boxShadow: { duration: 2, repeat: Infinity }
+                    }}
+                  >
+                    <item.icon className="w-7 h-7 text-primary-foreground" />
+                  </motion.div>
+                  <h3 className="text-xl font-display font-bold mb-2 group-hover:text-accent transition-colors">{item.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{item.description}</p>
                 </div>
-                <h3 className="text-xl font-bold mb-2">{item.title}</h3>
-                <p className="text-muted-foreground">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -367,7 +633,7 @@ const Anniversary = () => {
       </section>
 
       {/* The Problem / Truth Section */}
-      <section className="py-20 bg-muted/30">
+      <section className="py-24 relative">
         <div className="container px-4">
           <div className="max-w-4xl mx-auto">
             <motion.div
@@ -376,29 +642,31 @@ const Anniversary = () => {
               viewport={{ once: true }}
               className="mb-12"
             >
-              <h2 className="text-3xl md:text-4xl font-bold mb-6">Here's What Most Young Professionals Are Facing...</h2>
-              <p className="text-lg text-muted-foreground mb-6">
+              <h2 className="text-3xl md:text-4xl font-display font-bold mb-6">Here's What Most Young Professionals Are Facing...</h2>
+              <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
                 You graduated. Maybe you landed the job everyone said you should want. The pay is decent. 
                 The title sounds impressive on LinkedIn. But somewhere between the morning commute and the 
                 evening scroll, you started asking questions:
               </p>
               <ul className="space-y-3 text-muted-foreground">
-                <li className="flex items-start gap-3">
-                  <ChevronRight className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <span>Is this it?</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ChevronRight className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <span>Am I building something that matters, or just checking boxes?</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ChevronRight className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <span>How do I stay relevant when AI is changing everything?</span>
-                </li>
-                <li className="flex items-start gap-3">
-                  <ChevronRight className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                  <span>Where does my faith fit into all of this?</span>
-                </li>
+                {[
+                  "Is this it?",
+                  "Am I building something that matters, or just checking boxes?",
+                  "How do I stay relevant when AI is changing everything?",
+                  "Where does my faith fit into all of this?"
+                ].map((question, index) => (
+                  <motion.li 
+                    key={index}
+                    className="flex items-start gap-3"
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <ChevronRight className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                    <span>{question}</span>
+                  </motion.li>
+                ))}
               </ul>
             </motion.div>
 
@@ -406,14 +674,14 @@ const Anniversary = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              className="bg-primary/10 rounded-2xl p-8 border border-primary/20"
+              className="glass-card-strong rounded-3xl p-8 glow-border hover-glow"
             >
-              <h3 className="text-2xl font-bold mb-4 text-primary">The Truth You Need to Hear</h3>
-              <p className="text-lg text-foreground">
+              <h3 className="text-2xl font-display font-bold mb-4 text-primary">The Truth You Need to Hear</h3>
+              <p className="text-lg text-foreground leading-relaxed">
                 The marketplace isn't waiting for you to have it all figured out. It's waiting for you to 
                 show up—with your gifts, your questions, your faith, and your willingness to build anyway.
               </p>
-              <p className="text-muted-foreground mt-4">
+              <p className="text-muted-foreground mt-4 leading-relaxed">
                 This conference isn't about giving you more information to consume. It's about equipping 
                 you to become a builder—someone who creates value, influences culture, and carries kingdom 
                 solutions into everyday work.
@@ -423,64 +691,28 @@ const Anniversary = () => {
         </div>
       </section>
 
-      {/* Speakers Section */}
-      <section className="py-20">
-        <div className="container px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Meet Your Speakers & Panelists</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
-              Learn from industry leaders who've navigated the intersection of faith and work
-            </p>
-          </motion.div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 max-w-7xl mx-auto">
-            {speakers.map((speaker, index) => (
-              <motion.div
-                key={speaker.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="group text-center"
-              >
-                <div className="relative mb-4 mx-auto w-32 h-32 sm:w-40 sm:h-40">
-                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity blur-xl" />
-                  <img
-                    src={speaker.image}
-                    alt={speaker.name}
-                    className="relative w-full h-full object-cover rounded-full border-4 border-background shadow-lg group-hover:scale-105 transition-transform"
-                  />
-                  {speaker.isHost && (
-                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-medium rounded-full">
-                      Host
-                    </span>
-                  )}
-                </div>
-                <h3 className="font-bold text-lg">{speaker.name}</h3>
-                <p className="text-sm text-primary font-medium">{speaker.role}</p>
-                <p className="text-xs text-muted-foreground mt-1">{speaker.organization}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Activation Stations */}
-      <section className="py-20 bg-muted/30">
-        <div className="container px-4">
+      <section className="py-24 relative overflow-hidden particles-container">
+        <div className="absolute inset-0 discovery-pattern" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        
+        <div className="container px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Why You Can't Afford to Miss This</h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto">
+            <motion.span 
+              className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-6 border border-accent/20"
+              whileHover={{ scale: 1.05 }}
+            >
+              Career Accelerators
+            </motion.span>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              Why You Can't Afford to <span className="text-primary">Miss This!</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
               More than content—these are career accelerators
             </p>
           </motion.div>
@@ -489,17 +721,23 @@ const Anniversary = () => {
             {activationStations.map((station, index) => (
               <motion.div
                 key={station.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
+                initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="group p-6 rounded-2xl bg-card border hover:border-primary/50 hover:shadow-lg transition-all"
+                transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
+                whileHover={{ y: -8 }}
+                className="group"
               >
-                <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
-                  <station.icon className="w-7 h-7 text-primary" />
+                <div className="glass-card-strong h-full rounded-3xl p-6 hover-glow glow-border transition-all duration-500">
+                  <motion.div 
+                    className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
+                    whileHover={{ rotate: 5 }}
+                  >
+                    <station.icon className="w-7 h-7 text-primary" />
+                  </motion.div>
+                  <h3 className="text-lg font-display font-bold mb-2 group-hover:text-accent transition-colors">{station.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{station.description}</p>
                 </div>
-                <h3 className="text-lg font-bold mb-2">{station.title}</h3>
-                <p className="text-muted-foreground text-sm">{station.description}</p>
               </motion.div>
             ))}
           </div>
@@ -507,7 +745,7 @@ const Anniversary = () => {
       </section>
 
       {/* What You'll Leave With */}
-      <section className="py-20">
+      <section className="py-24 relative">
         <div className="container px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -515,24 +753,29 @@ const Anniversary = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">You'll Leave With Clarity On:</h2>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              You'll Leave With <span className="text-accent">Clarity!</span>
+            </h2>
           </motion.div>
 
           <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {clarity.map((item, index) => (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15 }}
-                className="text-center"
+                className="text-center group"
               >
-                <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-6">
+                <motion.div 
+                  className="w-20 h-20 rounded-full bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center mx-auto mb-6 group-hover:scale-110 transition-transform"
+                  whileHover={{ rotate: 10 }}
+                >
                   <item.icon className="w-10 h-10 text-primary" />
-                </div>
-                <h3 className="text-xl font-bold mb-3">{item.title}</h3>
-                <p className="text-muted-foreground">{item.description}</p>
+                </motion.div>
+                <h3 className="text-xl font-display font-bold mb-3 group-hover:text-accent transition-colors">{item.title}</h3>
+                <p className="text-muted-foreground leading-relaxed">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -540,16 +783,21 @@ const Anniversary = () => {
       </section>
 
       {/* The Charge */}
-      <section className="py-20 bg-gradient-to-br from-primary/10 to-accent/10">
-        <div className="container px-4">
+      <section className="py-24 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-secondary/10" />
+        <div className="absolute inset-0 discovery-pattern opacity-30" />
+        
+        <div className="container px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="max-w-4xl mx-auto text-center"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-6">The Charge to This Generation</h2>
-            <blockquote className="text-xl md:text-2xl text-muted-foreground italic">
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-6">
+              The Charge to This <span className="text-primary">Generation!</span>
+            </h2>
+            <blockquote className="text-xl md:text-2xl text-muted-foreground italic leading-relaxed">
               "You are Future Force not because of your age, but because you carry solutions to problems 
               that haven't fully manifested yet. The marketplace is waiting for the Joshua Generation to 
               show up—not as employees, but as nation-builders."
@@ -559,7 +807,7 @@ const Anniversary = () => {
       </section>
 
       {/* Who Should Attend */}
-      <section className="py-20">
+      <section className="py-24 relative">
         <div className="container px-4">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -567,8 +815,12 @@ const Anniversary = () => {
             viewport={{ once: true }}
             className="max-w-3xl mx-auto"
           >
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-4">Who Should Attend?</h2>
-            <p className="text-center text-muted-foreground mb-10">This conference is for you if:</p>
+            <div className="text-center mb-12">
+              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+                Who Should <span className="text-accent">Attend?</span>
+              </h2>
+              <p className="text-muted-foreground text-lg">This conference is for you if:</p>
+            </div>
 
             <div className="space-y-4">
               {attendeeCriteria.map((criteria, index) => (
@@ -578,10 +830,12 @@ const Anniversary = () => {
                   whileInView={{ opacity: 1, x: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="flex items-start gap-4 p-4 rounded-xl bg-card border hover:border-primary/50 transition-colors"
+                  className="group"
                 >
-                  <CheckCircle2 className="w-6 h-6 text-primary shrink-0 mt-0.5" />
-                  <span className="text-foreground">{criteria}</span>
+                  <div className="flex items-start gap-4 p-4 rounded-2xl glass-card hover-glow glow-border transition-all">
+                    <CheckCircle2 className="w-6 h-6 text-primary shrink-0 mt-0.5 group-hover:scale-110 transition-transform" />
+                    <span className="text-foreground group-hover:text-accent transition-colors">{criteria}</span>
+                  </div>
                 </motion.div>
               ))}
             </div>
@@ -590,42 +844,53 @@ const Anniversary = () => {
       </section>
 
       {/* Registration CTA */}
-      <section className="py-20 bg-muted/30">
-        <div className="container px-4">
+      <section className="py-24 relative overflow-hidden particles-container">
+        <div className="absolute inset-0 discovery-pattern" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        
+        <div className="container px-4 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             className="max-w-3xl mx-auto text-center"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 border border-primary/30 mb-6">
-              <Users className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium text-primary">Limited Seats Available</span>
-            </div>
+            <motion.div 
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full glass-card text-accent font-semibold mb-6 border border-accent/30 animate-border-glow"
+              whileHover={{ scale: 1.05 }}
+            >
+              <Users className="w-4 h-4" />
+              <span>Limited Seats Available</span>
+            </motion.div>
 
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">Secure Your Spot</h2>
-            <p className="text-xl text-muted-foreground mb-6">
+            <h2 className="text-4xl md:text-6xl font-display font-bold mb-4">
+              Secure Your <span className="text-primary">Spot!</span>
+            </h2>
+            <p className="text-xl text-muted-foreground mb-8 leading-relaxed">
               Register now to join the Joshua Generation in the marketplace.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <Calendar className="w-5 h-5 text-primary" />
-                <span>24th - 25th January, 2025</span>
+            <div className="flex flex-wrap items-center justify-center gap-4 mb-10">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground">
+                <Calendar className="w-4 h-4 text-primary" />
+                <span>24th - 25th January, 2026</span>
               </div>
-              <div className="flex items-center gap-2 text-muted-foreground">
-                <MapPin className="w-5 h-5 text-primary" />
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground">
+                <MapPin className="w-4 h-4 text-primary" />
                 <span>378 Ikorodu Road, Maryland, Lagos</span>
               </div>
             </div>
 
-            <Button 
-              size="lg" 
-              onClick={handleRegister}
-              className="text-lg px-10 py-6 rounded-full shadow-lg hover:shadow-primary/25 transition-all"
-            >
-              Register Now <ArrowRight className="ml-2 w-5 h-5" />
-            </Button>
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+              <Button 
+                size="lg" 
+                onClick={handleRegister}
+                className="group text-lg px-10 py-7 rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 hover:shadow-xl hover:shadow-highlight/30 transition-all duration-300"
+              >
+                Register Now
+                <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-2 transition-transform" />
+              </Button>
+            </motion.div>
           </motion.div>
         </div>
       </section>
