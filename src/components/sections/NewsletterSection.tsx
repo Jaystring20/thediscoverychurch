@@ -148,8 +148,8 @@ export const NewsletterSection = () => {
                   <p className="text-sm font-medium mb-4">Quick Contact</p>
                   <div className="space-y-2 text-sm text-muted-foreground">
                     <p>📍 Lagos, Nigeria</p>
-                    <p>📧 hello@thediscovery.ng</p>
-                    <p>📱 +234 xxx xxx xxxx</p>
+                    <p>📧 thediscoverymaryland@gmail.com</p>
+                    <p>📱 +234 701 2739625</p>
                   </div>
                 </div>
               </div>
