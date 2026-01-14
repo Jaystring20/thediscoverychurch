@@ -11,14 +11,14 @@ import { YouTubeEmbed } from "@/components/ui/YouTubeEmbed";
 import type { Tables } from "@/integrations/supabase/types";
 import heroWorship from "@/assets/hero-worship.jpg";
 
-// Featured videos from AVALANCHE 2025 Conference
+// Featured videos from The Discovery Lagos YouTube Channel
 const featuredVideos = [
-  { id: "hwvcYe7o_yE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "rrdqz21I6zo", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "zz-BYQ0aV8M", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "TxJCJ9dBDlw", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "awXGOfrvHUE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "0z3YGoM2jyg", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
+  { id: "cYLQd-SnhLM", title: "Future Force: Marketplace Impact", channel: "The Discovery Lagos" },
+  { id: "QHPkPr8KDIM", title: "The Power of Focused Thinking", channel: "The Discovery Lagos" },
+  { id: "XAb1vQJKNco", title: "Supernatural Supply", channel: "The Discovery Lagos" },
+  { id: "1K2sT8h5vLI", title: "Walking in Divine Purpose", channel: "The Discovery Lagos" },
+  { id: "gB-5yHCKjVk", title: "The Enthronement: Your Position in Christ", channel: "The Discovery Lagos" },
+  { id: "oP-9dLhVMeA", title: "Breaking Limits Through Faith", channel: "The Discovery Lagos" },
 ];
 
 type Sermon = Tables<"sermons">;
@@ -192,11 +192,11 @@ const Worship = () => {
             >
               <h2 className="text-2xl font-display font-bold mb-2 flex items-center gap-2">
                 <span className="w-2 h-8 bg-gradient-to-b from-secondary to-accent rounded-full" />
-                AVALANCHE 2025 Conference
+                The Discovery Lagos
               </h2>
               <p className="text-muted-foreground flex items-center gap-2">
                 <Youtube className="h-4 w-4 text-red-500" />
-                Watch sessions from AVALANCHE 2025
+                Watch powerful messages from The Discovery Lagos
               </p>
             </motion.div>
 
