@@ -79,7 +79,7 @@ export const UpcomingEventsPreview = () => {
                 transition={{ delay: index * 0.15, duration: 0.6, type: "spring" }}
               >
                 <motion.div
-                  className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl p-6 overflow-hidden cursor-pointer"
+                  className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden cursor-pointer"
                   whileHover={{ 
                     y: -12, 
                     scale: 1.03,
@@ -90,7 +90,7 @@ export const UpcomingEventsPreview = () => {
                 >
                   {/* Animated border */}
                   <motion.div 
-                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity"
+                    className="absolute inset-0 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none"
                     style={{
                       background: "linear-gradient(45deg, hsl(var(--primary)), hsl(var(--accent)), hsl(var(--secondary)), hsl(var(--primary)))",
                       backgroundSize: "300% 300%",
@@ -101,24 +101,37 @@ export const UpcomingEventsPreview = () => {
                     }}
                     transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
                   />
-                  <div className="absolute inset-[2px] bg-card rounded-2xl" />
                   
-                  {/* Glow effect */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-accent/10 via-transparent to-primary/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                  
-                  {/* Date badge */}
-                  <div className="relative mb-4">
-                    <div className="inline-flex flex-col items-center bg-primary/10 border border-primary/20 rounded-xl px-4 py-2">
-                      <span className="text-2xl font-bold text-primary">
-                        {format(new Date(event.start_date), 'd')}
-                      </span>
-                      <span className="text-xs uppercase text-primary/80">
-                        {format(new Date(event.start_date), 'MMM')}
-                      </span>
+                  {/* Thumbnail Image */}
+                  <div className="relative h-32 w-full overflow-hidden">
+                    {event.image_url ? (
+                      <img 
+                        src={event.image_url} 
+                        alt={event.title}
+                        className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                      />
+                    ) : (
+                      <div className="w-full h-full bg-gradient-to-br from-primary/20 via-accent/20 to-secondary/20 flex items-center justify-center">
+                        <Calendar className="h-10 w-10 text-primary/40" />
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+                    
+                    {/* Date badge overlay */}
+                    <div className="absolute top-3 left-3">
+                      <div className="inline-flex flex-col items-center bg-background/90 backdrop-blur-sm border border-primary/20 rounded-xl px-3 py-1.5 shadow-lg">
+                        <span className="text-xl font-bold text-primary">
+                          {format(new Date(event.start_date), 'd')}
+                        </span>
+                        <span className="text-xs uppercase text-primary/80">
+                          {format(new Date(event.start_date), 'MMM')}
+                        </span>
+                      </div>
                     </div>
+                    
                     {event.is_featured && (
                       <motion.div 
-                        className="absolute -top-2 -right-2 bg-highlight text-highlight-foreground p-1.5 rounded-full"
+                        className="absolute top-3 right-3 bg-highlight text-highlight-foreground p-1.5 rounded-full shadow-lg"
                         animate={{ rotate: [0, 15, -15, 0] }}
                         transition={{ duration: 2, repeat: Infinity }}
                       >
@@ -128,29 +141,31 @@ export const UpcomingEventsPreview = () => {
                   </div>
 
                   {/* Content */}
-                  <h3 className="font-bold text-lg mb-3 group-hover:text-primary transition-colors line-clamp-2">
-                    {event.title}
-                  </h3>
-                  
-                  <div className="space-y-2 text-sm text-muted-foreground">
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-accent" />
-                      <span>{format(new Date(event.start_date), 'h:mm a')}</span>
+                  <div className="p-4">
+                    <h3 className="font-bold text-lg mb-3 group-hover:text-primary transition-colors line-clamp-2">
+                      {event.title}
+                    </h3>
+                    
+                    <div className="space-y-2 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-4 w-4 text-accent" />
+                        <span>{format(new Date(event.start_date), 'h:mm a')}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-secondary" />
+                        <span className="line-clamp-1">{event.location || 'TBA'}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-secondary" />
-                      <span className="line-clamp-1">{event.location || 'TBA'}</span>
-                    </div>
-                  </div>
 
-                  {/* Hover arrow */}
-                  <motion.div 
-                    className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100"
-                    initial={{ x: -10 }}
-                    whileHover={{ x: 0 }}
-                  >
-                    <ArrowRight className="h-5 w-5 text-primary" />
-                  </motion.div>
+                    {/* Hover arrow */}
+                    <motion.div 
+                      className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100"
+                      initial={{ x: -10 }}
+                      whileHover={{ x: 0 }}
+                    >
+                      <ArrowRight className="h-5 w-5 text-primary" />
+                    </motion.div>
+                  </div>
                 </motion.div>
               </motion.div>
             ))}
