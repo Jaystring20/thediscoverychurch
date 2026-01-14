@@ -106,13 +106,44 @@ export const EventRegistrationForm = ({ onSuccess }: EventRegistrationFormProps)
     },
   });
 
+  // Helper functions to convert IDs to readable labels
+  const getEventDayLabels = (dayIds: string[]): string[] => {
+    const dayMap: Record<string, string> = {};
+    eventDays.forEach(day => { dayMap[day.id] = day.label; });
+    return dayIds.map(id => dayMap[id] || id);
+  };
+
+  const getInterestLabels = (interestIds: string[]): string[] => {
+    const interestMap: Record<string, string> = {};
+    interestOptions.forEach(opt => { interestMap[opt.id] = opt.label; });
+    return interestIds.map(id => interestMap[id] || id);
+  };
+
+  const getHeardFromLabel = (value: string): string => {
+    const option = heardFromOptions.find(opt => opt.value === value);
+    return option?.label || value;
+  };
+
+  const getCareerStageLabel = (value: string): string => {
+    const stage = careerStages.find(s => s.value === value);
+    return stage?.label || value;
+  };
+
   const onSubmit = async (data: RegistrationFormData) => {
     setIsSubmitting(true);
     
     try {
       const { data: response, error } = await supabase.functions.invoke('submit-event-registration', {
         body: {
-          ...data,
+          fullName: data.fullName,
+          email: data.email,
+          phone: data.phone,
+          ageRange: data.ageRange,
+          careerStage: getCareerStageLabel(data.careerStage),
+          industry: data.industry,
+          attendingDays: getEventDayLabels(data.attendingDays),
+          interests: getInterestLabels(data.interests || []),
+          heardFrom: getHeardFromLabel(data.heardFrom),
           eventName: "Future Force: Marketplace Impact 2026",
           registrationDate: new Date().toISOString(),
         },
