@@ -581,7 +581,128 @@ const Anniversary = () => {
         </div>
       </section>
 
-      {/* Registration Section */}
+      {/* Marketplace Manifesto */}
+      <section className="py-24 relative overflow-hidden particles-container">
+        <div className="absolute inset-0 discovery-pattern" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        
+        <div className="container px-4 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center mb-12"
+          >
+            <motion.span 
+              className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-6 border border-accent/20"
+              whileHover={{ scale: 1.05 }}
+            >
+              A New Paradigm
+            </motion.span>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              The New Marketplace <span className="text-accent">Manifesto!</span>
+            </h2>
+            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
+              A new paradigm for the Joshua Generation in the marketplace
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            {manifesto.map((item, index) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 40, scale: 0.95 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
+                whileHover={{ y: -8 }}
+                className="group"
+              >
+                <div className="glass-card-strong h-full rounded-3xl p-6 hover-glow glow-border transition-all duration-500">
+                  <motion.div 
+                    className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center mb-4 shadow-lg"
+                    whileHover={{ rotate: 10, scale: 1.1 }}
+                    animate={{
+                      boxShadow: [
+                        "0 0 20px hsl(336 100% 67% / 0.3)",
+                        "0 0 40px hsl(336 100% 67% / 0.6)",
+                        "0 0 20px hsl(336 100% 67% / 0.3)"
+                      ]
+                    }}
+                    transition={{
+                      boxShadow: { duration: 2, repeat: Infinity }
+                    }}
+                  >
+                    <item.icon className="w-7 h-7 text-primary-foreground" />
+                  </motion.div>
+                  <h3 className="text-xl font-display font-bold mb-2 group-hover:text-accent transition-colors">{item.title}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{item.description}</p>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* The Problem / Truth Section */}
+      <section className="py-24 relative">
+        <div className="container px-4">
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-12"
+            >
+              <h2 className="text-3xl md:text-4xl font-display font-bold mb-6">Here's What Most Young Professionals Are Facing...</h2>
+              <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
+                You graduated. Maybe you landed the job everyone said you should want. The pay is decent. 
+                The title sounds impressive on LinkedIn. But somewhere between the morning commute and the 
+                evening scroll, you started asking questions:
+              </p>
+              <ul className="space-y-3 text-muted-foreground">
+                {[
+                  "Is this it?",
+                  "Am I building something that matters, or just checking boxes?",
+                  "How do I stay relevant when AI is changing everything?",
+                  "Where does my faith fit into all of this?"
+                ].map((question, index) => (
+                  <motion.li 
+                    key={index}
+                    className="flex items-start gap-3"
+                    initial={{ opacity: 0, x: -20 }}
+                    whileInView={{ opacity: 1, x: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: index * 0.1 }}
+                  >
+                    <ChevronRight className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+                    <span>{question}</span>
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="glass-card-strong rounded-3xl p-8 glow-border hover-glow"
+            >
+              <h3 className="text-2xl font-display font-bold mb-4 text-primary">The Truth You Need to Hear</h3>
+              <p className="text-lg text-foreground leading-relaxed">
+                The marketplace isn't waiting for you to have it all figured out. It's waiting for you to 
+                show up—with your gifts, your questions, your faith, and your willingness to build anyway.
+              </p>
+              <p className="text-muted-foreground mt-4 leading-relaxed">
+                This conference isn't about giving you more information to consume. It's about equipping 
+                you to become a builder—someone who creates value, influences culture, and carries kingdom 
+                solutions into everyday work.
+              </p>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
       <section id="register" className="py-24 relative overflow-hidden">
         {/* Background effects */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -758,128 +879,6 @@ const Anniversary = () => {
                 </div>
               </motion.div>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Marketplace Manifesto */}
-      <section className="py-24 relative overflow-hidden particles-container">
-        <div className="absolute inset-0 discovery-pattern" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
-        
-        <div className="container px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-12"
-          >
-            <motion.span 
-              className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-6 border border-accent/20"
-              whileHover={{ scale: 1.05 }}
-            >
-              A New Paradigm
-            </motion.span>
-            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
-              The New Marketplace <span className="text-accent">Manifesto!</span>
-            </h2>
-            <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              A new paradigm for the Joshua Generation in the marketplace
-            </p>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            {manifesto.map((item, index) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 40, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
-                whileHover={{ y: -8 }}
-                className="group"
-              >
-                <div className="glass-card-strong h-full rounded-3xl p-6 hover-glow glow-border transition-all duration-500">
-                  <motion.div 
-                    className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center mb-4 shadow-lg"
-                    whileHover={{ rotate: 10, scale: 1.1 }}
-                    animate={{
-                      boxShadow: [
-                        "0 0 20px hsl(336 100% 67% / 0.3)",
-                        "0 0 40px hsl(336 100% 67% / 0.6)",
-                        "0 0 20px hsl(336 100% 67% / 0.3)"
-                      ]
-                    }}
-                    transition={{
-                      boxShadow: { duration: 2, repeat: Infinity }
-                    }}
-                  >
-                    <item.icon className="w-7 h-7 text-primary-foreground" />
-                  </motion.div>
-                  <h3 className="text-xl font-display font-bold mb-2 group-hover:text-accent transition-colors">{item.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed">{item.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* The Problem / Truth Section */}
-      <section className="py-24 relative">
-        <div className="container px-4">
-          <div className="max-w-4xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-display font-bold mb-6">Here's What Most Young Professionals Are Facing...</h2>
-              <p className="text-lg text-muted-foreground mb-6 leading-relaxed">
-                You graduated. Maybe you landed the job everyone said you should want. The pay is decent. 
-                The title sounds impressive on LinkedIn. But somewhere between the morning commute and the 
-                evening scroll, you started asking questions:
-              </p>
-              <ul className="space-y-3 text-muted-foreground">
-                {[
-                  "Is this it?",
-                  "Am I building something that matters, or just checking boxes?",
-                  "How do I stay relevant when AI is changing everything?",
-                  "Where does my faith fit into all of this?"
-                ].map((question, index) => (
-                  <motion.li 
-                    key={index}
-                    className="flex items-start gap-3"
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.1 }}
-                  >
-                    <ChevronRight className="w-5 h-5 text-primary mt-0.5 shrink-0" />
-                    <span>{question}</span>
-                  </motion.li>
-                ))}
-              </ul>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="glass-card-strong rounded-3xl p-8 glow-border hover-glow"
-            >
-              <h3 className="text-2xl font-display font-bold mb-4 text-primary">The Truth You Need to Hear</h3>
-              <p className="text-lg text-foreground leading-relaxed">
-                The marketplace isn't waiting for you to have it all figured out. It's waiting for you to 
-                show up—with your gifts, your questions, your faith, and your willingness to build anyway.
-              </p>
-              <p className="text-muted-foreground mt-4 leading-relaxed">
-                This conference isn't about giving you more information to consume. It's about equipping 
-                you to become a builder—someone who creates value, influences culture, and carries kingdom 
-                solutions into everyday work.
-              </p>
-            </motion.div>
           </div>
         </div>
       </section>
