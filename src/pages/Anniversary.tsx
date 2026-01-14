@@ -3,18 +3,20 @@ import { motion } from "framer-motion";
 import { 
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
   BookOpen, Handshake, Sparkles, Target, Brain, Lightbulb,
-  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, Play, ClipboardCheck
+  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, ClipboardCheck
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
+import HoverVideo from "@/components/ui/HoverVideo";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
 import speakerDotun from "@/assets/speaker-dotun-oyawoye.jpg";
 import speakerJames from "@/assets/speaker-james-awojobi.jpg";
+import anniversaryPromo from "@/assets/anniversary-promo.mov";
 
 // Career Conference: January 24, 2026, 9:00 AM WAT
 const CAREER_CONFERENCE_DATE = new Date("2026-01-24T09:00:00+01:00");
@@ -360,89 +362,17 @@ const Anniversary = () => {
               </motion.div>
             </motion.div>
 
-            {/* Right Column - Video Placeholder */}
+            {/* Right Column - Hover Video */}
             <motion.div
               className="relative"
               initial={{ opacity: 0, scale: 0.95, x: 30 }}
               animate={{ opacity: 1, scale: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.5 }}
             >
-              {/* Animated glow border */}
-              <motion.div
-                className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary via-accent to-secondary opacity-70 blur-md"
-                animate={{
-                  backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
-                }}
-                transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
-                style={{ backgroundSize: "200% 200%" }}
+              <HoverVideo 
+                src={anniversaryPromo} 
+                className="w-full aspect-video"
               />
-              
-              {/* Inner glow pulse */}
-              <motion.div
-                className="absolute -inset-2 rounded-3xl bg-gradient-to-r from-accent/40 via-primary/40 to-secondary/40 blur-xl"
-                animate={{
-                  opacity: [0.4, 0.7, 0.4],
-                  scale: [1, 1.02, 1],
-                }}
-                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-              />
-              
-              {/* Video container with glassmorphism */}
-              <div className="relative bg-card/80 backdrop-blur-xl rounded-2xl p-1 border border-white/10">
-                <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-gradient-to-br from-primary/20 via-accent/10 to-secondary/20">
-                  {/* Placeholder content */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center">
-                    {/* Animated background pattern */}
-                    <motion.div
-                      className="absolute inset-0 opacity-30"
-                      style={{
-                        backgroundImage: `radial-gradient(circle at 50% 50%, hsl(var(--primary) / 0.3) 0%, transparent 50%)`,
-                      }}
-                      animate={{
-                        scale: [1, 1.2, 1],
-                        opacity: [0.2, 0.4, 0.2],
-                      }}
-                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    />
-                    
-                    {/* Play button */}
-                    <motion.div
-                      className="relative z-10"
-                      animate={{
-                        scale: [1, 1.1, 1],
-                      }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-                    >
-                      {/* Glow ring */}
-                      <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-primary via-accent to-secondary opacity-60 blur-lg" />
-                      
-                      {/* Button background */}
-                      <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl cursor-pointer hover:shadow-primary/50 transition-shadow duration-300">
-                        <Play className="w-8 h-8 md:w-10 md:h-10 text-primary-foreground fill-current ml-1" />
-                      </div>
-                    </motion.div>
-                    
-                    {/* Coming soon text */}
-                    <motion.p
-                      className="mt-6 text-lg font-medium text-foreground/80"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 1 }}
-                    >
-                      Promo Video Coming Soon
-                    </motion.p>
-                    
-                    <motion.span
-                      className="mt-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm text-sm font-medium text-muted-foreground border border-border/50"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 1.2 }}
-                    >
-                      The Joshua Generation
-                    </motion.span>
-                  </div>
-                </div>
-              </div>
             </motion.div>
           </div>
 
