@@ -73,11 +73,11 @@ const speakers = [
   {
     name: "Uwa Michael-Okafor",
     role: "Keynote Speaker",
-    organization: "Group Chief Human Resource Officer, Promassidor",
+    organization: "Senior Director, People & Culture, Coca-Cola HBC",
     image: speakerUwa,
     isHost: false,
-    bio: "",
-    linkedIn: ""
+    bio: "Experienced leader with 17+ years of experience in building people, legal and regulatory strategies for companies in the CPG, Energy and advisory sectors. I have proven success in partnering with global executive leadership teams and working as a trusted advisor. A hands-on management executive with experience in defining winning strategies and shaping policies that drive sustainable business growth across markets within very volatile, uncertain, complex and ambiguous (VUCA) markets.\n\nKnown as an HR architect with a solid reputation for accomplishing value-add strategic outcomes across business operations and delivering cohesive programs to execute board objectives. I am a persuasive leader, committed to driving culture change and achieving business transformation success.\n\nA Chartered Accountant, certified Global Professional in Human Resources, an excellent communicator and a manager of high-performing teams.",
+    linkedIn: "https://www.linkedin.com/in/uwa-michael-okafor-aca-gphr"
   },
   {
     name: "Dotun Oyawoye",
