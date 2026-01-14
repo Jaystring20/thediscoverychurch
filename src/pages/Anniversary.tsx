@@ -256,7 +256,7 @@ const Anniversary = () => {
             {/* Main Headline - Future Force & Marketplace Impact */}
             <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight leading-[1.1]">
               <motion.span 
-                className="text-primary block relative inline-block"
+                className="text-primary inline-flex items-center justify-center gap-2"
                 initial={{ opacity: 0, x: -50, rotateX: -90 }}
                 animate={{ opacity: 1, x: 0, rotateX: 0 }}
                 transition={{ delay: 0.4, type: "spring", stiffness: 100 }}
@@ -264,7 +264,7 @@ const Anniversary = () => {
               >
                 Future Force!
                 <motion.span 
-                  className="absolute -right-6 top-0"
+                  className="inline-block"
                   animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.2, 1] }}
                   transition={{ duration: 2, repeat: Infinity }}
                 >
