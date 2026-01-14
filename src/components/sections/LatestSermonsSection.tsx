@@ -1,15 +1,14 @@
 import { motion } from "framer-motion";
-import { Play, ArrowRight, Mic2 } from "lucide-react";
+import { Play, ArrowRight, Mic2, Youtube, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { Badge } from "@/components/ui/badge";
 
-// Discovery Lagos Sermons
+// Discovery Lagos Sermons - Update titles when available
 const latestSermons = [
-  { id: "k_xxR6IAjuM", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "5Oi2K2I758A", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "DBYlOYh9ue4", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "eXdMLqwX3-E", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "k_xxR6IAjuM", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "5Oi2K2I758A", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "DBYlOYh9ue4", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "eXdMLqwX3-E", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
 ];
 
 export const LatestSermonsSection = () => {
@@ -67,45 +66,50 @@ export const LatestSermonsSection = () => {
                 href={`https://www.youtube.com/watch?v=${sermon.id}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden cursor-pointer block"
+                className="group relative h-full bg-card/60 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden cursor-pointer block hover:border-red-500/30 transition-colors"
                 whileHover={{ 
-                  y: -10, 
-                  rotateY: 5,
-                  boxShadow: "0 30px 60px -15px hsl(var(--secondary) / 0.3)",
+                  y: -8, 
+                  boxShadow: "0 25px 50px -12px hsl(var(--primary) / 0.25)",
                 }}
-                whileTap={{ scale: 0.97 }}
+                whileTap={{ scale: 0.98 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
               >
                 {/* Thumbnail */}
-                <div className="relative h-48 overflow-hidden">
-                  <motion.img 
-                    src={`https://img.youtube.com/vi/${sermon.id}/mqdefault.jpg`} 
+                <div className="relative aspect-video overflow-hidden">
+                  <img 
+                    src={`https://img.youtube.com/vi/${sermon.id}/hqdefault.jpg`} 
                     alt={sermon.title}
-                    className="w-full h-full object-cover"
-                    whileHover={{ scale: 1.15 }}
-                    transition={{ duration: 0.6 }}
+                    className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
                   
-                  {/* Play button */}
-                  <motion.div 
-                    className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                    whileHover={{ scale: 1.1 }}
-                  >
-                    <div className="w-14 h-14 bg-red-600 rounded-full flex items-center justify-center cursor-pointer shadow-lg shadow-red-600/30">
-                      <Play className="h-6 w-6 text-white fill-white ml-0.5" />
-                    </div>
-                  </motion.div>
+                  {/* YouTube Play Overlay */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <motion.div 
+                      className="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center shadow-xl shadow-red-600/30 group-hover:scale-110 transition-transform"
+                      whileHover={{ scale: 1.15 }}
+                    >
+                      <Play className="h-7 w-7 text-white fill-white ml-1" />
+                    </motion.div>
+                  </div>
+
+                  {/* YouTube Badge */}
+                  <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm">
+                    <Youtube className="h-3.5 w-3.5 text-red-500" />
+                    <span className="text-[10px] font-medium text-white">YouTube</span>
+                  </div>
                 </div>
 
                 {/* Content */}
-                <div className="p-5">
-                  <Badge variant="outline" className="text-xs mb-2">
-                    {sermon.channel}
-                  </Badge>
-                  <h3 className="font-bold text-lg mt-2 mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                <div className="p-4">
+                  <p className="text-xs text-primary font-medium mb-1.5">{sermon.channel}</p>
+                  <h3 className="font-semibold text-sm leading-snug mb-3 group-hover:text-primary transition-colors line-clamp-2">
                     {sermon.title}
                   </h3>
+                  <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-red-500 transition-colors">
+                    <ExternalLink className="h-3 w-3" />
+                    <span>Watch on YouTube</span>
+                  </div>
                 </div>
               </motion.a>
             </motion.div>
