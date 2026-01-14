@@ -16,7 +16,7 @@ import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
 import speakerDotun from "@/assets/speaker-dotun-oyawoye.jpg";
 import speakerJames from "@/assets/speaker-james-awojobi.jpg";
-import anniversaryPromo from "@/assets/anniversary-promo.mov";
+import anniversaryPromo from "@/assets/anniversary-promo.mp4";
 
 // Career Conference: January 24, 2026, 9:00 AM WAT
 const CAREER_CONFERENCE_DATE = new Date("2026-01-24T09:00:00+01:00");
