@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { format, parseISO } from "date-fns";
-import { Play, Clock, Eye, Search, Mic2, Headphones, Youtube } from "lucide-react";
+import { Play, Clock, Eye, Search, Mic2, Headphones, Youtube, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -21,19 +21,19 @@ const avalancheVideos = [
   { id: "0z3YGoM2jyg", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
 ];
 
-// Discovery Lagos Sermons
+// Discovery Lagos Sermons - Update titles when available
 const discoverySermons = [
-  { id: "k_xxR6IAjuM", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "5Oi2K2I758A", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "DBYlOYh9ue4", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "eXdMLqwX3-E", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "Eb9aAl2lYz4", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "2x9GIBv48a8", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "lENS6uAoQLs", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "g6bhat2KkJE", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "MJUF8-Nx-yA", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "Nfpe9LBGhsI", title: "Sunday Service", channel: "The Discovery Lagos" },
-  { id: "6UxHTfiMDM8", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "k_xxR6IAjuM", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "5Oi2K2I758A", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "DBYlOYh9ue4", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "eXdMLqwX3-E", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "Eb9aAl2lYz4", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "2x9GIBv48a8", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "lENS6uAoQLs", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "g6bhat2KkJE", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "MJUF8-Nx-yA", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "Nfpe9LBGhsI", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
+  { id: "6UxHTfiMDM8", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
 ];
 
 type Sermon = Tables<"sermons">;
@@ -255,41 +255,51 @@ const Worship = () => {
             {/* More Sermons Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {discoverySermons.slice(2).map((video, index) => (
-                <motion.div
+                <motion.a
                   key={video.id}
+                  href={`https://www.youtube.com/watch?v=${video.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="group"
+                  className="group block bg-card/60 backdrop-blur-sm border border-border/50 rounded-xl overflow-hidden hover:border-red-500/30 transition-all"
+                  whileHover={{ y: -5, boxShadow: "0 20px 40px -12px hsl(var(--primary) / 0.2)" }}
                 >
-                  <div className="relative aspect-video rounded-xl overflow-hidden glass-card glow-border">
+                  <div className="relative aspect-video overflow-hidden">
                     <img
-                      src={`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`}
+                      src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
                       alt={video.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors flex items-center justify-center">
-                      <motion.a
-                        href={`https://www.youtube.com/watch?v=${video.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform"
-                        whileHover={{ scale: 1.1 }}
-                      >
-                        <Play className="h-5 w-5 text-white fill-white ml-0.5" />
-                      </motion.a>
+                    <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
+                    
+                    {/* Play Button */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xl shadow-red-600/30">
+                        <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                      </div>
+                    </div>
+
+                    {/* YouTube Badge */}
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm">
+                      <Youtube className="h-3.5 w-3.5 text-red-500" />
+                      <span className="text-[10px] font-medium text-white">YouTube</span>
                     </div>
                   </div>
-                  <div className="mt-3">
-                    <Badge variant="outline" className="text-xs mb-1">
-                      {video.channel}
-                    </Badge>
-                    <h4 className="font-medium text-sm line-clamp-1 group-hover:text-primary transition-colors">
+                  
+                  <div className="p-4">
+                    <p className="text-xs text-primary font-medium mb-1.5">{video.channel}</p>
+                    <h4 className="font-semibold text-sm leading-snug mb-2 group-hover:text-primary transition-colors line-clamp-2">
                       {video.title}
                     </h4>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-red-500 transition-colors">
+                      <ExternalLink className="h-3 w-3" />
+                      <span>Watch on YouTube</span>
+                    </div>
                   </div>
-                </motion.div>
+                </motion.a>
               ))}
             </div>
           </div>
@@ -317,41 +327,51 @@ const Worship = () => {
             {/* Videos Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {avalancheVideos.map((video, index) => (
-                <motion.div
+                <motion.a
                   key={video.id}
+                  href={`https://www.youtube.com/watch?v=${video.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ delay: index * 0.1 }}
-                  className="group"
+                  className="group block bg-card/60 backdrop-blur-sm border border-border/50 rounded-xl overflow-hidden hover:border-red-500/30 transition-all"
+                  whileHover={{ y: -5, boxShadow: "0 20px 40px -12px hsl(var(--secondary) / 0.2)" }}
                 >
-                  <div className="relative aspect-video rounded-xl overflow-hidden glass-card glow-border">
+                  <div className="relative aspect-video overflow-hidden">
                     <img
-                      src={`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`}
+                      src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
                       alt={video.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors flex items-center justify-center">
-                      <motion.a
-                        href={`https://www.youtube.com/watch?v=${video.id}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform"
-                        whileHover={{ scale: 1.1 }}
-                      >
-                        <Play className="h-5 w-5 text-white fill-white ml-0.5" />
-                      </motion.a>
+                    <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
+                    
+                    {/* Play Button */}
+                    <div className="absolute inset-0 flex items-center justify-center">
+                      <div className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xl shadow-red-600/30">
+                        <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                      </div>
+                    </div>
+
+                    {/* YouTube Badge */}
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm">
+                      <Youtube className="h-3.5 w-3.5 text-red-500" />
+                      <span className="text-[10px] font-medium text-white">YouTube</span>
                     </div>
                   </div>
-                  <div className="mt-3">
-                    <Badge variant="outline" className="text-xs mb-1">
-                      {video.channel}
-                    </Badge>
-                    <h4 className="font-medium text-sm line-clamp-1 group-hover:text-primary transition-colors">
+                  
+                  <div className="p-4">
+                    <p className="text-xs text-secondary font-medium mb-1.5">{video.channel}</p>
+                    <h4 className="font-semibold text-sm leading-snug mb-2 group-hover:text-secondary transition-colors line-clamp-2">
                       {video.title}
                     </h4>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-red-500 transition-colors">
+                      <ExternalLink className="h-3 w-3" />
+                      <span>Watch on YouTube</span>
+                    </div>
                   </div>
-                </motion.div>
+                </motion.a>
               ))}
             </div>
           </div>
