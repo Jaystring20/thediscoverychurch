@@ -3,12 +3,13 @@ import { motion } from "framer-motion";
 import { 
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
   BookOpen, Handshake, Sparkles, Target, Brain, Lightbulb,
-  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, Play
+  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, Play, ClipboardCheck
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
@@ -139,7 +140,7 @@ const Anniversary = () => {
   const [activeDay, setActiveDay] = useState("day1");
 
   const handleRegister = () => {
-    window.open("https://forms.google.com/your-form-url", "_blank");
+    document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
@@ -563,6 +564,95 @@ const Anniversary = () => {
               </TabsContent>
             </Tabs>
           </motion.div>
+        </div>
+      </section>
+
+      {/* Registration Section */}
+      <section id="register" className="py-24 relative overflow-hidden">
+        {/* Background effects */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <motion.div 
+            className="absolute top-1/4 -right-20 w-[400px] h-[400px] rounded-full bg-primary/15 blur-[120px]"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div 
+            className="absolute bottom-1/4 -left-20 w-[350px] h-[350px] rounded-full bg-accent/15 blur-[100px]"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.2, 0.4, 0.2] }}
+            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </div>
+
+        <div className="container px-4 relative z-10">
+          <div className="max-w-4xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="text-center mb-12"
+            >
+              <motion.span 
+                className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-6 border border-accent/20"
+                whileHover={{ scale: 1.05 }}
+              >
+                <ClipboardCheck className="w-4 h-4 inline-block mr-2" />
+                Register Now
+              </motion.span>
+              <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+                Secure Your <span className="text-primary">Spot!</span>
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Join hundreds of young professionals ready to discover their marketplace calling. 
+                Limited spots available — register now to be part of the Joshua Generation!
+              </p>
+            </motion.div>
+
+            {/* Registration Form Card */}
+            <motion.div
+              initial={{ opacity: 0, y: 40 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.2 }}
+              className="relative"
+            >
+              {/* Glow effect */}
+              <motion.div
+                className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary/50 via-accent/50 to-secondary/50 opacity-50 blur-lg"
+                animate={{
+                  backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+                }}
+                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                style={{ backgroundSize: "200% 200%" }}
+              />
+              
+              <div className="relative glass-card-strong rounded-3xl p-6 md:p-10 border border-white/10">
+                <EventRegistrationForm />
+              </div>
+            </motion.div>
+
+            {/* Trust indicators */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+              className="flex flex-wrap justify-center gap-6 mt-8"
+            >
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CheckCircle2 className="w-4 h-4 text-primary" />
+                <span>Free Registration</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CheckCircle2 className="w-4 h-4 text-primary" />
+                <span>Limited Spots</span>
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CheckCircle2 className="w-4 h-4 text-primary" />
+                <span>Confirmation via Email</span>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
