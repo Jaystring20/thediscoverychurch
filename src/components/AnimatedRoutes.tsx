@@ -7,6 +7,7 @@ import Auth from "@/pages/Auth";
 import About from "@/pages/About";
 import Communities from "@/pages/Communities";
 import Events from "@/pages/Events";
+import EventDetail from "@/pages/EventDetail";
 import Worship from "@/pages/Worship";
 import Feed from "@/pages/Feed";
 import Profile from "@/pages/Profile";
@@ -62,6 +63,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <Events />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/events/:id"
+          element={
+            <PageTransition>
+              <EventDetail />
             </PageTransition>
           }
         />
