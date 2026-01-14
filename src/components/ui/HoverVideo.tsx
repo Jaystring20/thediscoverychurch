@@ -26,6 +26,18 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
     }
   };
 
+  const handleTap = () => {
+    if (videoRef.current) {
+      if (isPlaying) {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      } else {
+        videoRef.current.play();
+        setIsPlaying(true);
+      }
+    }
+  };
+
   return (
     <div
       className={cn(
@@ -34,6 +46,7 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
       )}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={handleTap}
     >
       {/* Animated glow border */}
       <div className="absolute -inset-1 bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#D4AF37] rounded-2xl blur-md opacity-50 group-hover:opacity-75 transition-opacity duration-300 animate-pulse" />
@@ -69,7 +82,8 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
             isPlaying ? "opacity-0" : "opacity-100"
           )}
         >
-          Hover to play
+          <span className="hidden md:inline">Hover to play</span>
+          <span className="md:hidden">Tap to play</span>
         </div>
       </div>
     </div>
