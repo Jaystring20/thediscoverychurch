@@ -20,6 +20,9 @@ import communityFellowship from "@/assets/community-fellowship.jpg";
 import eventsConference from "@/assets/events-conference.jpg";
 import testimonyMoment from "@/assets/testimony-moment.jpg";
 import outreachService from "@/assets/outreach-service.jpg";
+import worshipDance from "@/assets/worship-dance.jpg";
+import pastorSpeaking from "@/assets/pastor-speaking.jpg";
+import futureForceTeam from "@/assets/future-force-team.jpg";
 const features = [{
   icon: Users,
   title: "Your Tribe Awaits",
@@ -27,7 +30,7 @@ const features = [{
   description: "Life's too short to do faith alone. Our Missional Communities are your crew — small groups that live out faith together by praying, playing, eating, growing, and going.",
   link: "/communities",
   cta: "Find Your Community",
-  image: communityFellowship
+  image: futureForceTeam
 }, {
   icon: Calendar,
   title: "Events That Ignite",
@@ -35,7 +38,7 @@ const features = [{
   description: "Worship that moves you, workshops that equip you, and events that connect you with people who inspire. There's always something happening.",
   link: "/events",
   cta: "View Events",
-  image: eventsConference
+  image: worshipDance
 }, {
   icon: Trophy,
   title: "Track Your Journey",
@@ -43,7 +46,7 @@ const features = [{
   description: "Your faith journey is unique. Track your growth, unlock badges, and celebrate every step as you become the person God created you to be.",
   link: "/auth",
   cta: "Start Your Journey",
-  image: testimonyMoment
+  image: pastorSpeaking
 }, {
   icon: MessageSquare,
   title: "Share Your Voice",
@@ -59,7 +62,7 @@ const features = [{
   description: "Faith without action is incomplete. Join outreach programs, volunteer, and track your impact as we work together to change communities.",
   link: "/communities",
   cta: "Get Involved",
-  image: outreachService
+  image: futureForceTeam
 }];
 const Index = () => {
   return <MainLayout>
