@@ -62,7 +62,7 @@ const speakers = [
   {
     name: "Uwa Michael-Okafor",
     role: "Keynote Speaker",
-    organization: "Group Chief Human Resource Officer",
+    organization: "Group Chief Human Resource Officer, Promassidor",
     image: speakerUwa,
     isHost: false
   },
