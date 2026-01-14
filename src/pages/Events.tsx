@@ -216,35 +216,59 @@ const Events = () => {
                 Featured Events
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {featuredEvents.slice(0, 3).map((event, index) => (
-                  <motion.div
-                    key={event.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1 }}
-                    className="relative rounded-2xl overflow-hidden group hover-lift"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-accent opacity-90" />
-                    <div className="absolute inset-0 glass-morphism opacity-30" />
-                    <div className="relative p-6 text-primary-foreground">
-                      <Badge className="glass-card text-primary-foreground border-primary-foreground/30 mb-3">Featured</Badge>
-                      <h3 className="text-xl font-display font-bold mb-2">{event.title}</h3>
-                      <p className="text-sm opacity-90 line-clamp-2 mb-4">
-                        {event.description}
-                      </p>
-                      <div className="flex items-center gap-4 text-sm">
-                        <span className="flex items-center gap-1">
-                          <Calendar className="h-4 w-4" />
-                          {format(parseISO(event.start_date), "MMM d")}
-                        </span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-4 w-4" />
-                          {format(parseISO(event.start_date), "h:mm a")}
-                        </span>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
+                {featuredEvents.slice(0, 3).map((event, index) => {
+                  // Check if this is an Anniversary event
+                  const isAnniversaryEvent = event.title.toLowerCase().includes('anniversary');
+                  const EventWrapper = isAnniversaryEvent ? Link : 'div';
+                  const wrapperProps = isAnniversaryEvent ? { to: '/anniversary' } : {};
+                  
+                  return (
+                    <motion.div
+                      key={event.id}
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.1 }}
+                    >
+                      <EventWrapper 
+                        {...wrapperProps as any}
+                        className={`relative rounded-2xl overflow-hidden group hover-lift block ${isAnniversaryEvent ? 'cursor-pointer' : ''}`}
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-accent opacity-90" />
+                        <div className="absolute inset-0 glass-morphism opacity-30" />
+                        <div className="relative p-6 text-primary-foreground">
+                          <div className="flex items-center gap-2 mb-3">
+                            <Badge className="glass-card text-primary-foreground border-primary-foreground/30">Featured</Badge>
+                            {isAnniversaryEvent && (
+                              <Badge className="bg-highlight/20 text-highlight border-highlight/30">
+                                <Sparkles className="h-3 w-3 mr-1" />
+                                Special Event
+                              </Badge>
+                            )}
+                          </div>
+                          <h3 className="text-xl font-display font-bold mb-2">{event.title}</h3>
+                          <p className="text-sm opacity-90 line-clamp-2 mb-4">
+                            {event.description}
+                          </p>
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4 text-sm">
+                              <span className="flex items-center gap-1">
+                                <Calendar className="h-4 w-4" />
+                                {format(parseISO(event.start_date), "MMM d")}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <Clock className="h-4 w-4" />
+                                {format(parseISO(event.start_date), "h:mm a")}
+                              </span>
+                            </div>
+                            {isAnniversaryEvent && (
+                              <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                            )}
+                          </div>
+                        </div>
+                      </EventWrapper>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -342,6 +366,7 @@ const Events = () => {
                   {filteredEvents.map((event, index) => {
                     const isRsvped = userRsvps.includes(event.id);
                     const rsvpCount = event.rsvpCount || 0;
+                    const isAnniversaryEvent = event.title.toLowerCase().includes('anniversary');
 
                     return (
                       <motion.div
@@ -368,10 +393,25 @@ const Events = () => {
                           <div className="flex-grow">
                             <div className="flex items-start justify-between mb-2">
                               <div>
-                                <h3 className="text-xl font-display font-bold">
-                                  {event.title}
-                                </h3>
+                                {isAnniversaryEvent ? (
+                                  <Link to="/anniversary" className="group">
+                                    <h3 className="text-xl font-display font-bold group-hover:text-primary transition-colors flex items-center gap-2">
+                                      {event.title}
+                                      <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                                    </h3>
+                                  </Link>
+                                ) : (
+                                  <h3 className="text-xl font-display font-bold">
+                                    {event.title}
+                                  </h3>
+                                )}
                                 <div className="flex flex-wrap gap-2 mt-1">
+                                  {isAnniversaryEvent && (
+                                    <Badge className="bg-highlight/20 text-highlight border-highlight/30 rounded-full">
+                                      <Sparkles className="h-3 w-3 mr-1" />
+                                      3rd Anniversary
+                                    </Badge>
+                                  )}
                                   {event.branches?.name && (
                                     <Badge variant="outline" className="rounded-full">{event.branches.name}</Badge>
                                   )}
@@ -414,23 +454,35 @@ const Events = () => {
                             </div>
                           </div>
 
-                          {/* RSVP Button */}
+                          {/* RSVP Button or View Details for Anniversary */}
                           <div className="flex-shrink-0">
-                            <Button
-                              variant={isRsvped ? "outline" : "default"}
-                              onClick={() => handleRsvp(event.id)}
-                              disabled={rsvpLoading === event.id}
-                              className={`min-w-[120px] rounded-full ${isRsvped ? '' : 'glow-lime'}`}
-                            >
-                              {isRsvped ? (
-                                <>
-                                  <Check className="h-4 w-4 mr-2" />
-                                  Going
-                                </>
-                              ) : (
-                                "RSVP"
-                              )}
-                            </Button>
+                            {isAnniversaryEvent ? (
+                              <Button
+                                asChild
+                                className="min-w-[120px] rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90"
+                              >
+                                <Link to="/anniversary">
+                                  View Details
+                                  <ArrowRight className="h-4 w-4 ml-2" />
+                                </Link>
+                              </Button>
+                            ) : (
+                              <Button
+                                variant={isRsvped ? "outline" : "default"}
+                                onClick={() => handleRsvp(event.id)}
+                                disabled={rsvpLoading === event.id}
+                                className={`min-w-[120px] rounded-full ${isRsvped ? '' : 'glow-lime'}`}
+                              >
+                                {isRsvped ? (
+                                  <>
+                                    <Check className="h-4 w-4 mr-2" />
+                                    Going
+                                  </>
+                                ) : (
+                                  "RSVP"
+                                )}
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </motion.div>
