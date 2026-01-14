@@ -3,7 +3,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./AuthContext";
 import type { Tables } from "@/integrations/supabase/types";
 
-type Branch = Tables<"branches">;
+// Use the public view type which excludes contact_email for security
+type Branch = Tables<"branches_public">;
 
 interface BranchContextType {
   userBranch: Branch | null;
@@ -23,8 +24,9 @@ export function BranchProvider({ children }: { children: React.ReactNode }) {
   // Fetch all branches on mount
   useEffect(() => {
     const fetchBranches = async () => {
+      // Use the public view that excludes sensitive contact information
       const { data } = await supabase
-        .from("branches")
+        .from("branches_public")
         .select("*")
         .order("name");
       
@@ -55,11 +57,12 @@ export function BranchProvider({ children }: { children: React.ReactNode }) {
         .single();
 
       if (profile?.branch_id) {
+        // Use the public view that excludes sensitive contact information
         const { data: branch } = await supabase
-          .from("branches")
+          .from("branches_public")
           .select("*")
           .eq("id", profile.branch_id)
-          .single();
+          .maybeSingle();
         
         setUserBranch(branch);
       } else {
@@ -83,12 +86,12 @@ export function BranchProvider({ children }: { children: React.ReactNode }) {
       .eq("id", user.id);
 
     if (!error) {
-      // Fetch the updated branch
+      // Fetch the updated branch using public view
       const { data: branch } = await supabase
-        .from("branches")
+        .from("branches_public")
         .select("*")
         .eq("id", branchId)
-        .single();
+        .maybeSingle();
       
       setUserBranch(branch);
     }
