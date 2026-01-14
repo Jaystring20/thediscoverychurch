@@ -94,13 +94,15 @@ export function Footer() {
               </li>
               <li className="flex items-center gap-3 text-sm text-muted-foreground">
                 <Mail className="h-5 w-5 text-primary flex-shrink-0" />
-                <a href="mailto:hello@thediscovery.ng" className="hover:text-primary transition-colors">
-                  hello@thediscovery.ng
+                <a href="mailto:thediscoverymaryland@gmail.com" className="hover:text-primary transition-colors">
+                  thediscoverymaryland@gmail.com
                 </a>
               </li>
               <li className="flex items-center gap-3 text-sm text-muted-foreground">
                 <Phone className="h-5 w-5 text-primary flex-shrink-0" />
-                <span>+234 XXX XXX XXXX</span>
+                <a href="tel:+2347012739625" className="hover:text-primary transition-colors">
+                  +234 701 2739625
+                </a>
               </li>
             </ul>
           </div>
