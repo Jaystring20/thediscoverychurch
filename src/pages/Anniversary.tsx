@@ -47,7 +47,7 @@ const manifesto = [
 const speakers = [
   {
     name: "Elijah Samuel",
-    role: "Host/Lead Pastor",
+    role: "Lead Pastor",
     organization: "The Discovery Lagos",
     image: speakerElijah,
     isHost: true
