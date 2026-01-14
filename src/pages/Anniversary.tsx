@@ -3,13 +3,12 @@ import { motion } from "framer-motion";
 import { 
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
   BookOpen, Handshake, Sparkles, Target, Brain, Lightbulb,
-  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown
+  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, Play
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import enthronementHero from "@/assets/enthronement-hero.png";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
@@ -147,17 +146,7 @@ const Anniversary = () => {
     <MainLayout>
       {/* Hero Section - Matching Homepage Vibe */}
       <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden bg-background">
-        {/* Background Image with Better Overlay */}
-        <div className="absolute inset-0 z-0">
-          <img 
-            src={enthronementHero} 
-            alt="Enthronement - The Joshua Generation" 
-            className="w-full h-full object-cover object-top"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-background/40 via-background/70 to-background" />
-        </div>
-
-        {/* Animated Orbs - Purple/Pink/Blue */}
+        {/* Animated Orbs - Purple/Pink/Blue (Same as Homepage) */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div 
             className="absolute -top-40 -right-40 w-[400px] h-[400px] rounded-full bg-primary/20 blur-[120px]"
@@ -201,14 +190,28 @@ const Anniversary = () => {
             }}
           />
           
+          {/* Additional glow for event */}
+          <motion.div 
+            className="absolute top-1/4 left-1/4 w-[350px] h-[350px] rounded-full bg-highlight/10 blur-[100px]"
+            animate={{
+              scale: [1, 1.4, 1],
+              opacity: [0.2, 0.4, 0.2],
+            }}
+            transition={{
+              duration: 8,
+              repeat: Infinity,
+              ease: "easeInOut"
+            }}
+          />
+          
           {/* Floating particles */}
-          {[...Array(6)].map((_, i) => (
+          {[...Array(8)].map((_, i) => (
             <motion.div
               key={i}
               className="absolute w-2 h-2 rounded-full bg-highlight/40"
               style={{
-                left: `${15 + i * 15}%`,
-                top: `${20 + (i % 3) * 25}%`
+                left: `${10 + i * 12}%`,
+                top: `${15 + (i % 4) * 20}%`
               }}
               animate={{
                 y: [0, -30, 0],
@@ -227,149 +230,235 @@ const Anniversary = () => {
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
-          <motion.div 
-            className="text-center max-w-5xl mx-auto"
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1 }}
-          >
-            {/* Event Badge */}
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center max-w-7xl mx-auto">
+            {/* Left Column - Content */}
             <motion.div 
-              className="inline-flex items-center gap-2 mb-8"
-              initial={{ scale: 0, rotate: -10 }}
-              animate={{ scale: 1, rotate: 0 }}
-              transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
+              className="text-center lg:text-left"
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1 }}
             >
-              <span className="px-5 py-2.5 rounded-full glass-card text-accent text-sm font-semibold flex items-center gap-2 animate-border-glow border border-accent/30">
-                <Flame className="h-4 w-4 animate-pulse" />
-                The Discovery 3rd Anniversary | Joshua Generation
-              </span>
-            </motion.div>
-
-            {/* Main Headline */}
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-bold mb-6 tracking-tight leading-[1.1]">
-              <motion.span 
-                className="text-primary block relative"
-                initial={{ opacity: 0, x: -50, rotateX: -90 }}
-                animate={{ opacity: 1, x: 0, rotateX: 0 }}
-                transition={{ delay: 0.4, type: "spring", stiffness: 100 }}
-                whileHover={{ scale: 1.05, textShadow: "0 0 40px hsl(var(--primary) / 0.5)" }}
+              {/* Event Badge */}
+              <motion.div 
+                className="inline-flex items-center gap-2 mb-6"
+                initial={{ scale: 0, rotate: -10 }}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
               >
-                Future Force!
+                <span className="px-5 py-2.5 rounded-full glass-card text-accent text-sm font-semibold flex items-center gap-2 animate-border-glow border border-accent/30">
+                  <Flame className="h-4 w-4 animate-pulse" />
+                  The Discovery 3rd Anniversary | Joshua Generation
+                </span>
+              </motion.div>
+
+              {/* Main Headline */}
+              <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-6 tracking-tight leading-[1.1]">
                 <motion.span 
-                  className="absolute -right-8 top-0"
-                  animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.2, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
+                  className="text-primary block relative"
+                  initial={{ opacity: 0, x: -50, rotateX: -90 }}
+                  animate={{ opacity: 1, x: 0, rotateX: 0 }}
+                  transition={{ delay: 0.4, type: "spring", stiffness: 100 }}
+                  whileHover={{ scale: 1.02, textShadow: "0 0 40px hsl(var(--primary) / 0.5)" }}
                 >
-                  ✨
+                  Future Force!
+                  <motion.span 
+                    className="absolute -right-6 top-0"
+                    animate={{ rotate: [0, 20, -20, 0], scale: [1, 1.2, 1] }}
+                    transition={{ duration: 2, repeat: Infinity }}
+                  >
+                    ✨
+                  </motion.span>
                 </motion.span>
-              </motion.span>
-              <motion.span 
-                className="text-foreground block"
-                initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
-                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-                transition={{ delay: 0.5, type: "spring", stiffness: 100 }}
-                whileHover={{ letterSpacing: "0.05em" }}
-              >
-                Marketplace Impact!
-              </motion.span>
-              <motion.span 
-                className="text-accent block text-3xl sm:text-4xl md:text-5xl mt-2"
-                initial={{ opacity: 0, x: 50, rotateX: 90 }}
-                animate={{ opacity: 1, x: 0, rotateX: 0 }}
-                transition={{ delay: 0.6, type: "spring", stiffness: 100 }}
-                whileHover={{ scale: 1.05, textShadow: "0 0 40px hsl(var(--accent) / 0.5)" }}
-              >
-                "Empowered to Lead, Equipped to Succeed"
-              </motion.span>
-            </h1>
-
-            {/* Hero Introduction */}
-            <motion.p 
-              className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto leading-relaxed"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
-            >
-              What if your Monday morning wasn't just about clocking in, but about carrying divine assignments into the very places others call "secular"?
-            </motion.p>
-
-            {/* Event Details - Glass Cards */}
-            <motion.div 
-              className="flex flex-wrap justify-center gap-3 md:gap-4 mb-10"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
-            >
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm md:text-base">
-                <Calendar className="w-4 h-4 text-primary" />
-                <span>24th - 25th January, 2026</span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm md:text-base">
-                <Clock className="w-4 h-4 text-primary" />
-                <span>9:00 AM</span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm md:text-base">
-                <MapPin className="w-4 h-4 text-primary" />
-                <span>378 Ikorodu Road, Maryland, Lagos</span>
-              </div>
-            </motion.div>
-
-            {/* Countdown Timer */}
-            <motion.div 
-              className="mb-10"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.9 }}
-            >
-              <p className="text-sm text-muted-foreground mb-4 uppercase tracking-wider font-medium">Career Conference Starts In</p>
-              <CountdownTimer targetDate={CAREER_CONFERENCE_DATE} />
-            </motion.div>
-
-            {/* CTA Buttons */}
-            <motion.div 
-              className="flex flex-col sm:flex-row gap-4 justify-center mb-16"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1 }}
-            >
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button 
-                  size="lg" 
-                  onClick={handleRegister}
-                  className="group text-lg px-8 py-6 rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 hover:shadow-xl hover:shadow-highlight/30 transition-all duration-300"
+                <motion.span 
+                  className="text-foreground block"
+                  initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
+                  animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                  transition={{ delay: 0.5, type: "spring", stiffness: 100 }}
                 >
-                  Secure Your Spot
-                  <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-2 transition-transform" />
-                </Button>
+                  Marketplace Impact!
+                </motion.span>
+                <motion.span 
+                  className="text-accent block text-2xl sm:text-3xl md:text-4xl mt-2"
+                  initial={{ opacity: 0, x: 50, rotateX: 90 }}
+                  animate={{ opacity: 1, x: 0, rotateX: 0 }}
+                  transition={{ delay: 0.6, type: "spring", stiffness: 100 }}
+                >
+                  "Empowered to Lead, Equipped to Succeed"
+                </motion.span>
+              </h1>
+
+              {/* Hero Introduction */}
+              <motion.p 
+                className="text-lg md:text-xl text-muted-foreground mb-6 max-w-xl mx-auto lg:mx-0 leading-relaxed"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+              >
+                What if your Monday morning wasn't just about clocking in, but about carrying divine assignments into the very places others call "secular"?
+              </motion.p>
+
+              {/* Event Details - Glass Cards */}
+              <motion.div 
+                className="flex flex-wrap justify-center lg:justify-start gap-3 mb-6"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+              >
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
+                  <Calendar className="w-4 h-4 text-primary" />
+                  <span>24th - 25th Jan, 2026</span>
+                </div>
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <span>9:00 AM</span>
+                </div>
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  <span>Maryland, Lagos</span>
+                </div>
               </motion.div>
-              <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
-                <Button 
-                  variant="outline" 
-                  size="lg" 
-                  className="text-lg px-8 py-6 rounded-full border-highlight/40 text-foreground hover:border-highlight hover:bg-highlight/10 transition-all"
-                  onClick={() => document.getElementById('speakers')?.scrollIntoView({ behavior: 'smooth' })}
-                >
-                  Meet The Speakers
-                </Button>
+
+              {/* Countdown Timer */}
+              <motion.div 
+                className="mb-8"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.9 }}
+              >
+                <p className="text-sm text-muted-foreground mb-3 uppercase tracking-wider font-medium">Conference Starts In</p>
+                <CountdownTimer targetDate={CAREER_CONFERENCE_DATE} />
+              </motion.div>
+
+              {/* CTA Buttons */}
+              <motion.div 
+                className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1 }}
+              >
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                  <Button 
+                    size="lg" 
+                    onClick={handleRegister}
+                    className="group text-lg px-8 py-6 rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 hover:shadow-xl hover:shadow-highlight/30 transition-all duration-300"
+                  >
+                    Secure Your Spot
+                    <ArrowRight className="ml-2 h-5 w-5 group-hover:translate-x-2 transition-transform" />
+                  </Button>
+                </motion.div>
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                  <Button 
+                    variant="outline" 
+                    size="lg" 
+                    className="text-lg px-8 py-6 rounded-full border-highlight/40 text-foreground hover:border-highlight hover:bg-highlight/10 transition-all"
+                    onClick={() => document.getElementById('speakers')?.scrollIntoView({ behavior: 'smooth' })}
+                  >
+                    Meet The Speakers
+                  </Button>
+                </motion.div>
               </motion.div>
             </motion.div>
 
-            {/* Scroll indicator */}
-            <motion.div 
-              className="flex justify-center"
-              animate={{ y: [0, 10, 0] }}
-              transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
+            {/* Right Column - Video Placeholder */}
+            <motion.div
+              className="relative"
+              initial={{ opacity: 0, scale: 0.95, x: 30 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
             >
-              <button 
-                onClick={() => document.getElementById('schedule')?.scrollIntoView({ behavior: 'smooth' })}
-                className="p-3 rounded-full border border-highlight/30 hover:border-highlight hover:bg-highlight/10 transition-all cursor-pointer"
-              >
-                <ChevronDown className="h-6 w-6 text-highlight" />
-              </button>
+              {/* Animated glow border */}
+              <motion.div
+                className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-primary via-accent to-secondary opacity-70 blur-md"
+                animate={{
+                  backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+                }}
+                transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+                style={{ backgroundSize: "200% 200%" }}
+              />
+              
+              {/* Inner glow pulse */}
+              <motion.div
+                className="absolute -inset-2 rounded-3xl bg-gradient-to-r from-accent/40 via-primary/40 to-secondary/40 blur-xl"
+                animate={{
+                  opacity: [0.4, 0.7, 0.4],
+                  scale: [1, 1.02, 1],
+                }}
+                transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              />
+              
+              {/* Video container with glassmorphism */}
+              <div className="relative bg-card/80 backdrop-blur-xl rounded-2xl p-1 border border-white/10">
+                <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-gradient-to-br from-primary/20 via-accent/10 to-secondary/20">
+                  {/* Placeholder content */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center">
+                    {/* Animated background pattern */}
+                    <motion.div
+                      className="absolute inset-0 opacity-30"
+                      style={{
+                        backgroundImage: `radial-gradient(circle at 50% 50%, hsl(var(--primary) / 0.3) 0%, transparent 50%)`,
+                      }}
+                      animate={{
+                        scale: [1, 1.2, 1],
+                        opacity: [0.2, 0.4, 0.2],
+                      }}
+                      transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                    />
+                    
+                    {/* Play button */}
+                    <motion.div
+                      className="relative z-10"
+                      animate={{
+                        scale: [1, 1.1, 1],
+                      }}
+                      transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+                    >
+                      {/* Glow ring */}
+                      <div className="absolute -inset-4 rounded-full bg-gradient-to-r from-primary via-accent to-secondary opacity-60 blur-lg" />
+                      
+                      {/* Button background */}
+                      <div className="relative w-20 h-20 md:w-24 md:h-24 rounded-full bg-gradient-to-br from-primary to-accent flex items-center justify-center shadow-2xl cursor-pointer hover:shadow-primary/50 transition-shadow duration-300">
+                        <Play className="w-8 h-8 md:w-10 md:h-10 text-primary-foreground fill-current ml-1" />
+                      </div>
+                    </motion.div>
+                    
+                    {/* Coming soon text */}
+                    <motion.p
+                      className="mt-6 text-lg font-medium text-foreground/80"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 1 }}
+                    >
+                      Promo Video Coming Soon
+                    </motion.p>
+                    
+                    <motion.span
+                      className="mt-2 px-4 py-2 rounded-full bg-background/80 backdrop-blur-sm text-sm font-medium text-muted-foreground border border-border/50"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: 1.2 }}
+                    >
+                      The Joshua Generation
+                    </motion.span>
+                  </div>
+                </div>
+              </div>
             </motion.div>
+          </div>
+
+          {/* Scroll indicator - Below the grid */}
+          <motion.div 
+            className="flex justify-center mt-12"
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+          >
+            <button 
+              onClick={() => document.getElementById('schedule')?.scrollIntoView({ behavior: 'smooth' })}
+              className="p-3 rounded-full border border-highlight/30 hover:border-highlight hover:bg-highlight/10 transition-all cursor-pointer"
+            >
+              <ChevronDown className="h-6 w-6 text-highlight" />
+            </button>
           </motion.div>
         </div>
       </section>
