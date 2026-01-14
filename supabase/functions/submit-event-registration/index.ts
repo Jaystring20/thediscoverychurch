@@ -53,6 +53,7 @@ serve(async (req) => {
       heardFrom: data.heardFrom,
       eventName: data.eventName,
       registrationDate: data.registrationDate,
+      sendConfirmationEmail: true, // Flag to trigger email confirmation
     };
 
     // Get Google Apps Script URL from environment
