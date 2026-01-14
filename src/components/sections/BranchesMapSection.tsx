@@ -46,7 +46,8 @@ export function BranchesMapSection() {
     };
 
     const fetchBranches = async () => {
-      const { data, error } = await supabase.from("branches").select("*");
+      // Use the public view that excludes sensitive contact information
+      const { data, error } = await supabase.from("branches_public").select("*");
       if (!error && data) {
         setBranches(data);
       }

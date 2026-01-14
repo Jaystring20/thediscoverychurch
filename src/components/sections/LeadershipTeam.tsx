@@ -38,8 +38,9 @@ export const LeadershipTeam = () => {
   const { data: branches } = useQuery({
     queryKey: ["branches-pastors"],
     queryFn: async () => {
+      // Use public view that excludes sensitive contact information
       const { data, error } = await supabase
-        .from("branches")
+        .from("branches_public")
         .select("id, name, pastor_name, pastor_image_url, pastor_bio")
         .not("pastor_name", "is", null);
       if (error) throw error;

@@ -61,11 +61,11 @@ export default function Auth() {
     }
   }, [user, navigate]);
 
-  // Fetch branches for the dropdown
+  // Fetch branches for the dropdown using public view (excludes sensitive contact info)
   useEffect(() => {
     const fetchBranches = async () => {
       const { data } = await supabase
-        .from("branches")
+        .from("branches_public")
         .select("id, name, location")
         .order("name");
       
