@@ -12,13 +12,28 @@ import type { Tables } from "@/integrations/supabase/types";
 import heroWorship from "@/assets/hero-worship.jpg";
 
 // Featured videos from AVALANCHE 2025 Conference
-const featuredVideos = [
+const avalancheVideos = [
   { id: "hwvcYe7o_yE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
   { id: "rrdqz21I6zo", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
   { id: "zz-BYQ0aV8M", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
   { id: "TxJCJ9dBDlw", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
   { id: "awXGOfrvHUE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
   { id: "0z3YGoM2jyg", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
+];
+
+// Discovery Lagos Sermons
+const discoverySermons = [
+  { id: "k_xxR6IAjuM", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "5Oi2K2I758A", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "DBYlOYh9ue4", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "eXdMLqwX3-E", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "Eb9aAl2lYz4", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "2x9GIBv48a8", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "lENS6uAoQLs", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "g6bhat2KkJE", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "MJUF8-Nx-yA", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "Nfpe9LBGhsI", title: "Sunday Service", channel: "The Discovery Lagos" },
+  { id: "6UxHTfiMDM8", title: "Sunday Service", channel: "The Discovery Lagos" },
 ];
 
 type Sermon = Tables<"sermons">;
@@ -181,7 +196,106 @@ const Worship = () => {
           </section>
         )}
 
-        {/* Featured YouTube Videos Section */}
+        {/* Discovery Lagos Sermons Section */}
+        <section className="py-12 relative">
+          <div className="container mx-auto px-4">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="mb-8"
+            >
+              <h2 className="text-2xl font-display font-bold mb-2 flex items-center gap-2">
+                <span className="w-2 h-8 bg-gradient-to-b from-primary to-secondary rounded-full" />
+                The Discovery Lagos
+              </h2>
+              <p className="text-muted-foreground flex items-center gap-2">
+                <Youtube className="h-4 w-4 text-red-500" />
+                Watch Sunday services from The Discovery Lagos
+              </p>
+            </motion.div>
+
+            {/* Main Featured Video */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+              >
+                <YouTubeEmbed 
+                  videoId={discoverySermons[0].id} 
+                  title={discoverySermons[0].title}
+                />
+                <div className="mt-4">
+                  <Badge className="bg-primary/20 text-primary border-primary/30 mb-2">
+                    {discoverySermons[0].channel}
+                  </Badge>
+                  <h3 className="text-xl font-display font-semibold">{discoverySermons[0].title}</h3>
+                </div>
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+              >
+                <YouTubeEmbed 
+                  videoId={discoverySermons[1].id} 
+                  title={discoverySermons[1].title}
+                />
+                <div className="mt-4">
+                  <Badge className="bg-secondary/20 text-secondary border-secondary/30 mb-2">
+                    {discoverySermons[1].channel}
+                  </Badge>
+                  <h3 className="text-xl font-display font-semibold">{discoverySermons[1].title}</h3>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* More Sermons Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {discoverySermons.slice(2).map((video, index) => (
+                <motion.div
+                  key={video.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ delay: index * 0.1 }}
+                  className="group"
+                >
+                  <div className="relative aspect-video rounded-xl overflow-hidden glass-card glow-border">
+                    <img
+                      src={`https://img.youtube.com/vi/${video.id}/mqdefault.jpg`}
+                      alt={video.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-black/30 group-hover:bg-black/50 transition-colors flex items-center justify-center">
+                      <motion.a
+                        href={`https://www.youtube.com/watch?v=${video.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform"
+                        whileHover={{ scale: 1.1 }}
+                      >
+                        <Play className="h-5 w-5 text-white fill-white ml-0.5" />
+                      </motion.a>
+                    </div>
+                  </div>
+                  <div className="mt-3">
+                    <Badge variant="outline" className="text-xs mb-1">
+                      {video.channel}
+                    </Badge>
+                    <h4 className="font-medium text-sm line-clamp-1 group-hover:text-primary transition-colors">
+                      {video.title}
+                    </h4>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* AVALANCHE 2025 Conference Section */}
         <section className="py-12 relative">
           <div className="container mx-auto px-4">
             <motion.div
@@ -200,46 +314,9 @@ const Worship = () => {
               </p>
             </motion.div>
 
-            {/* Main Featured Video */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-              >
-                <YouTubeEmbed 
-                  videoId={featuredVideos[0].id} 
-                  title={featuredVideos[0].title}
-                />
-                <div className="mt-4">
-                  <Badge className="bg-secondary/20 text-secondary border-secondary/30 mb-2">
-                    {featuredVideos[0].channel}
-                  </Badge>
-                  <h3 className="text-xl font-display font-semibold">{featuredVideos[0].title}</h3>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-              >
-                <YouTubeEmbed 
-                  videoId={featuredVideos[1].id} 
-                  title={featuredVideos[1].title}
-                />
-                <div className="mt-4">
-                  <Badge className="bg-primary/20 text-primary border-primary/30 mb-2">
-                    {featuredVideos[1].channel}
-                  </Badge>
-                  <h3 className="text-xl font-display font-semibold">{featuredVideos[1].title}</h3>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* More Videos Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {featuredVideos.slice(2).map((video, index) => (
+            {/* Videos Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {avalancheVideos.map((video, index) => (
                 <motion.div
                   key={video.id}
                   initial={{ opacity: 0, y: 20 }}
