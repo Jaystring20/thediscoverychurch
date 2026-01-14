@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Play, Volume2, VolumeX } from 'lucide-react';
+import { Play, Volume2, VolumeX, Maximize, Minimize } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface HoverVideoProps {
@@ -10,8 +10,10 @@ interface HoverVideoProps {
 
 const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   const handleMouseEnter = () => {
     if (videoRef.current) {
@@ -21,7 +23,7 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
   };
 
   const handleMouseLeave = () => {
-    if (videoRef.current) {
+    if (videoRef.current && !isFullscreen) {
       videoRef.current.pause();
       setIsPlaying(false);
     }
@@ -50,21 +52,56 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
     }
   };
 
+  const toggleFullscreen = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    
+    if (!containerRef.current) return;
+
+    try {
+      if (!document.fullscreenElement) {
+        await containerRef.current.requestFullscreen();
+        setIsFullscreen(true);
+      } else {
+        await document.exitFullscreen();
+        setIsFullscreen(false);
+      }
+    } catch (error) {
+      console.error('Fullscreen error:', error);
+    }
+  };
+
+  // Listen for fullscreen changes (e.g., pressing Escape)
+  React.useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement);
+    };
+
+    document.addEventListener('fullscreenchange', handleFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
+  }, []);
+
   return (
     <div
+      ref={containerRef}
       className={cn(
         "relative rounded-2xl overflow-hidden cursor-pointer group",
+        isFullscreen && "rounded-none bg-black flex items-center justify-center",
         className
       )}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
       onClick={handleTap}
     >
-      {/* Animated glow border */}
-      <div className="absolute -inset-1 bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#D4AF37] rounded-2xl blur-md opacity-50 group-hover:opacity-75 transition-opacity duration-300 animate-pulse" />
+      {/* Animated glow border - hide in fullscreen */}
+      {!isFullscreen && (
+        <div className="absolute -inset-1 bg-gradient-to-r from-[#D4AF37] via-amber-400 to-[#D4AF37] rounded-2xl blur-md opacity-50 group-hover:opacity-75 transition-opacity duration-300 animate-pulse" />
+      )}
       
       {/* Video container */}
-      <div className="relative rounded-2xl overflow-hidden bg-black">
+      <div className={cn(
+        "relative rounded-2xl overflow-hidden bg-black",
+        isFullscreen && "rounded-none w-full h-full flex items-center justify-center"
+      )}>
         <video
           ref={videoRef}
           src={src}
@@ -72,7 +109,10 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
           muted={isMuted}
           loop
           playsInline
-          className="w-full h-full object-cover"
+          className={cn(
+            "w-full h-full object-cover",
+            isFullscreen && "object-contain max-h-screen"
+          )}
         />
         
         {/* Play icon overlay */}
@@ -87,21 +127,39 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
           </div>
         </div>
 
-        {/* Mute/Unmute button - visible when playing */}
-        <button
-          onClick={toggleMute}
+        {/* Controls - visible when playing */}
+        <div
           className={cn(
-            "absolute bottom-4 right-4 p-3 rounded-full bg-black/50 backdrop-blur-sm text-white transition-opacity duration-300 hover:bg-black/70",
+            "absolute bottom-4 right-4 flex items-center gap-2 transition-opacity duration-300",
             isPlaying ? "opacity-100" : "opacity-0 pointer-events-none"
           )}
-          aria-label={isMuted ? "Unmute" : "Mute"}
         >
-          {isMuted ? (
-            <VolumeX className="w-5 h-5" />
-          ) : (
-            <Volume2 className="w-5 h-5" />
-          )}
-        </button>
+          {/* Mute/Unmute button */}
+          <button
+            onClick={toggleMute}
+            className="p-3 rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
+            aria-label={isMuted ? "Unmute" : "Mute"}
+          >
+            {isMuted ? (
+              <VolumeX className="w-5 h-5" />
+            ) : (
+              <Volume2 className="w-5 h-5" />
+            )}
+          </button>
+
+          {/* Fullscreen button */}
+          <button
+            onClick={toggleFullscreen}
+            className="p-3 rounded-full bg-black/50 backdrop-blur-sm text-white hover:bg-black/70 transition-colors"
+            aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          >
+            {isFullscreen ? (
+              <Minimize className="w-5 h-5" />
+            ) : (
+              <Maximize className="w-5 h-5" />
+            )}
+          </button>
+        </div>
         
         {/* Hover/Tap to play hint */}
         <div
