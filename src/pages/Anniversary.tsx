@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import { 
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
   BookOpen, Handshake, Sparkles, Target, Brain, Lightbulb,
-  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, ClipboardCheck
+  CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, ClipboardCheck,
+  ExternalLink, X
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -11,6 +12,12 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EventRegistrationForm } from "@/components/forms/EventRegistrationForm";
 import HoverVideo from "@/components/ui/HoverVideo";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
@@ -50,35 +57,45 @@ const speakers = [
     role: "Lead Pastor",
     organization: "The Discovery Lagos",
     image: speakerElijah,
-    isHost: true
+    isHost: true,
+    bio: "",
+    linkedIn: ""
   },
   {
     name: "Joshua Akinbanjo",
     role: "Keynote Speaker",
     organization: "Chief Growth & Marketing Officer, Numuv Quest Africa",
     image: speakerJoshua,
-    isHost: false
+    isHost: false,
+    bio: "",
+    linkedIn: ""
   },
   {
     name: "Uwa Michael-Okafor",
     role: "Keynote Speaker",
     organization: "Group Chief Human Resource Officer, Promassidor",
     image: speakerUwa,
-    isHost: false
+    isHost: false,
+    bio: "",
+    linkedIn: ""
   },
   {
     name: "Dotun Oyawoye",
     role: "Speaker",
     organization: "MD/CEO, UltraShift Consulting",
     image: speakerDotun,
-    isHost: false
+    isHost: false,
+    bio: "",
+    linkedIn: ""
   },
   {
     name: "James Awojobi",
     role: "Speaker",
     organization: "COO, Geodetic Informatic Systems Limited",
     image: speakerJames,
-    isHost: false
+    isHost: false,
+    bio: "James is a results-oriented, seasoned business leader passionate about driving data-driven growth and empowering individuals and organizations to achieve their full potential. He possesses a unique blend of business acumen, data science expertise, and strong leadership skills.\n\nAs a former Regional Head at AXA Mansard and Managing Director of DataGuard, James has extensive experience in leading high-performing teams, developing and executing successful business strategies, and navigating complex business challenges. He has a deep understanding of various industries, including insurance, telecom, energy, and construction.\n\nA lifelong learner, James is a certified Scrum Master and holds a postgraduate diploma in Data Science and Business Analytics. He is currently pursuing a Master's in Data Science with a focus on machine learning and AI. As the founder of Out & Out Limited, James leverages his expertise to help businesses and individuals unlock their full potential through data-driven insights and innovative solutions. He is a sought-after facilitator and consultant, specializing in areas such as Sales and business development strategy, digital transformation, business analytics, and leadership development.",
+    linkedIn: "https://www.linkedin.com/in/james-awojobi"
   }
 ];
 
@@ -138,11 +155,20 @@ const attendeeCriteria = [
   "You believe your work matters to God"
 ];
 
+type Speaker = typeof speakers[number];
+
 const Anniversary = () => {
   const [activeDay, setActiveDay] = useState("day1");
+  const [selectedSpeaker, setSelectedSpeaker] = useState<Speaker | null>(null);
+  const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
 
   const handleRegister = () => {
     document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const openSpeakerBio = (speaker: Speaker) => {
+    setSelectedSpeaker(speaker);
+    setIsBioDialogOpen(true);
   };
 
   return (
@@ -823,7 +849,10 @@ const Anniversary = () => {
             viewport={{ once: true }}
             className="max-w-md mx-auto mb-12"
           >
-            <div className="glass-card-strong rounded-3xl p-6 text-center hover-lift glow-border">
+            <div 
+              onClick={() => openSpeakerBio(speakers[0])}
+              className="glass-card-strong rounded-3xl p-6 text-center hover-lift glow-border cursor-pointer group"
+            >
               <div className="relative mb-6 mx-auto w-40 h-40 md:w-48 md:h-48">
                 <motion.div 
                   className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-accent to-secondary opacity-60 blur-xl"
@@ -833,15 +862,19 @@ const Anniversary = () => {
                 <img
                   src={speakers[0].image}
                   alt={speakers[0].name}
-                  className="relative w-full h-full object-cover object-top rounded-full border-4 border-primary/30 shadow-2xl"
+                  className="relative w-full h-full object-cover object-top rounded-full border-4 border-primary/30 shadow-2xl group-hover:scale-105 transition-transform duration-300"
                 />
                 <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-primary to-accent text-primary-foreground text-sm font-semibold rounded-full shadow-lg">
                   Host
                 </span>
               </div>
-              <h3 className="text-2xl font-display font-bold mb-1">{speakers[0].name}</h3>
+              <h3 className="text-2xl font-display font-bold mb-1 group-hover:text-accent transition-colors">{speakers[0].name}</h3>
               <p className="text-accent font-medium mb-1">{speakers[0].role}</p>
-              <p className="text-sm text-muted-foreground">{speakers[0].organization}</p>
+              <p className="text-sm text-muted-foreground mb-3">{speakers[0].organization}</p>
+              <span className="inline-flex items-center gap-1 text-xs text-primary opacity-0 group-hover:opacity-100 transition-opacity">
+                <span>View Bio</span>
+                <ChevronRight className="w-3 h-3" />
+              </span>
             </div>
           </motion.div>
 
@@ -857,7 +890,10 @@ const Anniversary = () => {
                 whileHover={{ y: -8 }}
                 className="group"
               >
-                <div className="glass-card-strong rounded-3xl p-5 text-center h-full hover-glow glow-border transition-all duration-500">
+                <div 
+                  onClick={() => openSpeakerBio(speaker)}
+                  className="glass-card-strong rounded-3xl p-5 text-center h-full hover-glow glow-border transition-all duration-500 cursor-pointer"
+                >
                   <div className="relative mb-4 mx-auto w-28 h-28 md:w-32 md:h-32">
                     <motion.div 
                       className="absolute inset-0 rounded-full bg-gradient-to-br from-primary to-accent opacity-0 group-hover:opacity-50 transition-opacity blur-xl"
@@ -876,6 +912,10 @@ const Anniversary = () => {
                   <h3 className="font-bold text-lg group-hover:text-accent transition-colors">{speaker.name}</h3>
                   <p className="text-sm text-primary font-medium">{speaker.role}</p>
                   <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{speaker.organization}</p>
+                  <span className="inline-flex items-center gap-1 text-xs text-primary mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span>View Bio</span>
+                    <ChevronRight className="w-3 h-3" />
+                  </span>
                 </div>
               </motion.div>
             ))}
@@ -1086,6 +1126,66 @@ const Anniversary = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* Speaker Bio Dialog */}
+      <Dialog open={isBioDialogOpen} onOpenChange={setIsBioDialogOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-background/95 backdrop-blur-xl border border-white/10">
+          {selectedSpeaker && (
+            <>
+              <DialogHeader className="text-center pb-4">
+                <div className="relative mx-auto w-32 h-32 md:w-40 md:h-40 mb-4">
+                  <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-accent to-secondary opacity-50 blur-xl" />
+                  <img
+                    src={selectedSpeaker.image}
+                    alt={selectedSpeaker.name}
+                    className="relative w-full h-full object-cover object-top rounded-full border-4 border-primary/30 shadow-2xl"
+                  />
+                  {selectedSpeaker.isHost && (
+                    <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 bg-gradient-to-r from-primary to-accent text-primary-foreground text-xs font-semibold rounded-full">
+                      Host
+                    </span>
+                  )}
+                </div>
+                <DialogTitle className="text-2xl md:text-3xl font-display font-bold">
+                  {selectedSpeaker.name}
+                </DialogTitle>
+                <p className="text-accent font-semibold">{selectedSpeaker.role}</p>
+                <p className="text-sm text-muted-foreground">{selectedSpeaker.organization}</p>
+              </DialogHeader>
+
+              <div className="space-y-4">
+                {selectedSpeaker.bio ? (
+                  <div className="prose prose-invert max-w-none">
+                    {selectedSpeaker.bio.split('\n\n').map((paragraph, index) => (
+                      <p key={index} className="text-foreground/90 leading-relaxed text-sm md:text-base">
+                        {paragraph}
+                      </p>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-muted-foreground text-center py-4 italic">
+                    Bio coming soon...
+                  </p>
+                )}
+
+                {selectedSpeaker.linkedIn && (
+                  <div className="flex justify-center pt-4">
+                    <Button
+                      variant="outline"
+                      className="gap-2 group hover:bg-primary/10 hover:border-primary/50"
+                      onClick={() => window.open(selectedSpeaker.linkedIn, '_blank', 'noopener,noreferrer')}
+                    >
+                      <Linkedin className="w-4 h-4 text-[#0A66C2]" />
+                      <span>Connect on LinkedIn</span>
+                      <ExternalLink className="w-3 h-3 opacity-50 group-hover:opacity-100 transition-opacity" />
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </MainLayout>
   );
 };
