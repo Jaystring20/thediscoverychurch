@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
-import { Calendar, MapPin, Clock, Users, Play, ArrowRight } from "lucide-react";
+import { Calendar, MapPin, Clock, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import featuredEventImg from "@/assets/events-conference.jpg";
+import enthronementFlier from "@/assets/enthronement-flier.png";
 
 export const FeaturedEventSection = () => {
   const { data: featuredEvent, isLoading } = useQuery({
@@ -57,24 +57,14 @@ export const FeaturedEventSection = () => {
               whileHover={{ scale: 1.02 }}
               transition={{ type: "spring", stiffness: 200 }}
             >
-              <div className="relative rounded-3xl overflow-hidden">
+              <div className="relative rounded-3xl overflow-hidden shadow-2xl">
                 <img 
-                  src={featuredEvent.image_url || featuredEventImg} 
+                  src={featuredEvent.image_url || enthronementFlier} 
                   alt={featuredEvent.title}
-                  className="w-full h-80 lg:h-[450px] object-cover"
+                  className="w-full h-80 lg:h-[500px] object-cover object-top"
                 />
                 {/* Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
-                
-                {/* Play button overlay */}
-                <motion.div 
-                  className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                  whileHover={{ scale: 1.1 }}
-                >
-                  <div className="w-20 h-20 bg-highlight/90 rounded-full flex items-center justify-center cursor-pointer">
-                    <Play className="h-8 w-8 text-highlight-foreground fill-current ml-1" />
-                  </div>
-                </motion.div>
+                <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent" />
               </div>
 
               {/* Badge */}
