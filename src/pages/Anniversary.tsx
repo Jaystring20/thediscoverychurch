@@ -236,7 +236,7 @@ const Anniversary = () => {
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center max-w-7xl mx-auto">
             {/* Left Column - Content */}
             <motion.div 
-              className="text-center lg:text-left"
+              className="text-center"
               initial={{ opacity: 0, y: 40 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1 }}
@@ -292,7 +292,7 @@ const Anniversary = () => {
 
               {/* Hero Introduction */}
               <motion.p 
-                className="text-lg md:text-xl text-muted-foreground mb-6 max-w-xl mx-auto lg:mx-0 leading-relaxed"
+                className="text-lg md:text-xl text-muted-foreground mb-6 max-w-xl mx-auto leading-relaxed"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.7 }}
@@ -302,7 +302,7 @@ const Anniversary = () => {
 
               {/* Event Details - Glass Cards */}
               <motion.div 
-                className="flex flex-wrap justify-center lg:justify-start gap-3 mb-6"
+                className="flex flex-wrap justify-center gap-3 mb-6"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.8 }}
