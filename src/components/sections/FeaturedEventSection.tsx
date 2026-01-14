@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { format } from "date-fns";
-import enthronementFlier from "@/assets/enthronement-flier.png";
+import enthronementFlier from "@/assets/enthronement-flier-cropped.png";
 
 export const FeaturedEventSection = () => {
   const { data: featuredEvent, isLoading } = useQuery({
