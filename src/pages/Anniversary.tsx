@@ -233,9 +233,9 @@ const Anniversary = () => {
         </div>
 
         <div className="container mx-auto px-4 relative z-10">
-          {/* Centered Hero Content - Full Width */}
+          {/* TOP SECTION - Centered Full Width (Badge + Main Headlines) */}
           <motion.div 
-            className="text-center max-w-4xl mx-auto"
+            className="text-center max-w-4xl mx-auto mb-8"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
@@ -253,8 +253,8 @@ const Anniversary = () => {
               </span>
             </motion.div>
 
-            {/* Main Headline */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-6 tracking-tight leading-[1.1]">
+            {/* Main Headline - Future Force & Marketplace Impact */}
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight leading-[1.1]">
               <motion.span 
                 className="text-primary block relative inline-block"
                 initial={{ opacity: 0, x: -50, rotateX: -90 }}
@@ -279,63 +279,92 @@ const Anniversary = () => {
               >
                 Marketplace Impact!
               </motion.span>
-              <motion.span 
-                className="text-accent block text-2xl sm:text-3xl md:text-4xl mt-2"
+            </h1>
+          </motion.div>
+
+          {/* MIDDLE SECTION - Two Column Grid (Quote + Description + Details | Video) */}
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center max-w-7xl mx-auto mb-10">
+            {/* Left Column - Quote, Description, Event Details */}
+            <motion.div 
+              className="text-center lg:text-left"
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+            >
+              {/* Tagline */}
+              <motion.p 
+                className="text-accent text-2xl sm:text-3xl md:text-4xl font-display font-bold mb-6"
                 initial={{ opacity: 0, x: 50, rotateX: 90 }}
                 animate={{ opacity: 1, x: 0, rotateX: 0 }}
                 transition={{ delay: 0.6, type: "spring", stiffness: 100 }}
               >
                 "Empowered to Lead, Equipped to Succeed"
-              </motion.span>
-            </h1>
+              </motion.p>
 
-            {/* Hero Introduction */}
-            <motion.p 
-              className="text-lg md:text-xl text-muted-foreground mb-6 max-w-xl mx-auto leading-relaxed"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
-            >
-              What if your Monday morning wasn't just about clocking in, but about carrying divine assignments into the very places others call "secular"?
-            </motion.p>
+              {/* Hero Introduction */}
+              <motion.p 
+                className="text-lg md:text-xl text-muted-foreground mb-6 leading-relaxed"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.7 }}
+              >
+                What if your Monday morning wasn't just about clocking in, but about carrying divine assignments into the very places others call "secular"?
+              </motion.p>
 
-            {/* Event Details - Glass Cards */}
-            <motion.div 
-              className="flex flex-wrap justify-center gap-3 mb-6"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
-            >
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
-                <Calendar className="w-4 h-4 text-primary" />
-                <span>24th - 25th Jan, 2026</span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
-                <Clock className="w-4 h-4 text-primary" />
-                <span>9:00 AM</span>
-              </div>
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
-                <MapPin className="w-4 h-4 text-primary" />
-                <span>Maryland, Lagos</span>
-              </div>
+              {/* Event Details - Glass Cards */}
+              <motion.div 
+                className="flex flex-wrap justify-center lg:justify-start gap-3"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+              >
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
+                  <Calendar className="w-4 h-4 text-primary" />
+                  <span>24th - 25th Jan, 2026</span>
+                </div>
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
+                  <Clock className="w-4 h-4 text-primary" />
+                  <span>9:00 AM</span>
+                </div>
+                <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground text-sm">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  <span>Maryland, Lagos</span>
+                </div>
+              </motion.div>
             </motion.div>
 
-            {/* Countdown Timer */}
-            <motion.div 
-              className="mb-8"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.9 }}
+            {/* Right Column - Video */}
+            <motion.div
+              className="relative"
+              initial={{ opacity: 0, scale: 0.95, x: 30 }}
+              animate={{ opacity: 1, scale: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: 0.5 }}
             >
+              <HoverVideo 
+                src={anniversaryPromo} 
+                className="w-full aspect-video"
+              />
+            </motion.div>
+          </div>
+
+          {/* BOTTOM SECTION - Centered Full Width (Countdown + CTA Buttons) */}
+          <motion.div 
+            className="text-center max-w-4xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9 }}
+          >
+            {/* Countdown Timer */}
+            <div className="mb-8">
               <p className="text-sm text-muted-foreground mb-3 uppercase tracking-wider font-medium">Conference Starts In</p>
               <div className="flex justify-center">
                 <CountdownTimer targetDate={CAREER_CONFERENCE_DATE} />
               </div>
-            </motion.div>
+            </div>
 
             {/* CTA Buttons */}
             <motion.div 
-              className="flex flex-col sm:flex-row gap-4 justify-center mb-12"
+              className="flex flex-col sm:flex-row gap-4 justify-center"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1 }}
@@ -363,20 +392,7 @@ const Anniversary = () => {
             </motion.div>
           </motion.div>
 
-          {/* Video Section - Centered Below */}
-          <motion.div
-            className="max-w-3xl mx-auto"
-            initial={{ opacity: 0, scale: 0.95, y: 30 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-          >
-            <HoverVideo 
-              src={anniversaryPromo} 
-              className="w-full aspect-video"
-            />
-          </motion.div>
-
-          {/* Scroll indicator - Below the video */}
+          {/* Scroll indicator */}
           <motion.div 
             className="flex justify-center mt-12"
             animate={{ y: [0, 10, 0] }}
