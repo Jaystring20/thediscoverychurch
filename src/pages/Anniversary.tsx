@@ -323,18 +323,20 @@ const Anniversary = () => {
 
               {/* Countdown Timer */}
               <motion.div 
-                className="mb-8"
+                className="mb-8 text-center lg:text-center"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.9 }}
               >
                 <p className="text-sm text-muted-foreground mb-3 uppercase tracking-wider font-medium">Conference Starts In</p>
-                <CountdownTimer targetDate={CAREER_CONFERENCE_DATE} />
+                <div className="flex justify-center">
+                  <CountdownTimer targetDate={CAREER_CONFERENCE_DATE} />
+                </div>
               </motion.div>
 
               {/* CTA Buttons */}
               <motion.div 
-                className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start"
+                className="flex flex-col sm:flex-row gap-4 justify-center"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 1 }}
