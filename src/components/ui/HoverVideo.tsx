@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { Play, Volume2, VolumeX, Maximize, Minimize } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -6,14 +6,39 @@ interface HoverVideoProps {
   src: string;
   poster?: string;
   className?: string;
+  loopDelay?: number; // Delay in ms before replaying (default 3000ms)
 }
 
-const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
+const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className, loopDelay = 3000 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const loopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Handle video end with delay before replay
+  const handleVideoEnded = useCallback(() => {
+    if (loopTimeoutRef.current) {
+      clearTimeout(loopTimeoutRef.current);
+    }
+    
+    loopTimeoutRef.current = setTimeout(() => {
+      if (videoRef.current && isPlaying) {
+        videoRef.current.currentTime = 0;
+        videoRef.current.play();
+      }
+    }, loopDelay);
+  }, [loopDelay, isPlaying]);
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (loopTimeoutRef.current) {
+        clearTimeout(loopTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleMouseEnter = () => {
     if (videoRef.current) {
@@ -26,6 +51,10 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
     if (videoRef.current && !isFullscreen) {
       videoRef.current.pause();
       setIsPlaying(false);
+      // Clear any pending loop timeout
+      if (loopTimeoutRef.current) {
+        clearTimeout(loopTimeoutRef.current);
+      }
     }
   };
 
@@ -34,6 +63,10 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
       if (isPlaying) {
         videoRef.current.pause();
         setIsPlaying(false);
+        // Clear any pending loop timeout
+        if (loopTimeoutRef.current) {
+          clearTimeout(loopTimeoutRef.current);
+        }
       } else {
         // Unmute on tap since it's a user interaction
         videoRef.current.muted = false;
@@ -71,7 +104,7 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
   };
 
   // Listen for fullscreen changes (e.g., pressing Escape)
-  React.useEffect(() => {
+  useEffect(() => {
     const handleFullscreenChange = () => {
       setIsFullscreen(!!document.fullscreenElement);
     };
@@ -107,8 +140,8 @@ const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className }) => {
           src={src}
           poster={poster}
           muted={isMuted}
-          loop
           playsInline
+          onEnded={handleVideoEnded}
           className={cn(
             "w-full h-full object-cover",
             isFullscreen && "object-contain max-h-screen"
