@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Quote, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import communityImg from "@/assets/community-fellowship.jpg";
+import futureForceTeam from "@/assets/future-force-team.jpg";
 
 const testimonials = [
   {
@@ -11,7 +11,7 @@ const testimonials = [
     author: "Oluwaseun Adeyemi",
     role: "Young Professional",
     branch: "Lagos",
-    image: communityImg,
+    image: futureForceTeam,
   },
   {
     id: 2,
@@ -19,7 +19,7 @@ const testimonials = [
     author: "Chidinma Okafor",
     role: "University Student",
     branch: "Lagos",
-    image: communityImg,
+    image: futureForceTeam,
   },
   {
     id: 3,
@@ -27,7 +27,7 @@ const testimonials = [
     author: "Emeka Nwosu",
     role: "Entrepreneur",
     branch: "Lagos",
-    image: communityImg,
+    image: futureForceTeam,
   },
   {
     id: 4,
@@ -35,7 +35,7 @@ const testimonials = [
     author: "Aisha Bello",
     role: "Creative Professional",
     branch: "Lagos",
-    image: communityImg,
+    image: futureForceTeam,
   },
 ];
 
