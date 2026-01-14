@@ -64,11 +64,11 @@ const speakers = [
   {
     name: "Joshua Akinbanjo",
     role: "Keynote Speaker",
-    organization: "Chief Growth & Marketing Officer, Numuv Quest Africa",
+    organization: "Chief Executive - Global Brand Marketing",
     image: speakerJoshua,
     isHost: false,
-    bio: "",
-    linkedIn: ""
+    bio: "Joshua Akinbanjo is a visionary C-suite executive with over 20 years of strategic marketing experience, scaling brands and shaping iconic consumer identities across Africa's most competitive markets — including FMCG, Technology, Telecoms, and Fintech.\n\nHe specializes in growth strategy, P&L optimization, brand equity development, and digital transformation. His work has helped category leaders like Visa, Coca-Cola, Globacom, Tecno, and ALAT achieve record-breaking brand engagement, product adoption, and revenue acceleration through data-driven, emotionally resonant campaigns.\n\nFrom building multi-market go-to-market strategies to delivering 360° integrated marketing across digital, retail, experiential, and media, Joshua connects brands with people in ways that drive lasting impact. He has successfully led P&L functions, managed global agency partnerships, and launched award-winning platforms including Coke Side of Life, Tecno's Own the Stage, Visa's Where You Shop Matters, and Glo Unlimited across West, East, and Francophone Africa.\n\nAt the core, Joshua is passionate about brand storytelling, consumer behavior, and innovation — making him an ideal voice for professionals seeking to lead with purpose in the marketplace.",
+    linkedIn: "https://www.linkedin.com/in/joshua-akinbanjo"
   },
   {
     name: "Uwa Michael-Okafor",
