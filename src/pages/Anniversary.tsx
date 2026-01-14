@@ -235,11 +235,49 @@ const Anniversary = () => {
         <div className="container mx-auto px-4 relative z-10">
           {/* TOP SECTION - Centered Full Width (Badge + Main Headlines) */}
           <motion.div 
-            className="text-center max-w-4xl mx-auto mb-8"
+            className="text-center max-w-4xl mx-auto mb-8 relative"
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1 }}
           >
+            {/* Decorative Elements - Floating Icons */}
+            <motion.div
+              className="absolute -left-8 md:-left-16 top-1/4 text-primary/30"
+              animate={{ y: [0, -15, 0], rotate: [0, 10, 0] }}
+              transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            >
+              <Rocket className="w-8 h-8 md:w-12 md:h-12" />
+            </motion.div>
+            <motion.div
+              className="absolute -right-8 md:-right-16 top-1/3 text-accent/30"
+              animate={{ y: [0, 15, 0], rotate: [0, -15, 0] }}
+              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+            >
+              <Target className="w-8 h-8 md:w-12 md:h-12" />
+            </motion.div>
+            <motion.div
+              className="absolute -left-4 md:-left-12 bottom-0 text-highlight/25"
+              animate={{ y: [0, 10, 0], scale: [1, 1.1, 1] }}
+              transition={{ duration: 3.5, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+            >
+              <Lightbulb className="w-6 h-6 md:w-10 md:h-10" />
+            </motion.div>
+            <motion.div
+              className="absolute -right-4 md:-right-12 top-0 text-primary/20"
+              animate={{ y: [0, -10, 0], rotate: [0, 20, 0] }}
+              transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut", delay: 0.3 }}
+            >
+              <Brain className="w-6 h-6 md:w-10 md:h-10" />
+            </motion.div>
+
+            {/* Decorative Lines */}
+            <motion.div 
+              className="absolute left-1/2 -translate-x-1/2 -top-4 w-24 h-1 bg-gradient-to-r from-transparent via-primary/50 to-transparent rounded-full"
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ delay: 0.2, duration: 0.8 }}
+            />
+
             {/* Event Badge */}
             <motion.div 
               className="inline-flex items-center gap-2 mb-6"
@@ -254,7 +292,10 @@ const Anniversary = () => {
             </motion.div>
 
             {/* Main Headline - Future Force & Marketplace Impact */}
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight leading-[1.1]">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold tracking-tight leading-[1.1] relative">
+              {/* Glow effect behind text */}
+              <div className="absolute inset-0 blur-3xl bg-gradient-to-r from-primary/20 via-accent/10 to-highlight/20 -z-10" />
+              
               <motion.span 
                 className="text-primary inline-flex items-center justify-center gap-2"
                 initial={{ opacity: 0, x: -50, rotateX: -90 }}
@@ -272,14 +313,41 @@ const Anniversary = () => {
                 </motion.span>
               </motion.span>
               <motion.span 
-                className="text-foreground block"
+                className="text-foreground block relative"
                 initial={{ opacity: 0, scale: 0.5, filter: "blur(10px)" }}
                 animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
                 transition={{ delay: 0.5, type: "spring", stiffness: 100 }}
               >
                 Marketplace Impact!
+                {/* Underline decoration */}
+                <motion.span 
+                  className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-48 md:w-64 h-1 bg-gradient-to-r from-transparent via-accent to-transparent rounded-full"
+                  initial={{ scaleX: 0, opacity: 0 }}
+                  animate={{ scaleX: 1, opacity: 1 }}
+                  transition={{ delay: 0.8, duration: 0.6 }}
+                />
               </motion.span>
             </h1>
+
+            {/* Decorative bottom line */}
+            <motion.div 
+              className="mt-6 flex items-center justify-center gap-3"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1 }}
+            >
+              <motion.span 
+                className="w-12 h-0.5 bg-gradient-to-r from-transparent to-primary/50 rounded-full"
+                animate={{ scaleX: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+              <Sparkles className="w-4 h-4 text-highlight animate-pulse" />
+              <motion.span 
+                className="w-12 h-0.5 bg-gradient-to-l from-transparent to-primary/50 rounded-full"
+                animate={{ scaleX: [1, 1.2, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+              />
+            </motion.div>
           </motion.div>
 
           {/* MIDDLE SECTION - Two Column Grid (Quote + Description + Details | Video) */}
