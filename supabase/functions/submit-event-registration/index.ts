@@ -119,7 +119,7 @@ serve(async (req) => {
 
       try {
         const emailResponse = await resend.emails.send({
-          from: "The Discovery Church <onboarding@resend.dev>",
+          from: "The Discovery Church <admin@thediscoverylagos.org>",
           to: [sanitizedData.email],
           subject: `Registration Confirmed - ${sanitizedData.eventName}`,
           html: htmlBody,
