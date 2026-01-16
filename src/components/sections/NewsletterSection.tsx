@@ -1,15 +1,21 @@
 import { motion } from "framer-motion";
-import { Mail, Send, Instagram, Youtube, Facebook, Twitter, ArrowRight } from "lucide-react";
+import { Mail, Send, Instagram, Youtube, Facebook, Twitter, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
+
+const SUBSTACK_URL = "https://substack.com/@thediscoverymarylandlagos?r=6s5t6d&utm_medium=ios";
+
+const emailSchema = z.string().email("Please enter a valid email address").max(255, "Email is too long");
 
 const socialLinks = [
-  { icon: Instagram, href: "#", label: "Instagram", color: "hover:text-pink-500" },
-  { icon: Youtube, href: "#", label: "YouTube", color: "hover:text-red-500" },
-  { icon: Facebook, href: "#", label: "Facebook", color: "hover:text-blue-500" },
-  { icon: Twitter, href: "#", label: "Twitter", color: "hover:text-sky-500" },
+  { icon: Instagram, href: "https://www.instagram.com/thediscoverymaryland", label: "Instagram", color: "hover:text-pink-500" },
+  { icon: Youtube, href: "https://www.youtube.com/@TheDiscoveryMaryland", label: "YouTube", color: "hover:text-red-500" },
+  { icon: Facebook, href: "https://www.facebook.com/thediscoverymaryland", label: "Facebook", color: "hover:text-blue-500" },
+  { icon: Twitter, href: "https://twitter.com/DiscoveryMDL", label: "Twitter", color: "hover:text-sky-500" },
 ];
 
 export const NewsletterSection = () => {
@@ -19,19 +25,50 @@ export const NewsletterSection = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email) {
-      toast.error("Please enter your email address");
+    // Validate email
+    const validation = emailSchema.safeParse(email.trim());
+    if (!validation.success) {
+      toast.error(validation.error.errors[0].message);
       return;
     }
 
     setIsLoading(true);
-    
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    toast.success("Welcome to The Discovery! Check your inbox for updates.");
-    setEmail("");
-    setIsLoading(false);
+
+    try {
+      // Save to our database for unified data
+      const { error } = await supabase
+        .from('newsletter_subscribers')
+        .insert({ 
+          email: email.trim().toLowerCase(),
+          source: 'website'
+        });
+
+      if (error) {
+        // Handle duplicate email gracefully
+        if (error.code === '23505') {
+          toast.info("You're already subscribed! Redirecting to Substack...");
+        } else {
+          console.error('Newsletter subscription error:', error);
+          toast.error("Something went wrong. Please try again.");
+          setIsLoading(false);
+          return;
+        }
+      } else {
+        toast.success("Thanks for subscribing! Redirecting to complete your Substack subscription...");
+      }
+
+      // Redirect to Substack to complete subscription
+      setTimeout(() => {
+        window.open(SUBSTACK_URL, '_blank');
+      }, 1500);
+
+      setEmail("");
+    } catch (err) {
+      console.error('Newsletter subscription error:', err);
+      toast.error("Something went wrong. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -138,9 +175,17 @@ export const NewsletterSection = () => {
                     </Button>
                   </div>
                   <p className="text-xs text-muted-foreground text-center">
-                    By subscribing, you agree to receive emails from The Discovery. 
-                    Unsubscribe anytime.
+                    Subscribe to our Substack for updates on events, sermons, and community news.
                   </p>
+                  <a 
+                    href={SUBSTACK_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-center gap-1 text-xs text-highlight hover:underline mt-2"
+                  >
+                    <span>Or visit our Substack directly</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </form>
 
                 {/* Quick Links */}
