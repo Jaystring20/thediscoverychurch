@@ -51,6 +51,7 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [branches, setBranches] = useState<Branch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState(true);
   const navigate = useNavigate();
   const { user, signIn, signUp } = useAuth();
   const { toast } = useToast();
@@ -64,6 +65,7 @@ export default function Auth() {
   // Fetch branches for the dropdown using public view (excludes sensitive contact info)
   useEffect(() => {
     const fetchBranches = async () => {
+      setBranchesLoading(true);
       const { data } = await supabase
         .from("branches_public")
         .select("id, name, location")
@@ -72,6 +74,7 @@ export default function Auth() {
       if (data) {
         setBranches(data);
       }
+      setBranchesLoading(false);
     };
 
     fetchBranches();
@@ -349,11 +352,12 @@ export default function Auth() {
                   <Select
                     onValueChange={(value) => signUpForm.setValue("branchId", value)}
                     defaultValue={signUpForm.getValues("branchId")}
+                    disabled={branchesLoading}
                   >
                     <SelectTrigger className="pl-10 h-10">
-                      <SelectValue placeholder="Select your branch" />
+                      <SelectValue placeholder={branchesLoading ? "Loading branches..." : "Select your branch"} />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-background border shadow-lg">
                       {branches.map((branch) => (
                         <SelectItem key={branch.id} value={branch.id}>
                           {getBranchLabel(branch)}
