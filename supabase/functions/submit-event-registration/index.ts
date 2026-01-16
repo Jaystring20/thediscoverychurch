@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -134,6 +135,40 @@ serve(async (req) => {
       console.log("RESEND_API_KEY not configured, skipping email");
     }
 
+    // Save to Supabase database for reminder system
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    
+    if (supabaseUrl && supabaseServiceKey) {
+      try {
+        const supabase = createClient(supabaseUrl, supabaseServiceKey);
+        
+        const { error: dbError } = await supabase
+          .from("event_registrations")
+          .insert({
+            full_name: sanitizedData.fullName,
+            email: sanitizedData.email,
+            phone: sanitizedData.phone,
+            age_range: sanitizedData.ageRange,
+            career_stage: sanitizedData.careerStage,
+            industry: sanitizedData.industry,
+            attending_days: data.attendingDays,
+            interests: data.interests || [],
+            heard_from: sanitizedData.heardFrom,
+            event_name: sanitizedData.eventName,
+            confirmation_sent: true,
+          });
+        
+        if (dbError) {
+          console.error("Failed to save to database:", dbError);
+        } else {
+          console.log("Registration saved to database successfully");
+        }
+      } catch (dbSaveError) {
+        console.error("Database save error:", dbSaveError);
+      }
+    }
+
     // Optionally still send to Google Apps Script for spreadsheet logging
     const googleScriptUrl = Deno.env.get("GOOGLE_APPS_SCRIPT_URL");
     
@@ -142,12 +177,11 @@ serve(async (req) => {
         const response = await fetch(googleScriptUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...sanitizedData, sendConfirmationEmail: false }), // Don't send email from Apps Script
+          body: JSON.stringify({ ...sanitizedData, sendConfirmationEmail: false }),
         });
         console.log("Data sent to Google Sheets, status:", response.status);
       } catch (sheetError) {
         console.error("Failed to log to Google Sheets:", sheetError);
-        // Don't fail the registration if sheet logging fails
       }
     }
 
