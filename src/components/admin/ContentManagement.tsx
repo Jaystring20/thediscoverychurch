@@ -98,7 +98,9 @@ export function ContentManagement() {
   const [editingResource, setEditingResource] = useState<Resource | null>(null);
   const [filter, setFilter] = useState<string>("all");
   const [uploading, setUploading] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const mediaInputRef = useRef<HTMLInputElement>(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -389,16 +391,141 @@ export function ContentManagement() {
                     formData.content_type === "audio") && (
                     <>
                       <div className="col-span-2">
-                        <Label htmlFor="media_url">Media URL</Label>
-                        <Input
-                          id="media_url"
-                          type="url"
-                          value={formData.media_url}
-                          onChange={(e) =>
-                            setFormData({ ...formData, media_url: e.target.value })
-                          }
-                          placeholder="https://youtube.com/watch?v=... or audio URL"
-                        />
+                        <Label>Media File</Label>
+                        <div className="mt-2 space-y-3">
+                          {/* Media Preview */}
+                          {formData.media_url && (
+                            <div className="relative">
+                              {formData.content_type === "video" ? (
+                                <div className="relative w-full max-w-md">
+                                  <video
+                                    src={formData.media_url}
+                                    className="w-full h-40 object-cover rounded-lg border"
+                                    controls
+                                  />
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    className="absolute -top-2 -right-2 h-6 w-6"
+                                    onClick={() => setFormData({ ...formData, media_url: "" })}
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                              ) : (
+                                <div className="relative flex items-center gap-3 p-3 rounded-lg border bg-muted/50 max-w-md">
+                                  <Music className="h-8 w-8 text-primary" />
+                                  <div className="flex-1 min-w-0">
+                                    <audio src={formData.media_url} controls className="w-full" />
+                                  </div>
+                                  <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    className="h-6 w-6 shrink-0"
+                                    onClick={() => setFormData({ ...formData, media_url: "" })}
+                                  >
+                                    <X className="h-3 w-3" />
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                          
+                          {/* Upload Button */}
+                          <div className="flex gap-2">
+                            <input
+                              ref={mediaInputRef}
+                              type="file"
+                              accept={formData.content_type === "video" ? "video/*" : "audio/*"}
+                              className="hidden"
+                              onChange={async (e) => {
+                                const file = e.target.files?.[0];
+                                if (!file) return;
+                                
+                                const isVideo = formData.content_type === "video";
+                                const validTypes = isVideo 
+                                  ? ["video/mp4", "video/webm", "video/quicktime", "video/x-msvideo"]
+                                  : ["audio/mpeg", "audio/wav", "audio/ogg", "audio/mp4", "audio/x-m4a"];
+                                
+                                if (!validTypes.some(type => file.type.startsWith(type.split('/')[0]))) {
+                                  toast.error(`Please select a valid ${isVideo ? 'video' : 'audio'} file`);
+                                  return;
+                                }
+                                
+                                if (file.size > 100 * 1024 * 1024) {
+                                  toast.error("File must be less than 100MB");
+                                  return;
+                                }
+                                
+                                setUploadingMedia(true);
+                                try {
+                                  const fileExt = file.name.split(".").pop();
+                                  const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+                                  const folder = isVideo ? "videos" : "audio";
+                                  const filePath = `${folder}/${fileName}`;
+                                  
+                                  const { error: uploadError } = await supabase.storage
+                                    .from("content-media")
+                                    .upload(filePath, file);
+                                  
+                                  if (uploadError) throw uploadError;
+                                  
+                                  const { data: { publicUrl } } = supabase.storage
+                                    .from("content-media")
+                                    .getPublicUrl(filePath);
+                                  
+                                  setFormData({ ...formData, media_url: publicUrl });
+                                  toast.success(`${isVideo ? 'Video' : 'Audio'} uploaded successfully`);
+                                } catch (error: any) {
+                                  toast.error("Failed to upload media: " + error.message);
+                                } finally {
+                                  setUploadingMedia(false);
+                                  if (mediaInputRef.current) {
+                                    mediaInputRef.current.value = "";
+                                  }
+                                }
+                              }}
+                            />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              onClick={() => mediaInputRef.current?.click()}
+                              disabled={uploadingMedia}
+                              className="gap-2"
+                            >
+                              {uploadingMedia ? (
+                                <>
+                                  <Loader2 className="h-4 w-4 animate-spin" />
+                                  Uploading...
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="h-4 w-4" />
+                                  Upload {formData.content_type === "video" ? "Video" : "Audio"}
+                                </>
+                              )}
+                            </Button>
+                            <span className="text-sm text-muted-foreground self-center">or paste URL</span>
+                          </div>
+                          
+                          {/* URL Input */}
+                          <Input
+                            id="media_url"
+                            type="url"
+                            value={formData.media_url}
+                            onChange={(e) =>
+                              setFormData({ ...formData, media_url: e.target.value })
+                            }
+                            placeholder={formData.content_type === "video" 
+                              ? "https://youtube.com/watch?v=... or direct video URL" 
+                              : "https://... audio file URL"}
+                          />
+                          <p className="text-xs text-muted-foreground">
+                            Max file size: 100MB. Supported: {formData.content_type === "video" ? "MP4, WebM, MOV" : "MP3, WAV, OGG, M4A"}
+                          </p>
+                        </div>
                       </div>
                       <div>
                         <Label htmlFor="duration">Duration (minutes)</Label>
