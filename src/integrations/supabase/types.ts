@@ -723,10 +723,75 @@ export type Database = {
           },
         ]
       }
+      resource_comments: {
+        Row: {
+          author_id: string
+          content: string
+          created_at: string
+          id: string
+          resource_id: string
+          updated_at: string
+        }
+        Insert: {
+          author_id: string
+          content: string
+          created_at?: string
+          id?: string
+          resource_id: string
+          updated_at?: string
+        }
+        Update: {
+          author_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          resource_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_comments_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      resource_likes: {
+        Row: {
+          created_at: string
+          id: string
+          resource_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          resource_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          resource_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resource_likes_resource_id_fkey"
+            columns: ["resource_id"]
+            isOneToOne: false
+            referencedRelation: "resources"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       resources: {
         Row: {
           author_id: string | null
           category: string | null
+          comments_count: number | null
           content_body: string | null
           content_type: string
           created_at: string | null
@@ -736,6 +801,7 @@ export type Database = {
           id: string
           is_featured: boolean | null
           is_published: boolean | null
+          likes_count: number | null
           media_url: string | null
           published_at: string | null
           tags: string[] | null
@@ -747,6 +813,7 @@ export type Database = {
         Insert: {
           author_id?: string | null
           category?: string | null
+          comments_count?: number | null
           content_body?: string | null
           content_type?: string
           created_at?: string | null
@@ -756,6 +823,7 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           is_published?: boolean | null
+          likes_count?: number | null
           media_url?: string | null
           published_at?: string | null
           tags?: string[] | null
@@ -767,6 +835,7 @@ export type Database = {
         Update: {
           author_id?: string | null
           category?: string | null
+          comments_count?: number | null
           content_body?: string | null
           content_type?: string
           created_at?: string | null
@@ -776,6 +845,7 @@ export type Database = {
           id?: string
           is_featured?: boolean | null
           is_published?: boolean | null
+          likes_count?: number | null
           media_url?: string | null
           published_at?: string | null
           tags?: string[] | null
