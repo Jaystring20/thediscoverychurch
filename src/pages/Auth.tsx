@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Eye, EyeOff, Mail, Lock, User, Loader2, ArrowLeft, MapPin } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, Loader2, ArrowLeft, MapPin, CheckCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,14 +46,21 @@ type Branch = {
   location: string;
 };
 
+const forgotPasswordSchema = z.object({
+  email: z.string().email("Please enter a valid email"),
+});
+
+type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+
 export default function Auth() {
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [branchesLoading, setBranchesLoading] = useState(true);
+  const [resetEmailSent, setResetEmailSent] = useState(false);
   const navigate = useNavigate();
-  const { user, signIn, signUp } = useAuth();
+  const { user, signIn, signUp, resetPassword } = useAuth();
   const { toast } = useToast();
 
   useEffect(() => {
@@ -89,6 +96,31 @@ export default function Auth() {
     resolver: zodResolver(signUpSchema),
     defaultValues: { fullName: "", email: "", password: "", confirmPassword: "", branchId: "" },
   });
+
+  const forgotForm = useForm<ForgotPasswordFormData>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: { email: "" },
+  });
+
+  const handleForgotPassword = async (data: ForgotPasswordFormData) => {
+    setIsLoading(true);
+    const { error } = await resetPassword(data.email);
+    setIsLoading(false);
+
+    if (error) {
+      toast({
+        variant: "destructive",
+        title: "Failed to send reset email",
+        description: error.message,
+      });
+    } else {
+      setResetEmailSent(true);
+      toast({
+        title: "Check your email",
+        description: "We've sent you a password reset link.",
+      });
+    }
+  };
 
   const handleSignIn = async (data: SignInFormData) => {
     setIsLoading(true);
@@ -221,40 +253,106 @@ export default function Auth() {
 
           <div className="space-y-2">
             <h2 className="text-3xl font-bold">
-              {mode === "signin" ? "Welcome back!" : "Join The Discovery!"}
+              {mode === "signin" ? "Welcome back!" : mode === "signup" ? "Join The Discovery!" : "Forgot Password?"}
             </h2>
             <p className="text-muted-foreground">
               {mode === "signin"
                 ? "Sign in to continue your journey"
-                : "Create your account and start discovering"}
+                : mode === "signup"
+                ? "Create your account and start discovering"
+                : "Enter your email to receive a reset link"}
             </p>
           </div>
 
-          {/* Toggle Tabs */}
-          <div className="flex bg-muted rounded-lg p-1">
-            <button
-              onClick={() => setMode("signin")}
-              className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all ${
-                mode === "signin"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Sign In
-            </button>
-            <button
-              onClick={() => setMode("signup")}
-              className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all ${
-                mode === "signup"
-                  ? "bg-background text-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              Sign Up
-            </button>
-          </div>
+          {/* Toggle Tabs - hide when in forgot password mode */}
+          {mode !== "forgot" && (
+            <div className="flex bg-muted rounded-lg p-1">
+              <button
+                onClick={() => setMode("signin")}
+                className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all ${
+                  mode === "signin"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                onClick={() => setMode("signup")}
+                className={`flex-1 py-2.5 px-4 rounded-md text-sm font-medium transition-all ${
+                  mode === "signup"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Sign Up
+              </button>
+            </div>
+          )}
 
-          {mode === "signin" ? (
+          {mode === "forgot" ? (
+            resetEmailSent ? (
+              <div className="text-center space-y-6">
+                <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+                  <CheckCircle className="h-8 w-8 text-primary" />
+                </div>
+                <div className="space-y-2">
+                  <h3 className="text-xl font-semibold">Check your email</h3>
+                  <p className="text-muted-foreground">
+                    We've sent a password reset link to your email address.
+                  </p>
+                </div>
+                <Button
+                  variant="outline"
+                  className="w-full h-12"
+                  onClick={() => {
+                    setMode("signin");
+                    setResetEmailSent(false);
+                  }}
+                >
+                  Back to Sign In
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={forgotForm.handleSubmit(handleForgotPassword)} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="forgot-email">Email</Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                    <Input
+                      id="forgot-email"
+                      type="email"
+                      placeholder="you@example.com"
+                      className="pl-10"
+                      {...forgotForm.register("email")}
+                    />
+                  </div>
+                  {forgotForm.formState.errors.email && (
+                    <p className="text-sm text-destructive">{forgotForm.formState.errors.email.message}</p>
+                  )}
+                </div>
+
+                <Button type="submit" className="w-full h-12 text-base" disabled={isLoading}>
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Sending...
+                    </>
+                  ) : (
+                    "Send Reset Link"
+                  )}
+                </Button>
+
+                <button
+                  type="button"
+                  onClick={() => setMode("signin")}
+                  className="w-full text-sm text-muted-foreground hover:text-foreground"
+                >
+                  ← Back to Sign In
+                </button>
+              </form>
+            )
+          ) : mode === "signin" ? (
             <form onSubmit={signInForm.handleSubmit(handleSignIn)} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="signin-email">Email</Label>
@@ -274,7 +372,16 @@ export default function Auth() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="signin-password">Password</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="signin-password">Password</Label>
+                  <button
+                    type="button"
+                    onClick={() => setMode("forgot")}
+                    className="text-sm text-primary hover:underline"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
                   <Input
