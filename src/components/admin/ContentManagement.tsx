@@ -48,6 +48,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
+import { RichTextEditor } from "@/components/ui/RichTextEditor";
 
 interface Resource {
   id: string;
@@ -374,16 +375,16 @@ export function ContentManagement() {
                   {(formData.content_type === "article" ||
                     formData.content_type === "devotional") && (
                     <div className="col-span-2">
-                      <Label htmlFor="content_body">Content Body</Label>
-                      <Textarea
-                        id="content_body"
-                        value={formData.content_body}
-                        onChange={(e) =>
-                          setFormData({ ...formData, content_body: e.target.value })
-                        }
-                        rows={6}
-                        placeholder="Write your article content here..."
-                      />
+                      <Label>Content Body</Label>
+                      <div className="mt-2">
+                        <RichTextEditor
+                          content={formData.content_body}
+                          onChange={(content) =>
+                            setFormData({ ...formData, content_body: content })
+                          }
+                          placeholder="Write your article content here..."
+                        />
+                      </div>
                     </div>
                   )}
 
