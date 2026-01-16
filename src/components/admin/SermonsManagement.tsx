@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Edit, Trash2, Loader2, Play, Music, Download, Upload, ExternalLink, Video, Headphones } from "lucide-react";
+import { Plus, Edit, Trash2, Loader2, Play, Music, Download, Upload, ExternalLink, Video, Headphones, Bell } from "lucide-react";
 import { format } from "date-fns";
 import type { Tables } from "@/integrations/supabase/types";
 
@@ -49,6 +50,7 @@ const INITIAL_FORM_DATA: SermonFormData = {
 };
 
 export const SermonsManagement = () => {
+  const { notifyAllUsers } = useNotifications();
   const [sermons, setSermons] = useState<Sermon[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -58,6 +60,7 @@ export const SermonsManagement = () => {
   const [uploadingAudio, setUploadingAudio] = useState(false);
   const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
   const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [sendNotification, setSendNotification] = useState(true);
   const audioInputRef = useRef<HTMLInputElement>(null);
   const thumbnailInputRef = useRef<HTMLInputElement>(null);
 
@@ -208,6 +211,18 @@ export const SermonsManagement = () => {
           .insert(sermonData);
 
         if (error) throw error;
+
+        // Send notification if enabled
+        if (sendNotification) {
+          const isSnippet = formData.content_category === "snippet";
+          await notifyAllUsers({
+            title: isSnippet ? `New Video Snippet: ${formData.title}` : `New Sermon: ${formData.title}`,
+            message: formData.description || `${formData.speaker ? `By ${formData.speaker}. ` : ""}Check it out now!`,
+            type: "sermon",
+            link: isSnippet ? "/feed" : "/worship",
+          });
+        }
+
         toast.success("Sermon created successfully");
       }
 
@@ -540,6 +555,20 @@ export const SermonsManagement = () => {
                       />
                     </div>
                   </div>
+
+                  {!editingSermon && (
+                    <div className="flex items-center space-x-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                      <Bell className="h-4 w-4 text-primary" />
+                      <Switch
+                        id="send_notification"
+                        checked={sendNotification}
+                        onCheckedChange={setSendNotification}
+                      />
+                      <Label htmlFor="send_notification" className="text-sm">
+                        Notify all users about this sermon
+                      </Label>
+                    </div>
+                  )}
 
                   <div className="flex justify-end gap-3 pt-4">
                     <Button type="button" variant="outline" onClick={() => setDialogOpen(false)}>

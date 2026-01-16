@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -45,6 +46,7 @@ import {
   ImageIcon,
   X,
   Loader2,
+  Bell,
 } from "lucide-react";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
@@ -92,6 +94,7 @@ const CATEGORIES = [
 
 export function ContentManagement() {
   const { user } = useAuth();
+  const { notifyAllUsers } = useNotifications();
   const [resources, setResources] = useState<Resource[]>([]);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
@@ -102,6 +105,7 @@ export function ContentManagement() {
   const [uploadingMedia, setUploadingMedia] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const mediaInputRef = useRef<HTMLInputElement>(null);
+  const [sendNotification, setSendNotification] = useState(true);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -179,6 +183,18 @@ export function ContentManagement() {
         const { error } = await supabase.from("resources").insert(resourceData);
 
         if (error) throw error;
+
+        // Send notification if enabled and published
+        if (sendNotification && formData.is_published) {
+          const contentTypeLabel = CONTENT_TYPES.find(ct => ct.value === formData.content_type)?.label || "Content";
+          await notifyAllUsers({
+            title: `New ${contentTypeLabel}: ${formData.title}`,
+            message: formData.description || `Check out our latest ${contentTypeLabel.toLowerCase()}!`,
+            type: "content",
+            link: "/feed",
+          });
+        }
+
         toast.success("Resource created successfully");
       }
 
@@ -701,6 +717,20 @@ export function ContentManagement() {
                       <Label htmlFor="is_published">Published</Label>
                     </div>
                   </div>
+
+                  {!editingResource && formData.is_published && (
+                    <div className="col-span-2 flex items-center space-x-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                      <Bell className="h-4 w-4 text-primary" />
+                      <Switch
+                        id="send_notification"
+                        checked={sendNotification}
+                        onCheckedChange={setSendNotification}
+                      />
+                      <Label htmlFor="send_notification" className="text-sm">
+                        Notify all users about this content
+                      </Label>
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4">

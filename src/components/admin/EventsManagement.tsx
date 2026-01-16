@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { useNotifications } from "@/hooks/useNotifications";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -53,7 +54,8 @@ import {
   Loader2,
   Users,
   ImageIcon,
-  X
+  X,
+  Bell
 } from "lucide-react";
 import { format } from "date-fns";
 import type { Tables } from "@/integrations/supabase/types";
@@ -88,6 +90,7 @@ const initialFormData: EventFormData = {
 
 export function EventsManagement() {
   const { toast } = useToast();
+  const { notifyAllUsers } = useNotifications();
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -99,6 +102,7 @@ export function EventsManagement() {
   const [eventToDelete, setEventToDelete] = useState<Event | null>(null);
   const [uploading, setUploading] = useState(false);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [sendNotification, setSendNotification] = useState(true);
 
   const fetchEvents = async () => {
     setLoading(true);
@@ -260,6 +264,16 @@ export function EventsManagement() {
           .insert([eventData]);
 
         if (error) throw error;
+
+        // Send notification to all users if enabled
+        if (sendNotification) {
+          await notifyAllUsers({
+            title: `New Event: ${formData.title}`,
+            message: formData.description || `Check out our new event happening on ${format(new Date(formData.start_date), "MMM d, yyyy")}!`,
+            type: "event",
+            link: "/events",
+          });
+        }
 
         toast({
           title: "Success",
@@ -643,6 +657,20 @@ export function EventsManagement() {
               />
               <Label htmlFor="is_featured">Featured Event</Label>
             </div>
+
+            {!editingEvent && (
+              <div className="flex items-center space-x-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                <Bell className="h-4 w-4 text-primary" />
+                <Switch
+                  id="send_notification"
+                  checked={sendNotification}
+                  onCheckedChange={setSendNotification}
+                />
+                <Label htmlFor="send_notification" className="text-sm">
+                  Notify all users about this event
+                </Label>
+              </div>
+            )}
           </div>
 
           <DialogFooter>
