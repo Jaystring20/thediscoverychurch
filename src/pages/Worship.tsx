@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import { Play, Clock, Eye, Search, Mic2, Headphones, Youtube, ExternalLink, Download, Music } from "lucide-react";
@@ -11,34 +11,15 @@ import { YouTubeEmbed } from "@/components/ui/YouTubeEmbed";
 import type { Tables } from "@/integrations/supabase/types";
 import heroWorship from "@/assets/hero-worship.jpg";
 
-// Featured videos from AVALANCHE 2025 Conference
-const avalancheVideos = [
-  { id: "hwvcYe7o_yE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "rrdqz21I6zo", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "zz-BYQ0aV8M", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "TxJCJ9dBDlw", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "awXGOfrvHUE", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-  { id: "0z3YGoM2jyg", title: "AVALANCHE 2025 Session", channel: "AVALANCHE 2025" },
-];
-
-// Discovery Lagos Sermons - Update titles when available
-const discoverySermons = [
-  { id: "k_xxR6IAjuM", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "5Oi2K2I758A", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "DBYlOYh9ue4", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "eXdMLqwX3-E", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "Eb9aAl2lYz4", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "2x9GIBv48a8", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "lENS6uAoQLs", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "g6bhat2KkJE", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "MJUF8-Nx-yA", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "Nfpe9LBGhsI", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-  { id: "6UxHTfiMDM8", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
-];
-
 type Sermon = Tables<"sermons"> & {
   audio_url?: string | null;
   content_category?: string | null;
+};
+
+const extractYouTubeId = (url: string): string | null => {
+  const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+  const match = url.match(regex);
+  return match ? match[1] : null;
 };
 
 const Worship = () => {
@@ -56,14 +37,27 @@ const Worship = () => {
       .from("sermons")
       .select("*")
       .eq("content_category", "sermon")
-      .order("published_date", { ascending: false });
+      .order("created_at", { ascending: false });
 
     if (data) setSermons(data as Sermon[]);
     setLoading(false);
   };
 
   const featuredSermons = sermons.filter((s) => s.is_featured);
-  const series = [...new Set(sermons.map((s) => s.series_name).filter(Boolean))];
+  const series = [...new Set(sermons.map((s) => s.series_name).filter(Boolean))] as string[];
+
+  // Group sermons by series
+  const sermonsByGroup = useMemo(() => {
+    const groups: Record<string, Sermon[]> = {};
+    sermons.forEach(sermon => {
+      const seriesName = sermon.series_name || "Other Sermons";
+      if (!groups[seriesName]) {
+        groups[seriesName] = [];
+      }
+      groups[seriesName].push(sermon);
+    });
+    return groups;
+  }, [sermons]);
 
   const filteredSermons = sermons.filter((sermon) => {
     const matchesSearch =
@@ -200,186 +194,164 @@ const Worship = () => {
           </section>
         )}
 
-        {/* Discovery Lagos Sermons Section */}
-        <section className="py-12 relative">
-          <div className="container mx-auto px-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mb-8"
-            >
-              <h2 className="text-2xl font-display font-bold mb-2 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-primary to-secondary rounded-full" />
-                The Discovery Lagos
-              </h2>
-              <p className="text-muted-foreground flex items-center gap-2">
-                <Youtube className="h-4 w-4 text-red-500" />
-                Watch Sunday services from The Discovery Lagos
-              </p>
-            </motion.div>
-
-            {/* Main Featured Video */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-              >
-                <YouTubeEmbed 
-                  videoId={discoverySermons[0].id} 
-                  title={discoverySermons[0].title}
-                />
-                <div className="mt-4">
-                  <Badge className="bg-primary/20 text-primary border-primary/30 mb-2">
-                    {discoverySermons[0].channel}
-                  </Badge>
-                  <h3 className="text-xl font-display font-semibold">{discoverySermons[0].title}</h3>
-                </div>
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-              >
-                <YouTubeEmbed 
-                  videoId={discoverySermons[1].id} 
-                  title={discoverySermons[1].title}
-                />
-                <div className="mt-4">
-                  <Badge className="bg-secondary/20 text-secondary border-secondary/30 mb-2">
-                    {discoverySermons[1].channel}
-                  </Badge>
-                  <h3 className="text-xl font-display font-semibold">{discoverySermons[1].title}</h3>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* More Sermons Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {discoverySermons.slice(2).map((video, index) => (
-                <motion.a
-                  key={video.id}
-                  href={`https://www.youtube.com/watch?v=${video.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+        {/* Dynamic Series Sections */}
+        {Object.entries(sermonsByGroup).map(([seriesName, seriesSermons], groupIndex) => {
+          const videoId = seriesSermons[0]?.video_url ? extractYouTubeId(seriesSermons[0].video_url) : null;
+          const secondVideoId = seriesSermons[1]?.video_url ? extractYouTubeId(seriesSermons[1].video_url) : null;
+          
+          return (
+            <section key={seriesName} className="py-12 relative">
+              <div className="container mx-auto px-4">
+                <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="group block bg-card/60 backdrop-blur-sm border border-border/50 rounded-xl overflow-hidden hover:border-red-500/30 transition-all"
-                  whileHover={{ y: -5, boxShadow: "0 20px 40px -12px hsl(var(--primary) / 0.2)" }}
+                  className="mb-8"
                 >
-                  <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
-                      alt={video.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
-                    
-                    {/* Play Button */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xl shadow-red-600/30">
-                        <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                  <h2 className="text-2xl font-display font-bold mb-2 flex items-center gap-2">
+                    <span className={`w-2 h-8 bg-gradient-to-b ${groupIndex % 2 === 0 ? 'from-primary to-secondary' : 'from-secondary to-accent'} rounded-full`} />
+                    {seriesName}
+                  </h2>
+                  <p className="text-muted-foreground flex items-center gap-2">
+                    <Youtube className="h-4 w-4 text-red-500" />
+                    {seriesSermons.length} sermon{seriesSermons.length !== 1 ? 's' : ''} in this series
+                  </p>
+                </motion.div>
+
+                {/* Featured Videos (first 2) */}
+                {seriesSermons.length >= 2 && videoId && secondVideoId && (
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                    <motion.div
+                      initial={{ opacity: 0, x: -20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                    >
+                      <YouTubeEmbed 
+                        videoId={videoId} 
+                        title={seriesSermons[0].title}
+                      />
+                      <div className="mt-4">
+                        <Badge className="bg-primary/20 text-primary border-primary/30 mb-2">
+                          {seriesName}
+                        </Badge>
+                        <h3 className="text-xl font-display font-semibold">{seriesSermons[0].title}</h3>
+                        {seriesSermons[0].speaker && (
+                          <p className="text-muted-foreground text-sm mt-1 flex items-center gap-1">
+                            <Mic2 className="h-3 w-3" /> {seriesSermons[0].speaker}
+                          </p>
+                        )}
                       </div>
-                    </div>
+                    </motion.div>
 
-                    {/* YouTube Badge */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm">
-                      <Youtube className="h-3.5 w-3.5 text-red-500" />
-                      <span className="text-[10px] font-medium text-white">YouTube</span>
-                    </div>
-                  </div>
-                  
-                  <div className="p-4">
-                    <p className="text-xs text-primary font-medium mb-1.5">{video.channel}</p>
-                    <h4 className="font-semibold text-sm leading-snug mb-2 group-hover:text-primary transition-colors line-clamp-2">
-                      {video.title}
-                    </h4>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-red-500 transition-colors">
-                      <ExternalLink className="h-3 w-3" />
-                      <span>Watch on YouTube</span>
-                    </div>
-                  </div>
-                </motion.a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* AVALANCHE 2025 Conference Section */}
-        <section className="py-12 relative">
-          <div className="container mx-auto px-4">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="mb-8"
-            >
-              <h2 className="text-2xl font-display font-bold mb-2 flex items-center gap-2">
-                <span className="w-2 h-8 bg-gradient-to-b from-secondary to-accent rounded-full" />
-                AVALANCHE 2025 Conference
-              </h2>
-              <p className="text-muted-foreground flex items-center gap-2">
-                <Youtube className="h-4 w-4 text-red-500" />
-                Watch sessions from AVALANCHE 2025
-              </p>
-            </motion.div>
-
-            {/* Videos Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {avalancheVideos.map((video, index) => (
-                <motion.a
-                  key={video.id}
-                  href={`https://www.youtube.com/watch?v=${video.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.1 }}
-                  className="group block bg-card/60 backdrop-blur-sm border border-border/50 rounded-xl overflow-hidden hover:border-red-500/30 transition-all"
-                  whileHover={{ y: -5, boxShadow: "0 20px 40px -12px hsl(var(--secondary) / 0.2)" }}
-                >
-                  <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={`https://img.youtube.com/vi/${video.id}/hqdefault.jpg`}
-                      alt={video.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
-                    
-                    {/* Play Button */}
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xl shadow-red-600/30">
-                        <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                    <motion.div
+                      initial={{ opacity: 0, x: 20 }}
+                      whileInView={{ opacity: 1, x: 0 }}
+                      viewport={{ once: true }}
+                    >
+                      <YouTubeEmbed 
+                        videoId={secondVideoId} 
+                        title={seriesSermons[1].title}
+                      />
+                      <div className="mt-4">
+                        <Badge className="bg-secondary/20 text-secondary border-secondary/30 mb-2">
+                          {seriesName}
+                        </Badge>
+                        <h3 className="text-xl font-display font-semibold">{seriesSermons[1].title}</h3>
+                        {seriesSermons[1].speaker && (
+                          <p className="text-muted-foreground text-sm mt-1 flex items-center gap-1">
+                            <Mic2 className="h-3 w-3" /> {seriesSermons[1].speaker}
+                          </p>
+                        )}
                       </div>
-                    </div>
+                    </motion.div>
+                  </div>
+                )}
 
-                    {/* YouTube Badge */}
-                    <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm">
-                      <Youtube className="h-3.5 w-3.5 text-red-500" />
-                      <span className="text-[10px] font-medium text-white">YouTube</span>
+                {/* More Sermons Grid */}
+                {seriesSermons.length > 2 && (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {seriesSermons.slice(2).map((sermon, index) => {
+                      const sermonVideoId = sermon.video_url ? extractYouTubeId(sermon.video_url) : null;
+                      return (
+                        <motion.a
+                          key={sermon.id}
+                          href={sermon.video_url || "#"}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          initial={{ opacity: 0, y: 20 }}
+                          whileInView={{ opacity: 1, y: 0 }}
+                          viewport={{ once: true }}
+                          transition={{ delay: index * 0.1 }}
+                          className="group block bg-card/60 backdrop-blur-sm border border-border/50 rounded-xl overflow-hidden hover:border-red-500/30 transition-all"
+                          whileHover={{ y: -5, boxShadow: "0 20px 40px -12px hsl(var(--primary) / 0.2)" }}
+                        >
+                          <div className="relative aspect-video overflow-hidden">
+                            <img
+                              src={sermon.thumbnail_url || (sermonVideoId ? `https://img.youtube.com/vi/${sermonVideoId}/hqdefault.jpg` : '/placeholder.svg')}
+                              alt={sermon.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-t from-card/80 via-transparent to-transparent" />
+                            
+                            {/* Play Button */}
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <div className="w-14 h-14 rounded-full bg-red-600 flex items-center justify-center group-hover:scale-110 transition-transform shadow-xl shadow-red-600/30">
+                                <Play className="h-6 w-6 text-white fill-white ml-0.5" />
+                              </div>
+                            </div>
+
+                            {/* YouTube Badge */}
+                            <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-sm">
+                              <Youtube className="h-3.5 w-3.5 text-red-500" />
+                              <span className="text-[10px] font-medium text-white">YouTube</span>
+                            </div>
+                          </div>
+                          
+                          <div className="p-4">
+                            <p className="text-xs text-primary font-medium mb-1.5">{seriesName}</p>
+                            <h4 className="font-semibold text-sm leading-snug mb-2 group-hover:text-primary transition-colors line-clamp-2">
+                              {sermon.title}
+                            </h4>
+                            {sermon.speaker && (
+                              <p className="text-xs text-muted-foreground mb-2 flex items-center gap-1">
+                                <Mic2 className="h-3 w-3" /> {sermon.speaker}
+                              </p>
+                            )}
+                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-red-500 transition-colors">
+                              <ExternalLink className="h-3 w-3" />
+                              <span>Watch on YouTube</span>
+                            </div>
+                          </div>
+                        </motion.a>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* Single sermon case */}
+                {seriesSermons.length === 1 && videoId && (
+                  <div className="max-w-2xl">
+                    <YouTubeEmbed 
+                      videoId={videoId} 
+                      title={seriesSermons[0].title}
+                    />
+                    <div className="mt-4">
+                      <Badge className="bg-primary/20 text-primary border-primary/30 mb-2">
+                        {seriesName}
+                      </Badge>
+                      <h3 className="text-xl font-display font-semibold">{seriesSermons[0].title}</h3>
+                      {seriesSermons[0].speaker && (
+                        <p className="text-muted-foreground text-sm mt-1 flex items-center gap-1">
+                          <Mic2 className="h-3 w-3" /> {seriesSermons[0].speaker}
+                        </p>
+                      )}
                     </div>
                   </div>
-                  
-                  <div className="p-4">
-                    <p className="text-xs text-secondary font-medium mb-1.5">{video.channel}</p>
-                    <h4 className="font-semibold text-sm leading-snug mb-2 group-hover:text-secondary transition-colors line-clamp-2">
-                      {video.title}
-                    </h4>
-                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground group-hover:text-red-500 transition-colors">
-                      <ExternalLink className="h-3 w-3" />
-                      <span>Watch on YouTube</span>
-                    </div>
-                  </div>
-                </motion.a>
-              ))}
-            </div>
-          </div>
-        </section>
+                )}
+              </div>
+            </section>
+          );
+        })}
 
         <div className="container mx-auto px-4 py-8">
           {/* Search and Filters */}
