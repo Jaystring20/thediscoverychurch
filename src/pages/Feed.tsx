@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import {
@@ -21,6 +22,7 @@ import {
   ExternalLink,
   Play,
   Clock,
+  Eye,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -61,6 +63,8 @@ interface Resource {
   is_featured: boolean | null;
   published_at: string | null;
   view_count: number | null;
+  likes_count: number | null;
+  comments_count: number | null;
 }
 
 const CONTENT_TABS = [
@@ -73,6 +77,7 @@ const CONTENT_TABS = [
 ];
 
 const Feed = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
@@ -277,18 +282,17 @@ const Feed = () => {
   const ResourceCard = ({ resource }: { resource: Resource }) => {
     const Icon = getContentTypeIcon(resource.content_type);
     
+    const handleClick = () => {
+      // Navigate to detail page for all content types
+      navigate(`/feed/${resource.id}`);
+    };
+    
     return (
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="glass-card-strong rounded-2xl overflow-hidden hover-lift group cursor-pointer"
-        onClick={() => {
-          if (resource.external_link) {
-            window.open(resource.external_link, "_blank");
-          } else if (resource.media_url && resource.content_type === "video") {
-            window.open(resource.media_url, "_blank");
-          }
-        }}
+        onClick={handleClick}
       >
         {/* Thumbnail */}
         <div className="relative aspect-video bg-muted">
@@ -339,11 +343,21 @@ const Feed = () => {
             </p>
           )}
           <div className="flex items-center justify-between text-xs text-muted-foreground">
-            {resource.category && (
-              <Badge variant="outline" className="capitalize">
-                {resource.category}
-              </Badge>
-            )}
+            <div className="flex items-center gap-3">
+              {resource.category && (
+                <Badge variant="outline" className="capitalize">
+                  {resource.category}
+                </Badge>
+              )}
+              <span className="flex items-center gap-1">
+                <Heart className="h-3 w-3" />
+                {resource.likes_count || 0}
+              </span>
+              <span className="flex items-center gap-1">
+                <MessageCircle className="h-3 w-3" />
+                {resource.comments_count || 0}
+              </span>
+            </div>
             {resource.published_at && (
               <span>
                 {formatDistanceToNow(parseISO(resource.published_at), { addSuffix: true })}

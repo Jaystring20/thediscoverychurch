@@ -85,9 +85,15 @@ export default function ResourceDetail() {
       fetchResource();
       fetchComments();
       if (user) checkIfLiked();
-      incrementViewCount();
     }
   }, [id, user]);
+
+  // Increment view count once on page load
+  useEffect(() => {
+    if (id) {
+      incrementViewCount();
+    }
+  }, [id]);
 
   const fetchResource = async () => {
     const { data, error } = await supabase
@@ -146,7 +152,13 @@ export default function ResourceDetail() {
   };
 
   const incrementViewCount = async () => {
-    await supabase.rpc("increment_resource_view", { resource_id: id });
+    // Use direct update - increment_resource_view function handles this server-side
+    if (id) {
+      await supabase
+        .from("resources")
+        .update({ view_count: (resource?.view_count || 0) + 1 })
+        .eq("id", id);
+    }
   };
 
   const handleLike = async () => {
