@@ -101,8 +101,8 @@ serve(async (req) => {
               
               <h2>📅 Event Details</h2>
               <p><strong>Event:</strong> ${sanitizedData.eventName}</p>
-              <p><strong>Dates:</strong> July 25-27, 2026</p>
-              <p><strong>Location:</strong> The Discovery Church Maryland</p>
+              <p><strong>Dates:</strong> January 24-25, 2025</p>
+              <p><strong>Location:</strong> Ikorodu Road (after Maryland BRT Terminal), Maryland Lagos</p>
               
               <p>We look forward to seeing you there!</p>
               
