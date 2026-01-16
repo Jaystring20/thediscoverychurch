@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { format, parseISO } from "date-fns";
-import { Play, Clock, Eye, Search, Mic2, Headphones, Youtube, ExternalLink } from "lucide-react";
+import { Play, Clock, Eye, Search, Mic2, Headphones, Youtube, ExternalLink, Download, Music } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,10 @@ const discoverySermons = [
   { id: "6UxHTfiMDM8", title: "Message Title Coming Soon", channel: "The Discovery Lagos" },
 ];
 
-type Sermon = Tables<"sermons">;
+type Sermon = Tables<"sermons"> & {
+  audio_url?: string | null;
+  content_category?: string | null;
+};
 
 const Worship = () => {
   const [sermons, setSermons] = useState<Sermon[]>([]);
@@ -52,9 +55,10 @@ const Worship = () => {
     const { data } = await supabase
       .from("sermons")
       .select("*")
+      .eq("content_category", "sermon")
       .order("published_date", { ascending: false });
 
-    if (data) setSermons(data);
+    if (data) setSermons(data as Sermon[]);
     setLoading(false);
   };
 
@@ -497,11 +501,27 @@ const Worship = () => {
                         )}
                       </div>
 
-                      {sermon.series_name && (
-                        <Badge variant="outline" className="mt-3 text-xs rounded-full">
-                          {sermon.series_name}
-                        </Badge>
-                      )}
+                      <div className="flex items-center justify-between mt-3">
+                        {sermon.series_name && (
+                          <Badge variant="outline" className="text-xs rounded-full">
+                            {sermon.series_name}
+                          </Badge>
+                        )}
+                        
+                        {sermon.audio_url && (
+                          <a
+                            href={sermon.audio_url}
+                            download
+                            onClick={(e) => e.stopPropagation()}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-colors"
+                            title="Download Audio"
+                          >
+                            <Music className="h-3 w-3" />
+                            <Download className="h-3 w-3" />
+                            Audio
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </motion.div>
