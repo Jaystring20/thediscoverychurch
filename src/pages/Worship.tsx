@@ -501,25 +501,37 @@ const Worship = () => {
                         )}
                       </div>
 
+                      {/* Audio Player */}
+                      {sermon.audio_url && (
+                        <div className="mt-3 p-2 rounded-lg bg-muted/50" onClick={(e) => e.stopPropagation()}>
+                          <div className="flex items-center gap-2 mb-1.5">
+                            <Headphones className="h-3.5 w-3.5 text-primary" />
+                            <span className="text-xs font-medium text-primary">Listen Now</span>
+                            <a
+                              href={sermon.audio_url}
+                              download
+                              className="ml-auto flex items-center gap-1 text-xs text-muted-foreground hover:text-primary transition-colors"
+                              title="Download Audio"
+                            >
+                              <Download className="h-3 w-3" />
+                            </a>
+                          </div>
+                          <audio 
+                            controls 
+                            className="w-full h-8 [&::-webkit-media-controls-panel]:bg-background/50"
+                            preload="none"
+                          >
+                            <source src={sermon.audio_url} type="audio/mpeg" />
+                            Your browser does not support the audio element.
+                          </audio>
+                        </div>
+                      )}
+
                       <div className="flex items-center justify-between mt-3">
                         {sermon.series_name && (
                           <Badge variant="outline" className="text-xs rounded-full">
                             {sermon.series_name}
                           </Badge>
-                        )}
-                        
-                        {sermon.audio_url && (
-                          <a
-                            href={sermon.audio_url}
-                            download
-                            onClick={(e) => e.stopPropagation()}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 hover:bg-primary/20 text-primary text-xs font-medium transition-colors"
-                            title="Download Audio"
-                          >
-                            <Music className="h-3 w-3" />
-                            <Download className="h-3 w-3" />
-                            Audio
-                          </a>
                         )}
                       </div>
                     </div>
