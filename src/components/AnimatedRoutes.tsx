@@ -13,6 +13,7 @@ import Feed from "@/pages/Feed";
 import Profile from "@/pages/Profile";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Anniversary from "@/pages/Anniversary";
+import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/NotFound";
 
 export const AnimatedRoutes = () => {
@@ -111,6 +112,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <Anniversary />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <PageTransition>
+              <AdminDashboard />
             </PageTransition>
           }
         />
