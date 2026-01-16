@@ -2,3 +2,9 @@ project_id = "abehjejayhpilxdukcst"
 
 [functions.get-mapbox-token]
 verify_jwt = false
+
+[functions.submit-event-registration]
+verify_jwt = false
+
+[functions.send-bulk-reminder]
+verify_jwt = false

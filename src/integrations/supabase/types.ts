@@ -147,6 +147,77 @@ export type Database = {
           },
         ]
       }
+      event_registrations: {
+        Row: {
+          age_range: string | null
+          attending_days: string[] | null
+          career_stage: string | null
+          confirmation_sent: boolean | null
+          created_at: string | null
+          email: string
+          event_id: string | null
+          event_name: string | null
+          full_name: string
+          heard_from: string | null
+          id: string
+          industry: string | null
+          interests: string[] | null
+          phone: string | null
+          reminder_sent_1d: boolean | null
+          reminder_sent_3d: boolean | null
+          reminder_sent_7d: boolean | null
+          updated_at: string | null
+        }
+        Insert: {
+          age_range?: string | null
+          attending_days?: string[] | null
+          career_stage?: string | null
+          confirmation_sent?: boolean | null
+          created_at?: string | null
+          email: string
+          event_id?: string | null
+          event_name?: string | null
+          full_name: string
+          heard_from?: string | null
+          id?: string
+          industry?: string | null
+          interests?: string[] | null
+          phone?: string | null
+          reminder_sent_1d?: boolean | null
+          reminder_sent_3d?: boolean | null
+          reminder_sent_7d?: boolean | null
+          updated_at?: string | null
+        }
+        Update: {
+          age_range?: string | null
+          attending_days?: string[] | null
+          career_stage?: string | null
+          confirmation_sent?: boolean | null
+          created_at?: string | null
+          email?: string
+          event_id?: string | null
+          event_name?: string | null
+          full_name?: string
+          heard_from?: string | null
+          id?: string
+          industry?: string | null
+          interests?: string[] | null
+          phone?: string | null
+          reminder_sent_1d?: boolean | null
+          reminder_sent_3d?: boolean | null
+          reminder_sent_7d?: boolean | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_registrations_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_rsvps: {
         Row: {
           created_at: string | null
