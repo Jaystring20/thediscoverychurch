@@ -11,6 +11,7 @@ import Events from "@/pages/Events";
 import EventDetail from "@/pages/EventDetail";
 import Worship from "@/pages/Worship";
 import Feed from "@/pages/Feed";
+import ResourceDetail from "@/pages/ResourceDetail";
 import Profile from "@/pages/Profile";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Anniversary from "@/pages/Anniversary";
@@ -97,6 +98,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <Feed />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/feed/:id"
+          element={
+            <PageTransition>
+              <ResourceDetail />
             </PageTransition>
           }
         />

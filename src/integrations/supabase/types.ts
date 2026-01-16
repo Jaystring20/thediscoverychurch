@@ -1123,6 +1123,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_resource_view: {
+        Args: { resource_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "branch_admin" | "leader" | "member"
