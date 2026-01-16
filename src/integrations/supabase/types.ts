@@ -873,7 +873,9 @@ export type Database = {
       }
       sermons: {
         Row: {
+          audio_url: string | null
           branch_id: string | null
+          content_category: string | null
           created_at: string | null
           description: string | null
           duration_minutes: number | null
@@ -888,7 +890,9 @@ export type Database = {
           view_count: number | null
         }
         Insert: {
+          audio_url?: string | null
           branch_id?: string | null
+          content_category?: string | null
           created_at?: string | null
           description?: string | null
           duration_minutes?: number | null
@@ -903,7 +907,9 @@ export type Database = {
           view_count?: number | null
         }
         Update: {
+          audio_url?: string | null
           branch_id?: string | null
+          content_category?: string | null
           created_at?: string | null
           description?: string | null
           duration_minutes?: number | null
