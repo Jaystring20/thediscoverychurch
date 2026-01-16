@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,6 +41,10 @@ import {
   RefreshCw,
   ExternalLink,
   Eye,
+  Upload,
+  ImageIcon,
+  X,
+  Loader2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/AuthContext";
@@ -93,6 +97,8 @@ export function ContentManagement() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingResource, setEditingResource] = useState<Resource | null>(null);
   const [filter, setFilter] = useState<string>("all");
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -427,16 +433,110 @@ export function ContentManagement() {
                   )}
 
                   <div className="col-span-2">
-                    <Label htmlFor="thumbnail_url">Thumbnail URL</Label>
-                    <Input
-                      id="thumbnail_url"
-                      type="url"
-                      value={formData.thumbnail_url}
-                      onChange={(e) =>
-                        setFormData({ ...formData, thumbnail_url: e.target.value })
-                      }
-                      placeholder="https://..."
-                    />
+                    <Label>Thumbnail Image</Label>
+                    <div className="mt-2 space-y-3">
+                      {/* Image Preview */}
+                      {formData.thumbnail_url && (
+                        <div className="relative w-full max-w-xs">
+                          <img
+                            src={formData.thumbnail_url}
+                            alt="Thumbnail preview"
+                            className="w-full h-32 object-cover rounded-lg border"
+                          />
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute -top-2 -right-2 h-6 w-6"
+                            onClick={() => setFormData({ ...formData, thumbnail_url: "" })}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      )}
+                      
+                      {/* Upload Button */}
+                      <div className="flex gap-2">
+                        <input
+                          ref={fileInputRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            
+                            if (!file.type.startsWith("image/")) {
+                              toast.error("Please select an image file");
+                              return;
+                            }
+                            
+                            if (file.size > 5 * 1024 * 1024) {
+                              toast.error("Image must be less than 5MB");
+                              return;
+                            }
+                            
+                            setUploading(true);
+                            try {
+                              const fileExt = file.name.split(".").pop();
+                              const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
+                              const filePath = `thumbnails/${fileName}`;
+                              
+                              const { error: uploadError } = await supabase.storage
+                                .from("content-images")
+                                .upload(filePath, file);
+                              
+                              if (uploadError) throw uploadError;
+                              
+                              const { data: { publicUrl } } = supabase.storage
+                                .from("content-images")
+                                .getPublicUrl(filePath);
+                              
+                              setFormData({ ...formData, thumbnail_url: publicUrl });
+                              toast.success("Image uploaded successfully");
+                            } catch (error: any) {
+                              toast.error("Failed to upload image: " + error.message);
+                            } finally {
+                              setUploading(false);
+                              if (fileInputRef.current) {
+                                fileInputRef.current.value = "";
+                              }
+                            }
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={uploading}
+                          className="gap-2"
+                        >
+                          {uploading ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              Uploading...
+                            </>
+                          ) : (
+                            <>
+                              <Upload className="h-4 w-4" />
+                              Upload Image
+                            </>
+                          )}
+                        </Button>
+                        <span className="text-sm text-muted-foreground self-center">or</span>
+                      </div>
+                      
+                      {/* URL Input */}
+                      <Input
+                        id="thumbnail_url"
+                        type="url"
+                        value={formData.thumbnail_url}
+                        onChange={(e) =>
+                          setFormData({ ...formData, thumbnail_url: e.target.value })
+                        }
+                        placeholder="Paste image URL..."
+                      />
+                    </div>
                   </div>
 
                   <div className="col-span-2">
