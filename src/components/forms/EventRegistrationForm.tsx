@@ -3,9 +3,10 @@ import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import { Link } from "react-router-dom";
 import { 
   User, Mail, Phone, Briefcase, Calendar, CheckCircle2, 
-  Loader2, Send, Sparkles 
+  Loader2, Send, Sparkles, ShieldCheck 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,6 +39,9 @@ const registrationSchema = z.object({
   attendingDays: z.array(z.string()).min(1, "Please select at least one day"),
   interests: z.array(z.string()).optional(),
   heardFrom: z.string().min(1, "Please tell us how you heard about the event"),
+  dataConsent: z.boolean().refine((val) => val === true, {
+    message: "You must agree to the privacy policy to register",
+  }),
 });
 
 type RegistrationFormData = z.infer<typeof registrationSchema>;
@@ -103,6 +107,7 @@ export const EventRegistrationForm = ({ onSuccess }: EventRegistrationFormProps)
       attendingDays: [],
       interests: [],
       heardFrom: "",
+      dataConsent: false,
     },
   });
 
@@ -447,6 +452,43 @@ export const EventRegistrationForm = ({ onSuccess }: EventRegistrationFormProps)
                 </SelectContent>
               </Select>
               <FormMessage />
+            </FormItem>
+          )}
+        />
+
+        {/* Data Consent */}
+        <FormField
+          control={form.control}
+          name="dataConsent"
+          render={({ field }) => (
+            <FormItem className="rounded-lg border border-border/50 bg-muted/30 p-4">
+              <div className="flex items-start space-x-3">
+                <FormControl>
+                  <Checkbox
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
+                    className="mt-1 border-primary data-[state=checked]:bg-primary"
+                  />
+                </FormControl>
+                <div className="space-y-1 leading-none">
+                  <FormLabel className="text-sm font-normal text-foreground cursor-pointer">
+                    <ShieldCheck className="w-4 h-4 text-primary inline mr-1" />
+                    I consent to The Discovery collecting and processing my personal data for event registration and communication purposes. I have read and agree to the{" "}
+                    <Link 
+                      to="/privacy-policy" 
+                      target="_blank" 
+                      className="text-primary hover:underline font-medium"
+                    >
+                      Privacy Policy
+                    </Link>
+                    .
+                  </FormLabel>
+                  <p className="text-xs text-muted-foreground">
+                    Your data is secure and will only be used for event-related communications. You can withdraw consent at any time.
+                  </p>
+                </div>
+              </div>
+              <FormMessage className="mt-2" />
             </FormItem>
           )}
         />
