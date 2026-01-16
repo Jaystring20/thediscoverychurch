@@ -5,10 +5,11 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2 } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
+import { NewsletterSubscribersManagement } from "@/components/admin/NewsletterSubscribersManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -89,7 +90,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full max-w-2xl grid-cols-3">
+          <TabsList className="grid w-full max-w-3xl grid-cols-4">
             <TabsTrigger value="users" className="gap-2">
               <Users className="h-4 w-4" />
               Users & Roles
@@ -101,6 +102,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="registrations" className="gap-2">
               <CalendarCheck className="h-4 w-4" />
               Registrations
+            </TabsTrigger>
+            <TabsTrigger value="newsletter" className="gap-2">
+              <Mail className="h-4 w-4" />
+              Newsletter
             </TabsTrigger>
           </TabsList>
 
@@ -114,6 +119,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="registrations">
             <RegistrationsManagement />
+          </TabsContent>
+
+          <TabsContent value="newsletter">
+            <NewsletterSubscribersManagement />
           </TabsContent>
         </Tabs>
       </div>
