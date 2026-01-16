@@ -9,6 +9,7 @@ import { BranchProvider } from "@/contexts/BranchContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AnimatedRoutes } from "@/components/AnimatedRoutes";
 import { SplashScreen } from "@/components/SplashScreen";
+import { CookieConsent } from "@/components/CookieConsent";
 
 const queryClient = new QueryClient();
 
@@ -45,6 +46,7 @@ const App = () => {
                 <Sonner />
                 <BrowserRouter>
                   <AnimatedRoutes />
+                  <CookieConsent />
                 </BrowserRouter>
               </TooltipProvider>
             </BranchProvider>
