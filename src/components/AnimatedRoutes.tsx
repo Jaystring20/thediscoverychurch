@@ -117,6 +117,14 @@ export const AnimatedRoutes = () => {
           }
         />
         <Route
+          path="/privacy-policy"
+          element={
+            <PageTransition>
+              <PrivacyPolicy />
+            </PageTransition>
+          }
+        />
+        <Route
           path="/anniversary"
           element={
             <PageTransition>
