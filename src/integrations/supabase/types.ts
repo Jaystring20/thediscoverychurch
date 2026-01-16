@@ -723,6 +723,84 @@ export type Database = {
           },
         ]
       }
+      resources: {
+        Row: {
+          author_id: string | null
+          category: string | null
+          content_body: string | null
+          content_type: string
+          created_at: string | null
+          description: string | null
+          duration_minutes: number | null
+          external_link: string | null
+          id: string
+          is_featured: boolean | null
+          is_published: boolean | null
+          media_url: string | null
+          published_at: string | null
+          tags: string[] | null
+          thumbnail_url: string | null
+          title: string
+          updated_at: string | null
+          view_count: number | null
+        }
+        Insert: {
+          author_id?: string | null
+          category?: string | null
+          content_body?: string | null
+          content_type?: string
+          created_at?: string | null
+          description?: string | null
+          duration_minutes?: number | null
+          external_link?: string | null
+          id?: string
+          is_featured?: boolean | null
+          is_published?: boolean | null
+          media_url?: string | null
+          published_at?: string | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Update: {
+          author_id?: string | null
+          category?: string | null
+          content_body?: string | null
+          content_type?: string
+          created_at?: string | null
+          description?: string | null
+          duration_minutes?: number | null
+          external_link?: string | null
+          id?: string
+          is_featured?: boolean | null
+          is_published?: boolean | null
+          media_url?: string | null
+          published_at?: string | null
+          tags?: string[] | null
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string | null
+          view_count?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "resources_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "resources_author_id_fkey"
+            columns: ["author_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sermons: {
         Row: {
           branch_id: string | null

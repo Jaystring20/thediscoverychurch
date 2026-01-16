@@ -5,11 +5,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
 import { NewsletterSubscribersManagement } from "@/components/admin/NewsletterSubscribersManagement";
+import { ContentManagement } from "@/components/admin/ContentManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -90,10 +91,15 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full max-w-3xl grid-cols-4">
+          <TabsList className="grid w-full max-w-4xl grid-cols-5">
             <TabsTrigger value="users" className="gap-2">
               <Users className="h-4 w-4" />
-              Users & Roles
+              <span className="hidden sm:inline">Users & Roles</span>
+              <span className="sm:hidden">Users</span>
+            </TabsTrigger>
+            <TabsTrigger value="content" className="gap-2">
+              <FileText className="h-4 w-4" />
+              Content
             </TabsTrigger>
             <TabsTrigger value="events" className="gap-2">
               <Calendar className="h-4 w-4" />
@@ -101,16 +107,22 @@ export default function AdminDashboard() {
             </TabsTrigger>
             <TabsTrigger value="registrations" className="gap-2">
               <CalendarCheck className="h-4 w-4" />
-              Registrations
+              <span className="hidden sm:inline">Registrations</span>
+              <span className="sm:hidden">Reg.</span>
             </TabsTrigger>
             <TabsTrigger value="newsletter" className="gap-2">
               <Mail className="h-4 w-4" />
-              Newsletter
+              <span className="hidden sm:inline">Newsletter</span>
+              <span className="sm:hidden">News</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="users">
             <UserManagement />
+          </TabsContent>
+
+          <TabsContent value="content">
+            <ContentManagement />
           </TabsContent>
 
           <TabsContent value="events">

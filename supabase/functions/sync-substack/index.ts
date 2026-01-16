@@ -1,0 +1,183 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+interface RSSItem {
+  title: string;
+  description: string;
+  link: string;
+  pubDate: string;
+  creator?: string;
+  thumbnail?: string;
+}
+
+function parseRSSItem(itemText: string): RSSItem | null {
+  try {
+    const getTagContent = (tag: string, text: string): string => {
+      const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, "i");
+      const match = text.match(regex);
+      if (match) {
+        return match[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").trim();
+      }
+      return "";
+    };
+
+    const title = getTagContent("title", itemText);
+    const description = getTagContent("description", itemText);
+    const link = getTagContent("link", itemText);
+    const pubDate = getTagContent("pubDate", itemText);
+    const creator = getTagContent("dc:creator", itemText) || getTagContent("author", itemText);
+
+    // Try to extract thumbnail from content or enclosure
+    let thumbnail = "";
+    const enclosureMatch = itemText.match(/<enclosure[^>]*url="([^"]+)"[^>]*type="image/);
+    if (enclosureMatch) {
+      thumbnail = enclosureMatch[1];
+    } else {
+      const imgMatch = description.match(/<img[^>]*src="([^"]+)"/);
+      if (imgMatch) {
+        thumbnail = imgMatch[1];
+      }
+    }
+
+    if (!title || !link) {
+      return null;
+    }
+
+    return {
+      title,
+      description: description.replace(/<[^>]*>/g, "").substring(0, 500), // Strip HTML, limit length
+      link,
+      pubDate,
+      creator,
+      thumbnail,
+    };
+  } catch (error) {
+    console.error("Error parsing RSS item:", error);
+    return null;
+  }
+}
+
+function parseRSSFeed(xmlText: string): RSSItem[] {
+  const items: RSSItem[] = [];
+  
+  // Extract all <item> elements
+  const itemRegex = /<item>([\s\S]*?)<\/item>/gi;
+  let match;
+  
+  while ((match = itemRegex.exec(xmlText)) !== null) {
+    const item = parseRSSItem(match[1]);
+    if (item) {
+      items.push(item);
+    }
+  }
+  
+  return items;
+}
+
+Deno.serve(async (req) => {
+  // Handle CORS preflight
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { substackUrl } = await req.json();
+    
+    if (!substackUrl) {
+      return new Response(
+        JSON.stringify({ error: "Substack URL is required" }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    console.log("Fetching Substack RSS feed:", substackUrl);
+
+    // Fetch the RSS feed
+    const feedResponse = await fetch(substackUrl);
+    if (!feedResponse.ok) {
+      throw new Error(`Failed to fetch RSS feed: ${feedResponse.statusText}`);
+    }
+
+    const feedText = await feedResponse.text();
+    console.log("RSS feed fetched, length:", feedText.length);
+
+    // Parse the RSS feed
+    const items = parseRSSFeed(feedText);
+    console.log("Parsed items count:", items.length);
+
+    if (items.length === 0) {
+      return new Response(
+        JSON.stringify({ imported: 0, message: "No items found in feed" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Initialize Supabase client
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Get existing newsletter links to avoid duplicates
+    const { data: existingResources } = await supabase
+      .from("resources")
+      .select("external_link")
+      .eq("content_type", "newsletter");
+
+    const existingLinks = new Set(
+      existingResources?.map((r) => r.external_link) || []
+    );
+
+    // Filter out duplicates
+    const newItems = items.filter((item) => !existingLinks.has(item.link));
+    console.log("New items to import:", newItems.length);
+
+    if (newItems.length === 0) {
+      return new Response(
+        JSON.stringify({ imported: 0, message: "All items already exist" }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Insert new newsletters
+    const resourcesToInsert = newItems.map((item) => ({
+      title: item.title,
+      description: item.description,
+      content_type: "newsletter",
+      external_link: item.link,
+      thumbnail_url: item.thumbnail || null,
+      published_at: item.pubDate ? new Date(item.pubDate).toISOString() : new Date().toISOString(),
+      is_published: true,
+      category: "newsletter",
+    }));
+
+    const { error: insertError } = await supabase
+      .from("resources")
+      .insert(resourcesToInsert);
+
+    if (insertError) {
+      console.error("Insert error:", insertError);
+      throw new Error(`Failed to insert resources: ${insertError.message}`);
+    }
+
+    console.log("Successfully imported", newItems.length, "newsletters");
+
+    return new Response(
+      JSON.stringify({ 
+        imported: newItems.length, 
+        message: `Successfully imported ${newItems.length} newsletters` 
+      }),
+      { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    console.error("Error syncing Substack:", errorMessage);
+    return new Response(
+      JSON.stringify({ error: errorMessage }),
+      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+    );
+  }
+});

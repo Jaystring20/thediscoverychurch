@@ -12,6 +12,15 @@ import {
   Pin,
   Sparkles,
   Filter,
+  FileText,
+  Video,
+  Music,
+  Newspaper,
+  Book,
+  Users,
+  ExternalLink,
+  Play,
+  Clock,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -22,6 +31,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Tables } from "@/integrations/supabase/types";
 import testimonyMoment from "@/assets/testimony-moment.jpg";
 import {
@@ -36,21 +46,62 @@ type Post = Tables<"posts"> & {
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
 };
 
+interface Resource {
+  id: string;
+  title: string;
+  description: string | null;
+  content_type: string;
+  content_body: string | null;
+  media_url: string | null;
+  thumbnail_url: string | null;
+  external_link: string | null;
+  category: string | null;
+  tags: string[] | null;
+  duration_minutes: number | null;
+  is_featured: boolean | null;
+  published_at: string | null;
+  view_count: number | null;
+}
+
+const CONTENT_TABS = [
+  { value: "all", label: "All", icon: Sparkles },
+  { value: "article", label: "Articles", icon: FileText },
+  { value: "video", label: "Videos", icon: Video },
+  { value: "audio", label: "Audio", icon: Music },
+  { value: "newsletter", label: "Newsletters", icon: Newspaper },
+  { value: "community", label: "Community", icon: Users },
+];
+
 const Feed = () => {
   const { user } = useAuth();
   const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
   const [posts, setPosts] = useState<Post[]>([]);
+  const [resources, setResources] = useState<Resource[]>([]);
   const [newPost, setNewPost] = useState("");
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
   const [branchFilter, setBranchFilter] = useState<string>("all");
+  const [activeTab, setActiveTab] = useState("all");
 
   useEffect(() => {
     fetchPosts();
+    fetchResources();
     if (user) fetchUserLikes();
   }, [user]);
+
+  const fetchResources = async () => {
+    const { data } = await supabase
+      .from("resources")
+      .select("*")
+      .eq("is_published", true)
+      .order("published_at", { ascending: false });
+
+    if (data) {
+      setResources(data);
+    }
+  };
 
   const fetchPosts = async () => {
     const { data: postsData } = await supabase
@@ -185,6 +236,23 @@ const Feed = () => {
     }
   };
 
+  const getContentTypeIcon = (type: string) => {
+    switch (type) {
+      case "article":
+        return FileText;
+      case "video":
+        return Video;
+      case "audio":
+        return Music;
+      case "newsletter":
+        return Newspaper;
+      case "devotional":
+        return Book;
+      default:
+        return FileText;
+    }
+  };
+
   // Filter posts by branch and sort user's branch first
   const filteredPosts = posts
     .filter((p) => branchFilter === "all" || p.branch_id === branchFilter)
@@ -197,6 +265,95 @@ const Feed = () => {
       }
       return 0;
     });
+
+  // Filter resources by content type
+  const filteredResources = activeTab === "all" || activeTab === "community"
+    ? resources
+    : resources.filter((r) => r.content_type === activeTab);
+
+  // Featured resources
+  const featuredResources = resources.filter((r) => r.is_featured);
+
+  const ResourceCard = ({ resource }: { resource: Resource }) => {
+    const Icon = getContentTypeIcon(resource.content_type);
+    
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="glass-card-strong rounded-2xl overflow-hidden hover-lift group cursor-pointer"
+        onClick={() => {
+          if (resource.external_link) {
+            window.open(resource.external_link, "_blank");
+          } else if (resource.media_url && resource.content_type === "video") {
+            window.open(resource.media_url, "_blank");
+          }
+        }}
+      >
+        {/* Thumbnail */}
+        <div className="relative aspect-video bg-muted">
+          {resource.thumbnail_url ? (
+            <img
+              src={resource.thumbnail_url}
+              alt={resource.title}
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 to-secondary/20">
+              <Icon className="h-12 w-12 text-primary/50" />
+            </div>
+          )}
+          
+          {/* Play button for video/audio */}
+          {(resource.content_type === "video" || resource.content_type === "audio") && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="w-14 h-14 rounded-full bg-primary flex items-center justify-center">
+                <Play className="h-6 w-6 text-primary-foreground fill-current" />
+              </div>
+            </div>
+          )}
+
+          {/* Type badge */}
+          <Badge className="absolute top-3 left-3 gap-1 capitalize" variant="secondary">
+            <Icon className="h-3 w-3" />
+            {resource.content_type}
+          </Badge>
+
+          {/* Duration */}
+          {resource.duration_minutes && (
+            <div className="absolute bottom-3 right-3 flex items-center gap-1 bg-black/70 text-white px-2 py-1 rounded text-xs">
+              <Clock className="h-3 w-3" />
+              {resource.duration_minutes} min
+            </div>
+          )}
+        </div>
+
+        {/* Content */}
+        <div className="p-4">
+          <h3 className="font-semibold line-clamp-2 mb-2 group-hover:text-primary transition-colors">
+            {resource.title}
+          </h3>
+          {resource.description && (
+            <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+              {resource.description}
+            </p>
+          )}
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            {resource.category && (
+              <Badge variant="outline" className="capitalize">
+                {resource.category}
+              </Badge>
+            )}
+            {resource.published_at && (
+              <span>
+                {formatDistanceToNow(parseISO(resource.published_at), { addSuffix: true })}
+              </span>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    );
+  };
 
   return (
     <MainLayout>
@@ -237,222 +394,317 @@ const Feed = () => {
                 transition={{ delay: 0.2, type: "spring" }}
               >
                 <Sparkles className="h-4 w-4" />
-                Share Your Story
+                Content Hub
               </motion.span>
               <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6">
-                Community <span className="gradient-text">Feed</span>
+                Discovery <span className="gradient-text">Feed</span>
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-                Share testimonies, prayer requests, and stay connected with The Discovery family
+                Articles, videos, sermons, newsletters, and community stories — all in one place
               </p>
             </motion.div>
           </div>
         </section>
 
-        <div className="container mx-auto px-4 py-8 max-w-2xl">
-          {/* Create Post */}
-          {user ? (
-            <motion.div
+        <div className="container mx-auto px-4 py-8">
+          {/* Content Tabs */}
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
+            <TabsList className="flex flex-wrap justify-center gap-2 h-auto p-2 bg-muted/50 rounded-2xl">
+              {CONTENT_TABS.map((tab) => (
+                <TabsTrigger
+                  key={tab.value}
+                  value={tab.value}
+                  className="rounded-xl gap-2 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                >
+                  <tab.icon className="h-4 w-4" />
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+
+          {/* Featured Section */}
+          {activeTab === "all" && featuredResources.length > 0 && (
+            <motion.section
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              className="glass-card-strong rounded-3xl p-6 mb-8"
+              className="mb-12"
             >
-              <div className="flex gap-4">
-                <Avatar className="w-12 h-12">
-                  <AvatarImage src="" />
-                  <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-primary-foreground">
-                    {getInitials(user.user_metadata?.full_name)}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="flex-grow">
-                  <Textarea
-                    placeholder="Share something with the community..."
-                    value={newPost}
-                    onChange={(e) => setNewPost(e.target.value)}
-                    className="min-h-[100px] border-0 bg-transparent resize-none focus-visible:ring-0 p-0 text-lg"
-                  />
-                  <div className="flex items-center justify-between pt-4 border-t border-border/30">
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="sm" className="text-muted-foreground rounded-full hover:bg-primary/10">
-                        <ImageIcon className="h-5 w-5" />
-                      </Button>
-                      <Button variant="ghost" size="sm" className="text-muted-foreground rounded-full hover:bg-primary/10">
-                        <Smile className="h-5 w-5" />
-                      </Button>
-                    </div>
-                    <Button
-                      onClick={handlePost}
-                      disabled={!newPost.trim() || posting}
-                      className="rounded-full glow-lime"
-                    >
-                      <Send className="h-4 w-4 mr-2" />
-                      Post
-                    </Button>
-                  </div>
-                </div>
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-primary" />
+                Featured Content
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {featuredResources.slice(0, 3).map((resource) => (
+                  <ResourceCard key={resource.id} resource={resource} />
+                ))}
               </div>
-            </motion.div>
-          ) : (
-            <motion.div 
-              className="glass-card-strong rounded-3xl p-8 mb-8 text-center"
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <div className="w-16 h-16 rounded-full glass-card mx-auto mb-4 flex items-center justify-center">
-                <MessageCircle className="h-8 w-8 text-primary" />
-              </div>
-              <p className="text-muted-foreground mb-4">Sign in to share with the community</p>
-              <Button asChild className="rounded-full glow-lime">
-                <a href="/auth">Sign In</a>
-              </Button>
-            </motion.div>
+            </motion.section>
           )}
 
-          {/* Branch Filter */}
-          <motion.div 
-            className="mb-6"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <div className="flex items-center gap-2 mb-2">
-              <Filter className="h-4 w-4 text-primary" />
-              <span className="text-sm font-medium">Filter by Branch</span>
-            </div>
-            <Select value={branchFilter} onValueChange={setBranchFilter}>
-              <SelectTrigger className="rounded-xl glass-card">
-                <SelectValue placeholder="All branches" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">All Branches</SelectItem>
-                {allBranches.map((branch) => (
-                  <SelectItem key={branch.id} value={branch.id}>
-                    {branch.name} {userBranch?.id === branch.id && "(Your Branch)"}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </motion.div>
-
-          {/* Posts */}
-          {loading ? (
-            <div className="space-y-4">
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-48 rounded-3xl glass-card animate-pulse" />
-              ))}
-            </div>
-          ) : filteredPosts.length === 0 ? (
-            <motion.div 
-              className="text-center py-16 glass-card rounded-3xl"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
+          {/* Main Content */}
+          {activeTab !== "community" && (
+            <motion.section
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-12"
             >
-              <div className="w-20 h-20 rounded-full glass-card mx-auto mb-6 flex items-center justify-center">
-                <MessageCircle className="h-10 w-10 text-muted-foreground" />
-              </div>
-              <h3 className="text-xl font-semibold mb-2">No posts yet</h3>
-              <p className="text-muted-foreground">Be the first to share something!</p>
-            </motion.div>
-          ) : (
-            <AnimatePresence>
-              <div className="space-y-4">
-                {filteredPosts.map((post, index) => {
-                  const isLiked = likedPosts.includes(post.id);
+              {activeTab !== "all" && (
+                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                  {(() => {
+                    const tab = CONTENT_TABS.find((t) => t.value === activeTab);
+                    const Icon = tab?.icon || FileText;
+                    return (
+                      <>
+                        <Icon className="h-5 w-5 text-primary" />
+                        {tab?.label}
+                      </>
+                    );
+                  })()}
+                </h2>
+              )}
 
-                  return (
-                    <motion.div
-                      key={post.id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -20 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="glass-card-strong rounded-3xl p-6 hover-lift"
-                    >
-                      {/* Post Header */}
-                      <div className="flex items-start justify-between mb-4">
-                        <div className="flex items-center gap-3">
-                          <Avatar className="w-12 h-12">
-                            <AvatarImage src={post.profiles?.avatar_url || ""} />
-                            <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-primary-foreground">
-                              {getInitials(post.profiles?.full_name)}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <div className="flex items-center gap-2">
-                              <span className="font-semibold">
-                                {post.profiles?.full_name || "Anonymous"}
-                              </span>
-                              {post.is_pinned && (
-                                <Pin className="h-3 w-3 text-primary" />
-                              )}
-                            </div>
-                            <span className="text-sm text-muted-foreground">
-                              {formatDistanceToNow(parseISO(post.created_at!), {
-                                addSuffix: true,
-                              })}
-                            </span>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {post.post_type && post.post_type !== "general" && (
-                            <Badge
-                              variant="outline"
-                              className={`rounded-full ${getPostTypeColor(post.post_type)}`}
-                            >
-                              {post.post_type}
-                            </Badge>
-                          )}
-                          <Button variant="ghost" size="sm" className="rounded-full">
-                            <MoreHorizontal className="h-4 w-4" />
+              {loading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {[1, 2, 3, 4, 5, 6].map((i) => (
+                    <div key={i} className="aspect-video rounded-2xl glass-card animate-pulse" />
+                  ))}
+                </div>
+              ) : filteredResources.length === 0 ? (
+                <motion.div 
+                  className="text-center py-16 glass-card rounded-3xl"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  <div className="w-20 h-20 rounded-full glass-card mx-auto mb-6 flex items-center justify-center">
+                    <FileText className="h-10 w-10 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">No content yet</h3>
+                  <p className="text-muted-foreground">Check back soon for new content!</p>
+                </motion.div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {(activeTab === "all" ? filteredResources : filteredResources).map((resource) => (
+                    <ResourceCard key={resource.id} resource={resource} />
+                  ))}
+                </div>
+              )}
+            </motion.section>
+          )}
+
+          {/* Community Posts Section */}
+          {(activeTab === "all" || activeTab === "community") && (
+            <section className="max-w-2xl mx-auto">
+              <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+                <Users className="h-5 w-5 text-primary" />
+                Community Posts
+              </h2>
+
+              {/* Create Post */}
+              {user ? (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="glass-card-strong rounded-3xl p-6 mb-8"
+                >
+                  <div className="flex gap-4">
+                    <Avatar className="w-12 h-12">
+                      <AvatarImage src="" />
+                      <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-primary-foreground">
+                        {getInitials(user.user_metadata?.full_name)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-grow">
+                      <Textarea
+                        placeholder="Share something with the community..."
+                        value={newPost}
+                        onChange={(e) => setNewPost(e.target.value)}
+                        className="min-h-[100px] border-0 bg-transparent resize-none focus-visible:ring-0 p-0 text-lg"
+                      />
+                      <div className="flex items-center justify-between pt-4 border-t border-border/30">
+                        <div className="flex gap-2">
+                          <Button variant="ghost" size="sm" className="text-muted-foreground rounded-full hover:bg-primary/10">
+                            <ImageIcon className="h-5 w-5" />
+                          </Button>
+                          <Button variant="ghost" size="sm" className="text-muted-foreground rounded-full hover:bg-primary/10">
+                            <Smile className="h-5 w-5" />
                           </Button>
                         </div>
-                      </div>
-
-                      {/* Post Content */}
-                      <p className="text-foreground whitespace-pre-wrap mb-4 text-lg leading-relaxed">
-                        {post.content}
-                      </p>
-
-                      {post.image_url && (
-                        <div className="rounded-2xl overflow-hidden mb-4">
-                          <img
-                            src={post.image_url}
-                            alt="Post image"
-                            className="w-full"
-                          />
-                        </div>
-                      )}
-
-                      {/* Post Actions */}
-                      <div className="flex items-center gap-6 pt-4 border-t border-border/30">
-                        <motion.button
-                          onClick={() => handleLike(post.id)}
-                          className={`flex items-center gap-2 text-sm transition-colors ${
-                            isLiked
-                              ? "text-accent"
-                              : "text-muted-foreground hover:text-foreground"
-                          }`}
-                          whileTap={{ scale: 0.9 }}
+                        <Button
+                          onClick={handlePost}
+                          disabled={!newPost.trim() || posting}
+                          className="rounded-full glow-lime"
                         >
-                          <Heart
-                            className={`h-5 w-5 ${isLiked ? "fill-current" : ""}`}
-                          />
-                          {post.likes_count || 0}
-                        </motion.button>
-                        <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                          <MessageCircle className="h-5 w-5" />
-                          {post.comments_count || 0}
-                        </button>
-                        <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
-                          <Share2 className="h-5 w-5" />
-                          Share
-                        </button>
+                          <Send className="h-4 w-4 mr-2" />
+                          Post
+                        </Button>
                       </div>
-                    </motion.div>
-                  );
-                })}
-              </div>
-            </AnimatePresence>
+                    </div>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div 
+                  className="glass-card-strong rounded-3xl p-8 mb-8 text-center"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <div className="w-16 h-16 rounded-full glass-card mx-auto mb-4 flex items-center justify-center">
+                    <MessageCircle className="h-8 w-8 text-primary" />
+                  </div>
+                  <p className="text-muted-foreground mb-4">Sign in to share with the community</p>
+                  <Button asChild className="rounded-full glow-lime">
+                    <a href="/auth">Sign In</a>
+                  </Button>
+                </motion.div>
+              )}
+
+              {/* Branch Filter */}
+              <motion.div 
+                className="mb-6"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.1 }}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <Filter className="h-4 w-4 text-primary" />
+                  <span className="text-sm font-medium">Filter by Branch</span>
+                </div>
+                <Select value={branchFilter} onValueChange={setBranchFilter}>
+                  <SelectTrigger className="rounded-xl glass-card">
+                    <SelectValue placeholder="All branches" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Branches</SelectItem>
+                    {allBranches.map((branch) => (
+                      <SelectItem key={branch.id} value={branch.id}>
+                        {branch.name} {userBranch?.id === branch.id && "(Your Branch)"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </motion.div>
+
+              {/* Posts */}
+              {loading ? (
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-48 rounded-3xl glass-card animate-pulse" />
+                  ))}
+                </div>
+              ) : filteredPosts.length === 0 ? (
+                <motion.div 
+                  className="text-center py-16 glass-card rounded-3xl"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                >
+                  <div className="w-20 h-20 rounded-full glass-card mx-auto mb-6 flex items-center justify-center">
+                    <MessageCircle className="h-10 w-10 text-muted-foreground" />
+                  </div>
+                  <h3 className="text-xl font-semibold mb-2">No posts yet</h3>
+                  <p className="text-muted-foreground">Be the first to share something!</p>
+                </motion.div>
+              ) : (
+                <AnimatePresence>
+                  <div className="space-y-4">
+                    {filteredPosts.map((post, index) => {
+                      const isLiked = likedPosts.includes(post.id);
+
+                      return (
+                        <motion.div
+                          key={post.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -20 }}
+                          transition={{ delay: index * 0.05 }}
+                          className="glass-card-strong rounded-3xl p-6 hover-lift"
+                        >
+                          {/* Post Header */}
+                          <div className="flex items-start justify-between mb-4">
+                            <div className="flex items-center gap-3">
+                              <Avatar className="w-12 h-12">
+                                <AvatarImage src={post.profiles?.avatar_url || ""} />
+                                <AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-primary-foreground">
+                                  {getInitials(post.profiles?.full_name)}
+                                </AvatarFallback>
+                              </Avatar>
+                              <div>
+                                <div className="flex items-center gap-2">
+                                  <span className="font-semibold">
+                                    {post.profiles?.full_name || "Anonymous"}
+                                  </span>
+                                  {post.is_pinned && (
+                                    <Pin className="h-3 w-3 text-primary" />
+                                  )}
+                                </div>
+                                <span className="text-sm text-muted-foreground">
+                                  {formatDistanceToNow(parseISO(post.created_at!), {
+                                    addSuffix: true,
+                                  })}
+                                </span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {post.post_type && post.post_type !== "general" && (
+                                <Badge
+                                  variant="outline"
+                                  className={`rounded-full ${getPostTypeColor(post.post_type)}`}
+                                >
+                                  {post.post_type}
+                                </Badge>
+                              )}
+                              <Button variant="ghost" size="sm" className="rounded-full">
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+
+                          {/* Post Content */}
+                          <p className="text-foreground whitespace-pre-wrap mb-4 text-lg leading-relaxed">
+                            {post.content}
+                          </p>
+
+                          {post.image_url && (
+                            <div className="rounded-2xl overflow-hidden mb-4">
+                              <img
+                                src={post.image_url}
+                                alt="Post image"
+                                className="w-full"
+                              />
+                            </div>
+                          )}
+
+                          {/* Post Actions */}
+                          <div className="flex items-center gap-6 pt-4 border-t border-border/30">
+                            <motion.button
+                              onClick={() => handleLike(post.id)}
+                              className={`flex items-center gap-2 text-sm transition-colors ${
+                                isLiked
+                                  ? "text-accent"
+                                  : "text-muted-foreground hover:text-foreground"
+                              }`}
+                              whileTap={{ scale: 0.9 }}
+                            >
+                              <Heart
+                                className={`h-5 w-5 ${isLiked ? "fill-current" : ""}`}
+                              />
+                              {post.likes_count || 0}
+                            </motion.button>
+                            <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                              <MessageCircle className="h-5 w-5" />
+                              {post.comments_count || 0}
+                            </button>
+                            <button className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                              <Share2 className="h-5 w-5" />
+                              Share
+                            </button>
+                          </div>
+                        </motion.div>
+                      );
+                    })}
+                  </div>
+                </AnimatePresence>
+              )}
+            </section>
           )}
         </div>
       </div>
