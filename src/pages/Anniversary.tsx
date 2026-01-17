@@ -24,6 +24,7 @@ import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
 import speakerDotun from "@/assets/speaker-dotun-oyawoye.jpg";
 import speakerJames from "@/assets/speaker-james-awojobi.jpg";
 import anniversaryPromo from "@/assets/anniversary-promo.mp4";
+import conferenceHighlight from "@/assets/conference-highlight.mp4";
 
 // Career Conference: January 24, 2026, 9:00 AM WAT
 const CAREER_CONFERENCE_DATE = new Date("2026-01-24T09:00:00+01:00");
@@ -726,6 +727,84 @@ const Anniversary = () => {
               </p>
             </motion.div>
           </div>
+        </div>
+      </section>
+
+      {/* Experience Video Section */}
+      <section className="py-24 relative overflow-hidden">
+        {/* Background effects */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <motion.div 
+            className="absolute top-1/3 left-1/4 w-[500px] h-[500px] rounded-full bg-accent/10 blur-[150px]"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.4, 0.2] }}
+            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div 
+            className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] rounded-full bg-primary/10 blur-[120px]"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.3, 0.5, 0.3] }}
+            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </div>
+
+        <div className="container px-4 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center mb-12"
+          >
+            <motion.span 
+              className="inline-block px-4 py-2 rounded-full glass-card text-accent font-semibold text-sm uppercase tracking-wider mb-6 border border-accent/20"
+              whileHover={{ scale: 1.05 }}
+            >
+              <Flame className="w-4 h-4 inline-block mr-2" />
+              Experience the Energy
+            </motion.span>
+            <h2 className="text-4xl md:text-5xl font-display font-bold mb-4">
+              This Is What You're <span className="text-primary">Walking Into</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Get a glimpse of the atmosphere, energy, and transformation that awaits you at the Joshua Generation Conference.
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="max-w-4xl mx-auto"
+          >
+            <div className="relative">
+              {/* Glow effect behind video */}
+              <motion.div
+                className="absolute -inset-2 rounded-3xl bg-gradient-to-r from-primary/40 via-accent/40 to-secondary/40 opacity-60 blur-xl"
+                animate={{
+                  backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"],
+                }}
+                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                style={{ backgroundSize: "200% 200%" }}
+              />
+              
+              <div className="relative rounded-2xl overflow-hidden border border-white/10">
+                <HoverVideo 
+                  src={conferenceHighlight} 
+                  className="w-full aspect-video"
+                />
+              </div>
+            </div>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.4 }}
+              className="text-center text-muted-foreground mt-6 italic"
+            >
+              "Be part of something transformative — your marketplace breakthrough awaits."
+            </motion.p>
+          </motion.div>
         </div>
       </section>
 
