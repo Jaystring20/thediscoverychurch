@@ -23,6 +23,7 @@ import {
   Loader2
 } from "lucide-react";
 import { format } from "date-fns";
+import { ScheduledRemindersWidget } from "./ScheduledRemindersWidget";
 
 interface Registration {
   id: string;
@@ -115,6 +116,9 @@ export function RegistrationsManagement() {
 
   return (
     <div className="space-y-6">
+      {/* Scheduled Reminders Widget */}
+      <ScheduledRemindersWidget />
+
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card>
