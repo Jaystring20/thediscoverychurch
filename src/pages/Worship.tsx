@@ -2,6 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { format, parseISO } from "date-fns";
 import { Play, Clock, Eye, Search, Mic2, Headphones, Youtube, ExternalLink, Download, Music } from "lucide-react";
+import { trackViewContent } from "@/hooks/useMetaPixel";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,8 @@ const Worship = () => {
 
   useEffect(() => {
     fetchSermons();
+    // Track page view for Meta Pixel
+    trackViewContent("Sermons Page", "Worship");
   }, []);
 
   const fetchSermons = async () => {

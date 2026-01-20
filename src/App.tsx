@@ -10,6 +10,7 @@ import { ThemeProvider } from "@/contexts/ThemeContext";
 import { AnimatedRoutes } from "@/components/AnimatedRoutes";
 import { SplashScreen } from "@/components/SplashScreen";
 import { CookieConsent } from "@/components/CookieConsent";
+import { MetaPixelProvider } from "@/components/MetaPixelProvider";
 
 const queryClient = new QueryClient();
 
@@ -45,8 +46,10 @@ const App = () => {
                 <Toaster />
                 <Sonner />
                 <BrowserRouter>
-                  <AnimatedRoutes />
-                  <CookieConsent />
+                  <MetaPixelProvider>
+                    <AnimatedRoutes />
+                    <CookieConsent />
+                  </MetaPixelProvider>
                 </BrowserRouter>
               </TooltipProvider>
             </BranchProvider>

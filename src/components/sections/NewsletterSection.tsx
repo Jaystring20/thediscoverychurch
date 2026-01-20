@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
+import { trackLead } from "@/hooks/useMetaPixel";
 
 const SUBSTACK_URL = "https://substack.com/@thediscoverymarylandlagos?r=6s5t6d&utm_medium=ios";
 
@@ -55,6 +56,8 @@ export const NewsletterSection = () => {
         }
       } else {
         toast.success("Thanks for subscribing! Redirecting to complete your Substack subscription...");
+        // Track successful newsletter signup
+        trackLead("Newsletter Subscription", "website");
       }
 
       // Redirect to Substack to complete subscription
