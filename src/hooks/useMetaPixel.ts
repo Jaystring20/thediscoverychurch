@@ -3,8 +3,8 @@
 
 const COOKIE_CONSENT_KEY = "cookie-consent";
 
-// Replace with your actual Meta Pixel ID
-const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID || "";
+// Meta Pixel ID - provided by user
+const META_PIXEL_ID = "2264349140718480";
 
 // Check if user has accepted cookies
 export const hasTrackingConsent = (): boolean => {
