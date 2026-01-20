@@ -14,14 +14,71 @@ interface BulkEmailRequest {
   customSubject?: string;
   customMessage?: string;
   emails?: string[]; // Optional: send to specific emails only
+  skipDateValidation?: boolean; // Optional: skip date validation for manual sends
 }
 
 const EVENT_DETAILS = {
   name: "Future Force: Marketplace Impact",
   dates: "January 24-25, 2025",
   location: "Ikorodu Road (after Maryland BRT Terminal), Maryland Lagos",
-  eventDate: new Date("2025-01-24T09:00:00"),
+  eventDate: new Date("2025-01-24T09:00:00+01:00"), // Nigerian timezone (WAT = UTC+1)
 };
+
+// Calculate days until event (in Nigerian timezone)
+function getDaysUntilEvent(): number {
+  const now = new Date();
+  const eventDate = EVENT_DETAILS.eventDate;
+  const diffTime = eventDate.getTime() - now.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  return diffDays;
+}
+
+// Check if it's appropriate to send a specific reminder type based on event date
+function shouldSendReminder(reminderType: ReminderType): { canSend: boolean; reason: string } {
+  const daysUntil = getDaysUntilEvent();
+  
+  console.log(`Days until event: ${daysUntil}`);
+  
+  // Event has already passed
+  if (daysUntil < 0) {
+    return { canSend: false, reason: `Event has already passed (${Math.abs(daysUntil)} days ago)` };
+  }
+  
+  // Event is today
+  if (daysUntil === 0) {
+    return { canSend: false, reason: "Event is today - no reminders needed" };
+  }
+  
+  switch (reminderType) {
+    case "7d":
+      // Send 7-day reminder when event is 6-8 days away
+      if (daysUntil >= 6 && daysUntil <= 8) {
+        return { canSend: true, reason: `Event is ${daysUntil} days away - OK for 7-day reminder` };
+      }
+      return { canSend: false, reason: `Event is ${daysUntil} days away - not appropriate for 7-day reminder (should be 6-8 days away)` };
+      
+    case "3d":
+      // Send 3-day reminder when event is 2-4 days away
+      if (daysUntil >= 2 && daysUntil <= 4) {
+        return { canSend: true, reason: `Event is ${daysUntil} days away - OK for 3-day reminder` };
+      }
+      return { canSend: false, reason: `Event is ${daysUntil} days away - not appropriate for 3-day reminder (should be 2-4 days away)` };
+      
+    case "1d":
+      // Send 1-day reminder when event is 1 day away (tomorrow)
+      if (daysUntil === 1) {
+        return { canSend: true, reason: `Event is tomorrow - OK for 1-day reminder` };
+      }
+      return { canSend: false, reason: `Event is ${daysUntil} days away - not appropriate for 1-day reminder (should be 1 day away)` };
+      
+    case "custom":
+      // Custom reminders can always be sent (as long as event hasn't passed)
+      return { canSend: true, reason: "Custom reminder - no date restrictions" };
+      
+    default:
+      return { canSend: false, reason: "Unknown reminder type" };
+  }
+}
 
 function getEmailTemplate(
   reminderType: ReminderType,
@@ -274,7 +331,7 @@ serve(async (req) => {
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
     const resend = new Resend(resendApiKey);
 
-    const { reminderType, customSubject, customMessage, emails }: BulkEmailRequest = await req.json();
+    const { reminderType, customSubject, customMessage, emails, skipDateValidation }: BulkEmailRequest = await req.json();
 
     if (!reminderType) {
       return new Response(
@@ -284,6 +341,27 @@ serve(async (req) => {
     }
 
     console.log(`Starting bulk reminder: ${reminderType}`);
+
+    // VALIDATE: Check if the reminder is appropriate based on event date
+    if (!skipDateValidation) {
+      const validation = shouldSendReminder(reminderType);
+      console.log(`Date validation: ${validation.reason}`);
+      
+      if (!validation.canSend) {
+        return new Response(
+          JSON.stringify({ 
+            success: false, 
+            error: "Reminder timing not appropriate",
+            reason: validation.reason,
+            daysUntilEvent: getDaysUntilEvent(),
+            sent: 0 
+          }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+    } else {
+      console.log("Date validation skipped (manual override)");
+    }
 
     // Get registrants who haven't received this reminder yet
     let query = supabase.from("event_registrations").select("*");
@@ -373,6 +451,7 @@ serve(async (req) => {
       JSON.stringify({
         success: true,
         message: `Sent ${results.sent} reminders, ${results.failed} failed`,
+        daysUntilEvent: getDaysUntilEvent(),
         ...results,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
