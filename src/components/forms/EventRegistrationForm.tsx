@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -8,6 +8,7 @@ import {
   User, Mail, Phone, Briefcase, Calendar, CheckCircle2, 
   Loader2, Send, Sparkles, ShieldCheck 
 } from "lucide-react";
+import { trackInitiateRegistration, trackCompleteRegistration } from "@/hooks/useMetaPixel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -94,6 +95,7 @@ export const EventRegistrationForm = ({ onSuccess }: EventRegistrationFormProps)
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const { toast } = useToast();
+  const hasTrackedInteraction = useRef(false);
 
   const form = useForm<RegistrationFormData>({
     resolver: zodResolver(registrationSchema),
@@ -138,6 +140,11 @@ export const EventRegistrationForm = ({ onSuccess }: EventRegistrationFormProps)
     setIsSubmitting(true);
     
     try {
+      // Track registration initiation
+      if (!hasTrackedInteraction.current) {
+        trackInitiateRegistration("Future Force: Marketplace Impact 2026");
+        hasTrackedInteraction.current = true;
+      }
       const { data: response, error } = await supabase.functions.invoke('submit-event-registration', {
         body: {
           fullName: data.fullName,
@@ -157,6 +164,10 @@ export const EventRegistrationForm = ({ onSuccess }: EventRegistrationFormProps)
       if (error) throw error;
 
       setIsSuccess(true);
+      
+      // Track successful registration
+      trackCompleteRegistration("Future Force: Marketplace Impact 2026");
+      
       toast({
         title: "Registration Successful! 🎉",
         description: "You're all set for Future Force! Check your email for confirmation.",

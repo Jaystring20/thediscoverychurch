@@ -4,9 +4,20 @@ import { Cookie, Shield, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
-const COOKIE_CONSENT_KEY = "cookie-consent";
+export const COOKIE_CONSENT_KEY = "cookie-consent";
 
 type ConsentStatus = "accepted" | "declined" | null;
+
+// Utility to check cookie consent status
+export const getCookieConsent = (): ConsentStatus => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem(COOKIE_CONSENT_KEY) as ConsentStatus;
+};
+
+// Dispatch custom event when consent changes
+const dispatchConsentChange = () => {
+  window.dispatchEvent(new CustomEvent("cookieConsentChanged"));
+};
 
 export function CookieConsent() {
   const [consentStatus, setConsentStatus] = useState<ConsentStatus>(null);
@@ -27,12 +38,14 @@ export function CookieConsent() {
     localStorage.setItem(COOKIE_CONSENT_KEY, "accepted");
     setConsentStatus("accepted");
     setIsVisible(false);
+    dispatchConsentChange();
   };
 
   const handleDecline = () => {
     localStorage.setItem(COOKIE_CONSENT_KEY, "declined");
     setConsentStatus("declined");
     setIsVisible(false);
+    dispatchConsentChange();
   };
 
   const handleClose = () => {

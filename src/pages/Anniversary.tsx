@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
@@ -6,6 +6,7 @@ import {
   CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, ClipboardCheck,
   ExternalLink, X
 } from "lucide-react";
+import { trackViewContent } from "@/hooks/useMetaPixel";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
@@ -162,6 +163,11 @@ const Anniversary = () => {
   const [activeDay, setActiveDay] = useState("day1");
   const [selectedSpeaker, setSelectedSpeaker] = useState<Speaker | null>(null);
   const [isBioDialogOpen, setIsBioDialogOpen] = useState(false);
+
+  // Track page view for Meta Pixel
+  useEffect(() => {
+    trackViewContent("Future Force: Marketplace Impact 2026", "Conference", "anniversary-2026");
+  }, []);
 
   const handleRegister = () => {
     document.getElementById('register')?.scrollIntoView({ behavior: 'smooth' });

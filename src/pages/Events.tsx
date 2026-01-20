@@ -4,6 +4,7 @@ import { format, parseISO, isSameDay } from "date-fns";
 import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles, Filter, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { trackViewContent } from "@/hooks/useMetaPixel";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranch } from "@/contexts/BranchContext";
 import { Button } from "@/components/ui/button";
@@ -40,6 +41,8 @@ const Events = () => {
   useEffect(() => {
     fetchEvents();
     if (user) fetchUserRsvps();
+    // Track page view for Meta Pixel
+    trackViewContent("Events Page", "Events");
   }, [user]);
 
   const fetchEvents = async () => {
