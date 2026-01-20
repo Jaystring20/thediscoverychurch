@@ -19,7 +19,7 @@ const PrivacyPolicy = () => {
                 Privacy Policy
               </h1>
               <p className="text-lg text-muted-foreground">
-                Last updated: December 2025
+                Last updated: January 2026
               </p>
             </motion.div>
           </div>
@@ -115,10 +115,53 @@ const PrivacyPolicy = () => {
                 </section>
 
                 <section>
-                  <h2 className="text-2xl font-semibold text-foreground mb-4">Cookies</h2>
+                  <h2 className="text-2xl font-semibold text-foreground mb-4">Cookies and Tracking Technologies</h2>
+                  <p className="text-muted-foreground leading-relaxed mb-4">
+                    Our website uses cookies and similar tracking technologies to enhance your experience. 
+                    You can choose to disable cookies through your browser settings, though this may affect 
+                    some functionality of our platform.
+                  </p>
+                  
+                  <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">Meta Pixel (Facebook Pixel)</h3>
+                  <p className="text-muted-foreground leading-relaxed mb-4">
+                    We use Meta Pixel, a tracking technology provided by Meta Platforms, Inc. (formerly Facebook), 
+                    to measure the effectiveness of our advertising and understand how visitors interact with our website. 
+                    Meta Pixel collects information about your browsing behavior, which may include:
+                  </p>
+                  <ul className="list-disc pl-6 text-muted-foreground space-y-2 mb-4">
+                    <li>Pages you visit on our website</li>
+                    <li>Actions you take, such as event registrations or newsletter sign-ups</li>
+                    <li>Information about your device and browser</li>
+                    <li>Your IP address (which may indicate your general location)</li>
+                  </ul>
+                  
+                  <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">How We Use Meta Pixel Data</h3>
+                  <p className="text-muted-foreground leading-relaxed mb-4">
+                    The data collected through Meta Pixel is used to:
+                  </p>
+                  <ul className="list-disc pl-6 text-muted-foreground space-y-2 mb-4">
+                    <li><strong>Retargeting:</strong> Show you relevant ads about our events and programs on Facebook, Instagram, and other Meta platforms based on pages you've visited</li>
+                    <li><strong>Conversion Tracking:</strong> Measure the effectiveness of our advertising campaigns by tracking actions like event registrations</li>
+                    <li><strong>Audience Building:</strong> Create custom audiences and lookalike audiences to reach people with similar interests</li>
+                    <li><strong>Analytics:</strong> Understand how visitors navigate our website and which content is most engaging</li>
+                  </ul>
+                  
+                  <h3 className="text-xl font-semibold text-foreground mb-3 mt-6">Your Choices Regarding Tracking</h3>
+                  <p className="text-muted-foreground leading-relaxed mb-4">
+                    You have control over how your data is used for advertising:
+                  </p>
+                  <ul className="list-disc pl-6 text-muted-foreground space-y-2 mb-4">
+                    <li><strong>Cookie Consent:</strong> When you first visit our website, you can accept or decline cookies. Meta Pixel tracking only occurs if you accept cookies.</li>
+                    <li><strong>Browser Settings:</strong> You can configure your browser to block third-party cookies or clear existing cookies.</li>
+                    <li><strong>Meta Ad Preferences:</strong> You can adjust your ad preferences directly through your Facebook/Meta account settings at <a href="https://www.facebook.com/adpreferences" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">facebook.com/adpreferences</a></li>
+                    <li><strong>Opt-Out Tools:</strong> You can opt out of interest-based advertising through the Digital Advertising Alliance at <a href="https://optout.aboutads.info" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">optout.aboutads.info</a></li>
+                  </ul>
+                  
                   <p className="text-muted-foreground leading-relaxed">
-                    Our website may use cookies to enhance your experience. You can choose to disable cookies 
-                    through your browser settings, though this may affect some functionality of our platform.
+                    For more information about Meta's data practices, please review the{" "}
+                    <a href="https://www.facebook.com/privacy/policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                      Meta Privacy Policy
+                    </a>.
                   </p>
                 </section>
 
