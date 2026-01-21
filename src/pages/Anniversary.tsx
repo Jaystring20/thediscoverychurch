@@ -611,12 +611,12 @@ const Anniversary = () => {
                     A special service of worship, word, and celebration of what God has done, 
                     featuring guest ministers and powerful worship.
                   </p>
-                  <div className="flex justify-center">
+                  <div className="flex justify-center relative z-50">
                     <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
                       <Button 
                         variant="outline" 
                         asChild
-                        className="rounded-full border-amber-400/30 hover:bg-amber-400/10 text-amber-400 hover:text-amber-300"
+                        className="rounded-full border-amber-400/30 hover:bg-amber-400/10 text-amber-400 hover:text-amber-300 cursor-pointer"
                       >
                         <Link to="/enthronement-sunday">
                           View Enthronement Sunday Details
