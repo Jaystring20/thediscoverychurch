@@ -514,8 +514,8 @@ const Anniversary = () => {
 
       {/* Event Schedule */}
       <section id="schedule" className="py-24 relative overflow-hidden particles-container">
-        <div className="absolute inset-0 discovery-pattern" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        <div className="absolute inset-0 discovery-pattern pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background pointer-events-none" />
         
         <div className="container px-4 relative z-10">
           <motion.div
