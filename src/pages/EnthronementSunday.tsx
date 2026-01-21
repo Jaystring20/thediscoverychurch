@@ -7,15 +7,14 @@ import { CountdownTimer } from "@/components/CountdownTimer";
 import enthronementFlier from "@/assets/enthronement-sunday-flier.png";
 import speakerDotunOyawoye from "@/assets/speaker-dotun-oyawoye.jpg";
 import pastorElijahSamuel from "@/assets/pastor-elijah-samuel.jpg";
-
-// Placeholder for speakers whose images will be provided
-const speakerPlaceholder = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=400&fit=crop&crop=face";
+import ministerSeundede from "@/assets/minister-seundede.jpg";
+import pastorEmmanuelAihevba from "@/assets/pastor-emmanuel-aihevba.jpg";
 
 const speakers = [
   {
     name: "Pastor Emmanuel Aihevba",
     role: "Guest Minister",
-    image: speakerPlaceholder, // Will be replaced with actual image
+    image: pastorEmmanuelAihevba,
     description: "A dynamic minister of the gospel with a powerful anointing for the Word."
   },
   {
@@ -27,7 +26,7 @@ const speakers = [
   {
     name: "Minister Seundede",
     role: "Worship Leader",
-    image: speakerPlaceholder, // Will be replaced with actual image
+    image: ministerSeundede,
     description: "Anointed worship leader leading us into God's presence."
   },
   {
@@ -241,15 +240,6 @@ const EnthronementSunday = () => {
               ))}
             </div>
 
-            {/* Note about missing images */}
-            <motion.p
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              className="text-center text-xs text-muted-foreground mt-8"
-            >
-              * Speaker images for Pastor Emmanuel Aihevba and Minister Seundede will be updated soon
-            </motion.p>
           </div>
         </section>
 
