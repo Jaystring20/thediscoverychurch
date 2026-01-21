@@ -832,7 +832,7 @@ const Anniversary = () => {
         </div>
       </section>
 
-      <section id="register" className="py-24 relative overflow-hidden">
+      <section className="py-24 relative overflow-hidden">
         {/* Background effects */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <motion.div 
