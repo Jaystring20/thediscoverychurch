@@ -196,7 +196,7 @@ const Communities = () => {
                 Missional <span className="gradient-text">Communities</span>
               </h1>
               <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
-                Join a community of believers doing life together through Prayer, Play, Eat, Grow, and Go Together (PPEGG)
+                Join a community of believers doing life together through Pray, Play, Eat, Grow, and Go Together (PPEGG)
               </p>
             </motion.div>
           </div>
