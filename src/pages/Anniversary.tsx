@@ -595,7 +595,7 @@ const Anniversary = () => {
                     <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-2">
                       <div className="flex items-center gap-2 text-foreground font-medium">
                         <Calendar className="w-4 h-4 text-accent" />
-                        <span>Saturday, 25th January 2026</span>
+                        <span>Sunday, 25th January 2026</span>
                       </div>
                       <div className="flex items-center gap-2 text-foreground font-medium">
                         <Clock className="w-4 h-4 text-accent" />
@@ -603,10 +603,19 @@ const Anniversary = () => {
                       </div>
                     </div>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed">
+                  <p className="text-muted-foreground leading-relaxed mb-4">
                     Celebrate our 3rd anniversary as we enthrone the Joshua Generation. 
                     A special service of worship, word, and celebration of what God has done.
                   </p>
+                  <Button 
+                    variant="outline" 
+                    asChild
+                    className="rounded-full border-primary/30 hover:bg-primary/10"
+                  >
+                    <a href="/enthronement-sunday">
+                      View Speakers & Details <ArrowRight className="ml-2 h-4 w-4" />
+                    </a>
+                  </Button>
                 </motion.div>
               </TabsContent>
             </Tabs>

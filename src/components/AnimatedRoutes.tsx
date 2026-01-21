@@ -15,6 +15,7 @@ import ResourceDetail from "@/pages/ResourceDetail";
 import Profile from "@/pages/Profile";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Anniversary from "@/pages/Anniversary";
+import EnthronementSunday from "@/pages/EnthronementSunday";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/NotFound";
 
@@ -138,6 +139,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <Anniversary />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/enthronement-sunday"
+          element={
+            <PageTransition>
+              <EnthronementSunday />
             </PageTransition>
           }
         />
