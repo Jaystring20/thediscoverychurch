@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { 
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
   BookOpen, Handshake, Sparkles, Target, Brain, Lightbulb,
   CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, ClipboardCheck,
-  ExternalLink, X
+  ExternalLink, X, Crown
 } from "lucide-react";
 import { trackViewContent } from "@/hooks/useMetaPixel";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -585,37 +586,45 @@ const Anniversary = () => {
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="glass-card-strong rounded-3xl p-6 md:p-8 hover-glow transition-all"
+                  className="glass-card-strong rounded-3xl p-6 md:p-8 hover-glow glow-border transition-all"
                 >
-                  <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-6">
-                    <div>
-                      <h3 className="text-2xl md:text-3xl font-display font-bold text-primary mb-2">THE ENTHRONEMENT OF THE JOSHUA GENERATION</h3>
-                      <p className="text-muted-foreground">3rd Anniversary Celebration</p>
+                  <div className="flex flex-col items-center text-center mb-6">
+                    <div className="w-16 h-16 rounded-full bg-gradient-to-br from-amber-500/20 to-primary/20 flex items-center justify-center mb-4">
+                      <Crown className="w-8 h-8 text-amber-400" />
                     </div>
-                    <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-2">
-                      <div className="flex items-center gap-2 text-foreground font-medium">
-                        <Calendar className="w-4 h-4 text-accent" />
-                        <span>Sunday, 25th January 2026</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-foreground font-medium">
-                        <Clock className="w-4 h-4 text-accent" />
-                        <span>2:00 PM</span>
-                      </div>
+                    <h3 className="text-2xl md:text-3xl font-display font-bold text-primary mb-2">Enthronement Sunday</h3>
+                    <p className="text-amber-400 font-medium mb-2">"The Joshua Generation"</p>
+                    <p className="text-muted-foreground">3rd Anniversary Celebration</p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-4 mb-6">
+                    <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground">
+                      <Calendar className="w-4 h-4 text-amber-400" />
+                      <span>Sunday, 25th January 2026</span>
+                    </div>
+                    <div className="flex items-center gap-2 px-4 py-2 rounded-full glass-card text-foreground">
+                      <Clock className="w-4 h-4 text-amber-400" />
+                      <span>2:00 PM</span>
                     </div>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed mb-4">
+                  <p className="text-muted-foreground leading-relaxed mb-6 text-center max-w-2xl mx-auto">
                     Celebrate our 3rd anniversary as we enthrone the Joshua Generation. 
-                    A special service of worship, word, and celebration of what God has done.
+                    A special service of worship, word, and celebration of what God has done, 
+                    featuring guest ministers and powerful worship.
                   </p>
-                  <Button 
-                    variant="outline" 
-                    asChild
-                    className="rounded-full border-primary/30 hover:bg-primary/10"
-                  >
-                    <a href="/enthronement-sunday">
-                      View Speakers & Details <ArrowRight className="ml-2 h-4 w-4" />
-                    </a>
-                  </Button>
+                  <div className="flex justify-center">
+                    <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.98 }}>
+                      <Button 
+                        variant="outline" 
+                        asChild
+                        className="rounded-full border-amber-400/30 hover:bg-amber-400/10 text-amber-400 hover:text-amber-300"
+                      >
+                        <Link to="/enthronement-sunday">
+                          View Enthronement Sunday Details
+                          <ChevronRight className="ml-2 h-4 w-4" />
+                        </Link>
+                      </Button>
+                    </motion.div>
+                  </div>
                 </motion.div>
               </TabsContent>
             </Tabs>
