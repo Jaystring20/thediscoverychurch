@@ -512,7 +512,7 @@ const Index = () => {
             <div className="flex flex-wrap justify-center gap-4 md:gap-6">
               {[{
               icon: Heart,
-              label: "Prayer",
+              label: "Pray",
               color: "from-red-500 to-pink-500"
             }, {
               icon: Gamepad2,

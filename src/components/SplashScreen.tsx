@@ -19,7 +19,7 @@ const slides = [
   {
     icon: Users,
     title: "Connect & Grow",
-    description: "Find your missional community and grow together through Prayer, Play, Eat, Grow, and Go.",
+    description: "Find your missional community and grow together through Pray, Play, Eat, Grow, and Go.",
   },
   {
     icon: Calendar,

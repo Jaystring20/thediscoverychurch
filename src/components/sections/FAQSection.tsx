@@ -25,7 +25,7 @@ const faqs = [
   },
   {
     question: "What is PPEGG?",
-    answer: "PPEGG stands for Prayer, Play, Eat, Grow, and Go Together. These are the five core rhythms that shape life in our Missional Communities at The Discovery. Every community gathers to pray together, play and enjoy fellowship, eat and share meals, grow through Scripture, and go together on mission.",
+    answer: "PPEGG stands for Pray, Play, Eat, Grow, and Go Together. These are the five core rhythms that shape life in our Missional Communities at The Discovery. Every community gathers to pray together, play and enjoy fellowship, eat and share meals, grow through Scripture, and go together on mission.",
   },
 ];
 
