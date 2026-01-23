@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Expand, Pause, Play, X } from "lucide-react";
 import { Document, Page, pdfjs } from "react-pdf";
@@ -9,6 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 // react-pdf worker setup for Vite
 pdfjs.GlobalWorkerOptions.workerSrc = new URL(
@@ -33,7 +34,10 @@ export function MarketplaceManualCarousel({
   const [numPages, setNumPages] = useState<number>(0);
   const [page, setPage] = useState(1);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [previewLoaded, setPreviewLoaded] = useState(false);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const thumbnailRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const thumbnailContainerRef = useRef<HTMLDivElement | null>(null);
 
   const total = numPages || 1;
 
@@ -42,16 +46,30 @@ export function MarketplaceManualCarousel({
     return `Slide ${page} of ${numPages}`;
   }, [numPages, page]);
 
-  const next = () => setPage((p) => (p >= total ? 1 : p + 1));
-  const prev = () => setPage((p) => (p <= 1 ? total : p - 1));
+  const next = useCallback(() => setPage((p) => (p >= total ? 1 : p + 1)), [total]);
+  const prev = useCallback(() => setPage((p) => (p <= 1 ? total : p - 1)), [total]);
+
+  const goToPage = useCallback((pageNum: number) => {
+    setPage(pageNum);
+    setIsPlaying(false);
+  }, []);
+
+  // Auto-scroll thumbnail into view when page changes
+  useEffect(() => {
+    if (!open || !thumbnailRefs.current[page - 1]) return;
+    thumbnailRefs.current[page - 1]?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  }, [page, open]);
 
   // Autoplay only while dialog is open
   useEffect(() => {
     if (!open || !isPlaying || !numPages) return;
     const id = window.setInterval(() => next(), autoplayMs);
     return () => window.clearInterval(id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, isPlaying, numPages, autoplayMs]);
+  }, [open, isPlaying, numPages, autoplayMs, next]);
 
   // Keyboard controls in fullscreen
   useEffect(() => {
@@ -73,30 +91,87 @@ export function MarketplaceManualCarousel({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, numPages]);
+  }, [open, numPages, next, prev]);
+
+  // Generate thumbnail page numbers
+  const thumbnailPages = useMemo(() => {
+    return Array.from({ length: numPages }, (_, i) => i + 1);
+  }, [numPages]);
 
   return (
-    <div className="mt-10">
-      <div className="flex flex-col items-center gap-4">
-        <Button
-          onClick={() => setOpen(true)}
-          className="rounded-full px-6"
-        >
-          <Expand className="h-4 w-4" />
-          <span className="ml-2">Open the 15‑slide manual</span>
-        </Button>
-        {subtitle ? (
-          <p className="text-sm text-muted-foreground text-center max-w-2xl">{subtitle}</p>
-        ) : null}
-      </div>
+    <div className="w-full">
+      {/* Inline Preview - First Page Visible */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5 }}
+        className="relative max-w-4xl mx-auto cursor-pointer group"
+        onClick={() => setOpen(true)}
+      >
+        {/* Glow effect behind preview */}
+        <motion.div
+          className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-primary/30 via-accent/20 to-primary/30 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500"
+        />
+        
+        {/* Preview card */}
+        <div className="relative rounded-2xl overflow-hidden border border-primary/20 glass-card-strong glow-border">
+          {/* PDF First Page Preview */}
+          <div className="relative aspect-[16/10] md:aspect-[16/9] bg-background/50 flex items-center justify-center overflow-hidden">
+            <Document
+              file={fileUrl}
+              loading={
+                <div className="flex items-center justify-center h-full text-muted-foreground">
+                  <div className="animate-pulse">Loading preview...</div>
+                </div>
+              }
+              onLoadSuccess={({ numPages: n }) => {
+                setNumPages(n);
+                setPreviewLoaded(true);
+              }}
+            >
+              <Page
+                pageNumber={1}
+                renderAnnotationLayer={false}
+                renderTextLayer={false}
+                className="max-h-full"
+                width={800}
+              />
+            </Document>
+            
+            {/* Overlay with CTA */}
+            <motion.div 
+              className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent flex flex-col items-center justify-end pb-8 opacity-100 group-hover:opacity-100 transition-opacity"
+            >
+              <motion.div
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.98 }}
+              >
+                <Button
+                  size="lg"
+                  className="rounded-full px-8 gap-2 shadow-lg shadow-primary/25"
+                >
+                  <Expand className="h-5 w-5" />
+                  View Full Manual ({numPages || 15} slides)
+                </Button>
+              </motion.div>
+              {subtitle && (
+                <p className="text-sm text-muted-foreground mt-3 text-center max-w-md px-4">
+                  {subtitle}
+                </p>
+              )}
+            </motion.div>
+          </div>
+        </div>
+      </motion.div>
 
+      {/* Fullscreen Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           className="p-0 w-[100vw] max-w-none h-[100dvh] rounded-none border-0 bg-background"
         >
           <div className="relative h-full flex flex-col">
-            <DialogHeader className="px-4 md:px-6 py-4 border-b border-border/60">
+            <DialogHeader className="px-4 md:px-6 py-4 border-b border-border/60 shrink-0">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <DialogTitle className="text-base md:text-lg font-semibold truncate">
@@ -127,9 +202,10 @@ export function MarketplaceManualCarousel({
               </div>
             </DialogHeader>
 
+            {/* Main content area */}
             <div
               ref={containerRef}
-              className="relative flex-1 overflow-hidden"
+              className="relative flex-1 overflow-hidden min-h-0"
               onMouseEnter={() => setIsPlaying(false)}
               onMouseLeave={() => setIsPlaying(true)}
             >
@@ -174,7 +250,7 @@ export function MarketplaceManualCarousel({
                             pageNumber={page}
                             renderAnnotationLayer={false}
                             renderTextLayer={false}
-                            className="max-h-[calc(100dvh-180px)] overflow-hidden"
+                            className="max-h-[calc(100dvh-280px)] overflow-hidden"
                             scale={1.15}
                           />
                         </motion.div>
@@ -213,12 +289,59 @@ export function MarketplaceManualCarousel({
               </div>
             </div>
 
-            {/* bottom hint */}
-            <div className="px-4 md:px-6 py-3 border-t border-border/60 text-xs text-muted-foreground flex items-center justify-center gap-2">
-              <span className="hidden md:inline">Use</span>
-              <kbd className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">←</kbd>
-              <kbd className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">→</kbd>
-              <span className="hidden md:inline">or Space to play/pause</span>
+            {/* Thumbnail Strip */}
+            <div className="shrink-0 border-t border-border/60 bg-background/80 backdrop-blur">
+              <div className="px-4 py-3">
+                <ScrollArea className="w-full">
+                  <div 
+                    ref={thumbnailContainerRef}
+                    className="flex gap-2 pb-2"
+                  >
+                    {thumbnailPages.map((pageNum) => (
+                      <button
+                        key={pageNum}
+                        ref={(el) => { thumbnailRefs.current[pageNum - 1] = el; }}
+                        onClick={() => goToPage(pageNum)}
+                        className={`relative shrink-0 rounded-lg overflow-hidden border-2 transition-all duration-200 hover:border-primary/60 ${
+                          page === pageNum 
+                            ? "border-primary ring-2 ring-primary/30 scale-105" 
+                            : "border-border/40 opacity-70 hover:opacity-100"
+                        }`}
+                        aria-label={`Go to slide ${pageNum}`}
+                      >
+                        <div className="w-16 h-12 md:w-20 md:h-14 bg-muted flex items-center justify-center overflow-hidden">
+                          <Document file={fileUrl} loading={null}>
+                            <Page
+                              pageNumber={pageNum}
+                              renderAnnotationLayer={false}
+                              renderTextLayer={false}
+                              width={80}
+                              className="pointer-events-none"
+                            />
+                          </Document>
+                        </div>
+                        {/* Page number badge */}
+                        <div className={`absolute bottom-0.5 right-0.5 text-[10px] px-1 rounded ${
+                          page === pageNum 
+                            ? "bg-primary text-primary-foreground" 
+                            : "bg-background/80 text-muted-foreground"
+                        }`}>
+                          {pageNum}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                  <ScrollBar orientation="horizontal" />
+                </ScrollArea>
+              </div>
+              
+              {/* Keyboard hints */}
+              <div className="px-4 pb-3 text-xs text-muted-foreground flex items-center justify-center gap-2">
+                <span className="hidden md:inline">Use</span>
+                <kbd className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">←</kbd>
+                <kbd className="px-1.5 py-0.5 rounded bg-muted text-muted-foreground">→</kbd>
+                <span className="hidden md:inline">to navigate • Space to play/pause</span>
+              </div>
             </div>
           </div>
         </DialogContent>

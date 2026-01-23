@@ -697,8 +697,15 @@ const Anniversary = () => {
             </p>
           </motion.div>
 
-          {/* Restored highlight cards (non-carousel) */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* Full manual (PDF) -> fullscreen animated slide carousel - BEFORE the principles */}
+          <MarketplaceManualCarousel
+            fileUrl="/docs/marketplace-impact-manual.pdf"
+            title="Marketplace Impact — Manifesto & Manual"
+            subtitle="Autoplay • Keyboard navigation • Click any thumbnail to jump"
+          />
+
+          {/* Manifesto highlight cards (non-carousel) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-12">
             {manifestoHighlights.map((item) => (
               <motion.div
                 key={item.title}
@@ -720,13 +727,6 @@ const Anniversary = () => {
               </motion.div>
             ))}
           </div>
-
-          {/* Full manual (PDF) -> fullscreen animated slide carousel */}
-          <MarketplaceManualCarousel
-            fileUrl="/docs/marketplace-impact-manual.pdf"
-            title="Marketplace Impact — Manifesto & Manual"
-            subtitle="Fullscreen slideshow: autoplay, keyboard navigation, and smooth animated transitions."
-          />
         </div>
       </section>
 
