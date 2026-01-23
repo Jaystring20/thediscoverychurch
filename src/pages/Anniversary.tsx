@@ -567,7 +567,7 @@ const Anniversary = () => {
                     <div className="mt-4 md:mt-0 flex flex-col items-start md:items-end gap-2">
                       <div className="flex items-center gap-2 text-foreground font-medium">
                         <Calendar className="w-4 h-4 text-accent" />
-                        <span>Friday, 24th January 2026</span>
+                        <span>Saturday, 24th January 2026</span>
                       </div>
                       <div className="flex items-center gap-2 text-foreground font-medium">
                         <Clock className="w-4 h-4 text-accent" />
