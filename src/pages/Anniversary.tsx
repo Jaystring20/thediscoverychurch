@@ -20,6 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { ManifestoCarousel } from "@/components/sections/ManifestoCarousel";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
@@ -31,28 +32,7 @@ import conferenceHighlight from "@/assets/conference-highlight.mp4";
 // Career Conference: January 24, 2026, 9:00 AM WAT
 const CAREER_CONFERENCE_DATE = new Date("2026-01-24T09:00:00+01:00");
 
-const manifesto = [
-  {
-    icon: Target,
-    title: "Your Assignment, Not Just Your Job",
-    description: "You're not just building careers; you're carrying divine assignments into secular spaces."
-  },
-  {
-    icon: Mic2,
-    title: "Your Pulpit is Your Position",
-    description: "The marketplace isn't separate from your calling—it IS your pulpit."
-  },
-  {
-    icon: Brain,
-    title: "AI Meets Almighty Intelligence",
-    description: "AI is a tool; Almighty Intelligence (God's wisdom) is your edge."
-  },
-  {
-    icon: Rocket,
-    title: "Occupy, Don't Just Occupy Space",
-    description: "The Joshua Generation doesn't just work jobs; they occupy territories for Kingdom impact."
-  }
-];
+// Manifesto data moved to ManifestoCarousel component
 
 const speakers = [
   {
@@ -648,10 +628,30 @@ const Anniversary = () => {
         </div>
       </section>
 
-      {/* Marketplace Manifesto */}
+      {/* Marketplace Manifesto - Interactive Carousel */}
       <section className="py-24 relative overflow-hidden particles-container">
         <div className="absolute inset-0 discovery-pattern" />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
+        
+        {/* Animated background orbs */}
+        <motion.div 
+          className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl"
+          animate={{ 
+            x: [0, 50, 0], 
+            y: [0, -30, 0],
+            scale: [1, 1.2, 1]
+          }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div 
+          className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent/10 rounded-full blur-3xl"
+          animate={{ 
+            x: [0, -40, 0], 
+            y: [0, 40, 0],
+            scale: [1.1, 1, 1.1]
+          }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
         
         <div className="container px-4 relative z-10">
           <motion.div
@@ -670,44 +670,12 @@ const Anniversary = () => {
               The New Marketplace <span className="text-accent">Manifesto!</span>
             </h2>
             <p className="text-muted-foreground max-w-2xl mx-auto text-lg">
-              A new paradigm for the Joshua Generation in the marketplace
+              Explore the four principles shaping the Joshua Generation in the marketplace
             </p>
           </motion.div>
 
-          <div className="grid md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-            {manifesto.map((item, index) => (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 40, scale: 0.95 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1, type: "spring", stiffness: 100 }}
-                whileHover={{ y: -8 }}
-                className="group"
-              >
-                <div className="glass-card-strong h-full rounded-3xl p-6 hover-glow glow-border transition-all duration-500">
-                  <motion.div 
-                    className="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary via-accent to-secondary flex items-center justify-center mb-4 shadow-lg"
-                    whileHover={{ rotate: 10, scale: 1.1 }}
-                    animate={{
-                      boxShadow: [
-                        "0 0 20px hsl(336 100% 67% / 0.3)",
-                        "0 0 40px hsl(336 100% 67% / 0.6)",
-                        "0 0 20px hsl(336 100% 67% / 0.3)"
-                      ]
-                    }}
-                    transition={{
-                      boxShadow: { duration: 2, repeat: Infinity }
-                    }}
-                  >
-                    <item.icon className="w-7 h-7 text-primary-foreground" />
-                  </motion.div>
-                  <h3 className="text-xl font-display font-bold mb-2 group-hover:text-accent transition-colors">{item.title}</h3>
-                  <p className="text-muted-foreground leading-relaxed">{item.description}</p>
-                </div>
-              </motion.div>
-            ))}
-          </div>
+          {/* Interactive Manifesto Carousel */}
+          <ManifestoCarousel />
         </div>
       </section>
 
