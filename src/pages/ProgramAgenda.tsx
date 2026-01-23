@@ -163,6 +163,7 @@ const schedule: Session[] = [
     duration: "80 mins",
     type: "panel",
     speakers: [
+      { name: "Joshua Akinbanjo", role: "Chief Executive, Global Brand Marketing", image: speakerJoshua },
       { name: "Dotun Oyawoye", role: "MD/CEO, UltraShift Consulting", image: speakerDotun },
       { name: "James Awojobi", role: "COO, Geodetic Informatic Systems", image: speakerJames },
       { name: "Uwa Michael-Okafor", role: "Group CHRO, Capital Sage Group", image: speakerUwa },
