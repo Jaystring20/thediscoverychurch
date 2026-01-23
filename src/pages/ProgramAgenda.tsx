@@ -25,6 +25,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { useMetaPixel } from "@/hooks/useMetaPixel";
+import { generateAgendaPDF } from "@/utils/generateAgendaPDF";
 
 // Session types with their styling
 const sessionTypes = {
@@ -223,9 +224,7 @@ const ProgramAgenda = () => {
   };
 
   const handleDownload = () => {
-    // For now, we'll link to the Anniversary page with registration
-    // In production, this would link to an actual PDF file
-    window.open('/program-agenda.pdf', '_blank');
+    generateAgendaPDF();
   };
 
   return (
