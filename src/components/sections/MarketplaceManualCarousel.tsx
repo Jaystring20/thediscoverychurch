@@ -119,11 +119,11 @@ export function MarketplaceManualCarousel({
           />
           
           {/* PDF First Page Preview */}
-          <div className="relative aspect-[16/10] md:aspect-[16/9] bg-background/50 flex items-center justify-center overflow-hidden">
+          <div className="relative w-full bg-muted/30 flex items-center justify-center [&_.react-pdf\_\_Page]:!bg-transparent [&_.react-pdf\_\_Page\_\_canvas]:max-w-full [&_.react-pdf\_\_Page\_\_canvas]:h-auto">
             <Document
               file={fileUrl}
               loading={
-                <div className="flex items-center justify-center h-full text-muted-foreground">
+                <div className="flex items-center justify-center py-32 text-muted-foreground">
                   <div className="animate-pulse">Loading preview...</div>
                 </div>
               }
@@ -139,8 +139,7 @@ export function MarketplaceManualCarousel({
                 pageNumber={1}
                 renderAnnotationLayer={false}
                 renderTextLayer={false}
-                className="max-h-full"
-                width={800}
+                width={900}
               />
             </Document>
           </div>
