@@ -262,7 +262,7 @@ const ProgramAgenda = () => {
           >
             <Badge className="mb-4 bg-lime-500/20 text-lime-400 border-lime-500/30">
               <CalendarDays className="w-3 h-3 mr-1" />
-              Saturday, January 25, 2025
+              Saturday, 24th Jan 2026
             </Badge>
             
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-4">
