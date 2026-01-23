@@ -141,7 +141,7 @@ const schedule: Session[] = [
     duration: "50 mins",
     type: "plenary",
     speakers: [
-      { name: "Uwa Michael-Okafor", role: "Group CHRO, Promassidor", image: speakerUwa }
+      { name: "Uwa Michael-Okafor", role: "Group CHRO, Capital Sage Group", image: speakerUwa }
     ],
     description: "Thriving in the Digital Marketplace",
     details: [
@@ -165,7 +165,7 @@ const schedule: Session[] = [
     speakers: [
       { name: "Dotun Oyawoye", role: "MD/CEO, UltraShift Consulting", image: speakerDotun },
       { name: "James Awojobi", role: "COO, Geodetic Informatic Systems", image: speakerJames },
-      { name: "Uwa Michael-Okafor", role: "Group CHRO, Promassidor", image: speakerUwa },
+      { name: "Uwa Michael-Okafor", role: "Group CHRO, Capital Sage Group", image: speakerUwa },
     ],
     description: "Industry leaders share practical wisdom for faith-driven professionals",
     details: [
