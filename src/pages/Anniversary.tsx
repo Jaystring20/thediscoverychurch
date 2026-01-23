@@ -5,7 +5,7 @@ import {
   Calendar, Clock, MapPin, Users, Mic2, Briefcase, Linkedin, 
   BookOpen, Handshake, Sparkles, Target, Brain, Lightbulb,
   CheckCircle2, ArrowRight, ChevronRight, Rocket, Flame, ChevronDown, ClipboardCheck,
-  ExternalLink, X, Crown
+  ExternalLink, X, Crown, FileText
 } from "lucide-react";
 import { trackViewContent } from "@/hooks/useMetaPixel";
 import { MainLayout } from "@/components/layout/MainLayout";
@@ -575,10 +575,26 @@ const Anniversary = () => {
                       </div>
                     </div>
                   </div>
-                  <p className="text-muted-foreground leading-relaxed">
+                  <p className="text-muted-foreground leading-relaxed mb-6">
                     Join us for a transformative career conference featuring keynote sessions, panel discussions, 
                     business pitch competitions, LinkedIn optimization labs, and speed networking with industry leaders.
                   </p>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Link to="/program-agenda">
+                      <Button variant="outline" className="rounded-full border-primary/30 hover:bg-primary/10">
+                        <FileText className="w-4 h-4 mr-2" />
+                        View Full Agenda
+                      </Button>
+                    </Link>
+                    <Button 
+                      variant="ghost" 
+                      className="rounded-full text-accent hover:bg-accent/10"
+                      onClick={handleRegister}
+                    >
+                      Register Now
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
                 </motion.div>
               </TabsContent>
               
