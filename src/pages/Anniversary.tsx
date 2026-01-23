@@ -20,7 +20,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { ManifestoCarousel } from "@/components/sections/ManifestoCarousel";
+ import { MarketplaceManualCarousel } from "@/components/sections/MarketplaceManualCarousel";
 import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
 import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
 import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
@@ -33,6 +33,29 @@ import conferenceHighlight from "@/assets/conference-highlight.mp4";
 const CAREER_CONFERENCE_DATE = new Date("2026-01-24T09:00:00+01:00");
 
 // Manifesto data moved to ManifestoCarousel component
+
+const manifestoHighlights = [
+  {
+    icon: Target,
+    title: "Your Assignment, Not Just Your Job",
+    description: "You're not just building careers; you're carrying divine assignments into secular spaces.",
+  },
+  {
+    icon: Mic2,
+    title: "Your Pulpit is Your Position",
+    description: "The marketplace isn't separate from your calling—it IS your pulpit.",
+  },
+  {
+    icon: Brain,
+    title: "AI Meets Almighty Intelligence",
+    description: "AI is a tool; Almighty Intelligence (God's wisdom) is your edge.",
+  },
+  {
+    icon: Rocket,
+    title: "Occupy, Don't Just Occupy Space",
+    description: "The Joshua Generation doesn't just work jobs; they occupy territories for Kingdom impact.",
+  },
+];
 
 const speakers = [
   {
@@ -674,8 +697,36 @@ const Anniversary = () => {
             </p>
           </motion.div>
 
-          {/* Interactive Manifesto Carousel */}
-          <ManifestoCarousel />
+          {/* Restored highlight cards (non-carousel) */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {manifestoHighlights.map((item) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-20%" }}
+                transition={{ duration: 0.35 }}
+                className="glass-card-strong rounded-2xl p-6 glow-border hover-scale"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-xl bg-primary/15 flex items-center justify-center">
+                    <item.icon className="h-6 w-6 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-xl mb-2">{item.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed">{item.description}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Full manual (PDF) -> fullscreen animated slide carousel */}
+          <MarketplaceManualCarousel
+            fileUrl="/docs/marketplace-impact-manual.pdf"
+            title="Marketplace Impact — Manifesto & Manual"
+            subtitle="Fullscreen slideshow: autoplay, keyboard navigation, and smooth animated transitions."
+          />
         </div>
       </section>
 
