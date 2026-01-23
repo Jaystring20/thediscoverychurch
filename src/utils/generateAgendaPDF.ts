@@ -22,7 +22,7 @@ const schedule: Session[] = [
   { time: "10:50 AM", title: "BREAKOUT SESSION: Territory Mapping", duration: "30 mins", type: "huddle", description: "Burden Discovery & 30-Day Activation Planning" },
   { time: "11:20 AM", title: "KEYNOTE 2: Equipped for Evolution", duration: "50 mins", type: "plenary", speaker: "Uwa Michael-Okafor - Group CHRO, Capital Sage Group", description: "Thriving in the Digital Marketplace" },
   { time: "12:30 PM", title: "LUNCH BREAK WITH ACTIVATION STATIONS", duration: "30 mins", type: "multitrack", description: "Enjoy lunch while visiting our interactive activation stations" },
-  { time: "1:00 PM", title: "PANEL: Navigating the Marketplace", duration: "80 mins", type: "panel", speaker: "Dotun Oyawoye, James Awojobi, Uwa Michael-Okafor", description: "Industry leaders share practical wisdom for faith-driven professionals" },
+  { time: "1:00 PM", title: "PANEL: Navigating the Marketplace", duration: "80 mins", type: "panel", speaker: "Joshua Akinbanjo, Dotun Oyawoye, James Awojobi, Uwa Michael-Okafor", description: "Industry leaders share practical wisdom for faith-driven professionals" },
   { time: "2:20 PM", title: "Spoken Word Performance", duration: "15 mins", type: "performance", description: "A powerful artistic expression celebrating marketplace calling" },
   { time: "2:40 PM", title: "Closing Remarks & Community Activation", duration: "50 mins", type: "plenary", description: "Commission, community formation, and next steps" },
   { time: "4:00 PM", title: "SHARP CLOSE", duration: "-", type: "open", description: "Event concludes - See you for Enthronement Sunday!" },
