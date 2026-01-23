@@ -27,6 +27,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { useMetaPixel } from "@/hooks/useMetaPixel";
 import { generateAgendaPDF } from "@/utils/generateAgendaPDF";
 
+// Speaker images
+import speakerElijah from "@/assets/speaker-elijah-samuel.jpg";
+import speakerJoshua from "@/assets/speaker-joshua-akinbanjo.jpg";
+import speakerUwa from "@/assets/speaker-uwa-michael-okafor.jpg";
+import speakerDotun from "@/assets/speaker-dotun-oyawoye.jpg";
+import speakerJames from "@/assets/speaker-james-awojobi.jpg";
+
 // Session types with their styling
 const sessionTypes = {
   plenary: { 
@@ -63,13 +70,19 @@ const sessionTypes = {
 
 type SessionType = keyof typeof sessionTypes;
 
+interface Speaker {
+  name: string;
+  role: string;
+  image: string;
+}
+
 interface Session {
   time: string;
   title: string;
   duration: string;
   type: SessionType;
   description?: string;
-  speaker?: string;
+  speakers?: Speaker[];
   details?: string[];
 }
 
@@ -100,7 +113,9 @@ const schedule: Session[] = [
     title: "KEYNOTE 1: Carriers of Divine Burden",
     duration: "50 mins",
     type: "plenary",
-    speaker: "Featured Speaker",
+    speakers: [
+      { name: "Joshua Akinbanjo", role: "Chief Executive - Global Brand Marketing", image: speakerJoshua }
+    ],
     description: "Your Marketplace Calling in the AI Age",
     details: [
       "Understanding your divine assignment in the modern workplace",
@@ -125,7 +140,9 @@ const schedule: Session[] = [
     title: "KEYNOTE 2: Equipped for Evolution",
     duration: "50 mins",
     type: "plenary",
-    speaker: "Featured Speaker",
+    speakers: [
+      { name: "Uwa Michael-Okafor", role: "Group CHRO, Promassidor", image: speakerUwa }
+    ],
     description: "Thriving in the Digital Marketplace",
     details: [
       "Future-proofing your career in a rapidly changing world",
@@ -145,6 +162,11 @@ const schedule: Session[] = [
     title: "PANEL: Navigating the Marketplace as Kingdom Ambassadors",
     duration: "80 mins",
     type: "panel",
+    speakers: [
+      { name: "Dotun Oyawoye", role: "MD/CEO, UltraShift Consulting", image: speakerDotun },
+      { name: "James Awojobi", role: "COO, Geodetic Informatic Systems", image: speakerJames },
+      { name: "Elijah Samuel", role: "Lead Pastor, The Discovery Lagos", image: speakerElijah },
+    ],
     description: "Industry leaders share practical wisdom for faith-driven professionals",
     details: [
       "Real stories from professionals across industries",
@@ -382,10 +404,23 @@ const ProgramAgenda = () => {
                                   {session.title}
                                 </h3>
                                 
-                                {session.speaker && (
-                                  <p className="text-sm text-lime-400 mb-1">
-                                    {session.speaker}
-                                  </p>
+                                {/* Speaker photos and names */}
+                                {session.speakers && session.speakers.length > 0 && (
+                                  <div className="flex flex-wrap items-center gap-3 my-3">
+                                    {session.speakers.map((speaker, idx) => (
+                                      <div key={idx} className="flex items-center gap-2">
+                                        <img 
+                                          src={speaker.image} 
+                                          alt={speaker.name}
+                                          className="w-10 h-10 rounded-full object-cover border-2 border-lime-500/30"
+                                        />
+                                        <div className="flex flex-col">
+                                          <span className="text-sm font-medium text-lime-400">{speaker.name}</span>
+                                          <span className="text-xs text-muted-foreground">{speaker.role}</span>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
                                 )}
                                 
                                 <p className="text-sm text-muted-foreground">
