@@ -11,11 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
-// react-pdf worker setup for Vite
-pdfjs.GlobalWorkerOptions.workerSrc = new URL(
-  "pdfjs-dist/build/pdf.worker.min.mjs",
-  import.meta.url
-).toString();
+import "react-pdf/dist/Page/AnnotationLayer.css";
+import "react-pdf/dist/Page/TextLayer.css";
+
+// Fix: Use CDN worker that matches react-pdf version
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 type MarketplaceManualCarouselProps = {
   fileUrl: string;
@@ -106,16 +106,18 @@ export function MarketplaceManualCarousel({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.5 }}
-        className="relative max-w-4xl mx-auto cursor-pointer group"
-        onClick={() => setOpen(true)}
+        className="relative max-w-4xl mx-auto"
       >
-        {/* Glow effect behind preview */}
-        <motion.div
-          className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-primary/30 via-accent/20 to-primary/30 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500"
-        />
-        
-        {/* Preview card */}
-        <div className="relative rounded-2xl overflow-hidden border border-primary/20 glass-card-strong glow-border">
+        {/* Preview card - clickable area */}
+        <div 
+          className="relative rounded-2xl overflow-hidden border border-primary/20 glass-card-strong glow-border cursor-pointer group"
+          onClick={() => setOpen(true)}
+        >
+          {/* Glow effect on hover */}
+          <motion.div
+            className="absolute -inset-4 rounded-3xl bg-gradient-to-r from-primary/30 via-accent/20 to-primary/30 opacity-0 group-hover:opacity-100 blur-2xl transition-opacity duration-500 -z-10"
+          />
+          
           {/* PDF First Page Preview */}
           <div className="relative aspect-[16/10] md:aspect-[16/9] bg-background/50 flex items-center justify-center overflow-hidden">
             <Document
@@ -129,6 +131,9 @@ export function MarketplaceManualCarousel({
                 setNumPages(n);
                 setPreviewLoaded(true);
               }}
+              onLoadError={(error) => {
+                console.error("PDF load error:", error);
+              }}
             >
               <Page
                 pageNumber={1}
@@ -138,30 +143,29 @@ export function MarketplaceManualCarousel({
                 width={800}
               />
             </Document>
-            
-            {/* Overlay with CTA */}
-            <motion.div 
-              className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent flex flex-col items-center justify-end pb-8 opacity-100 group-hover:opacity-100 transition-opacity"
-            >
-              <motion.div
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.98 }}
-              >
-                <Button
-                  size="lg"
-                  className="rounded-full px-8 gap-2 shadow-lg shadow-primary/25"
-                >
-                  <Expand className="h-5 w-5" />
-                  View Full Manual ({numPages || 15} slides)
-                </Button>
-              </motion.div>
-              {subtitle && (
-                <p className="text-sm text-muted-foreground mt-3 text-center max-w-md px-4">
-                  {subtitle}
-                </p>
-              )}
-            </motion.div>
           </div>
+        </div>
+        
+        {/* Button and subtitle BELOW the card */}
+        <div className="flex flex-col items-center gap-3 mt-6">
+          <motion.div
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <Button
+              size="lg"
+              onClick={() => setOpen(true)}
+              className="rounded-full px-8 gap-2 shadow-lg shadow-primary/25"
+            >
+              <Expand className="h-5 w-5" />
+              View Full Manual ({numPages || 15} slides)
+            </Button>
+          </motion.div>
+          {subtitle && (
+            <p className="text-sm text-muted-foreground text-center max-w-md px-4">
+              {subtitle}
+            </p>
+          )}
         </div>
       </motion.div>
 
