@@ -130,7 +130,7 @@ export const generateAgendaPDF = () => {
   doc.setTextColor(colors.text.r, colors.text.g, colors.text.b);
   doc.setFontSize(11);
   doc.setFont("helvetica", "normal");
-  doc.text("Friday, 24th Jan 2026", margin + 25, yPos + 24, { align: "center" });
+  doc.text("Saturday, 24th Jan 2026", margin + 25, yPos + 24, { align: "center" });
   doc.text("9:00 AM - 4:00 PM", pageWidth / 2, yPos + 24, { align: "center" });
   doc.text("Maryland, Lagos", pageWidth - margin - 25, yPos + 24, { align: "center" });
 
