@@ -166,6 +166,7 @@ export type Database = {
           reminder_sent_1d: boolean | null
           reminder_sent_3d: boolean | null
           reminder_sent_7d: boolean | null
+          thankyou_email_sent: boolean | null
           updated_at: string | null
         }
         Insert: {
@@ -186,6 +187,7 @@ export type Database = {
           reminder_sent_1d?: boolean | null
           reminder_sent_3d?: boolean | null
           reminder_sent_7d?: boolean | null
+          thankyou_email_sent?: boolean | null
           updated_at?: string | null
         }
         Update: {
@@ -206,6 +208,7 @@ export type Database = {
           reminder_sent_1d?: boolean | null
           reminder_sent_3d?: boolean | null
           reminder_sent_7d?: boolean | null
+          thankyou_email_sent?: boolean | null
           updated_at?: string | null
         }
         Relationships: [
