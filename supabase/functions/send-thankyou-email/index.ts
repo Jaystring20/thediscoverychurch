@@ -259,10 +259,11 @@ serve(async (req) => {
 
       const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-      // Fetch all registrants
+      // Fetch registrants who haven't received thank you email yet
       const { data: registrants, error: fetchError } = await supabase
         .from("event_registrations")
         .select("id, full_name, email")
+        .eq("thankyou_email_sent", false)
         .order("created_at", { ascending: false });
 
       if (fetchError) {
@@ -271,7 +272,7 @@ serve(async (req) => {
 
       if (!registrants || registrants.length === 0) {
         return new Response(
-          JSON.stringify({ success: true, message: "No registrants found", sent: 0, failed: 0 }),
+          JSON.stringify({ success: true, message: "No new registrants to email (all have already received thank you emails)", sent: 0, failed: 0 }),
           { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
         );
       }
@@ -292,6 +293,12 @@ serve(async (req) => {
             subject,
             html,
           });
+
+          // Mark as sent in database
+          await supabase
+            .from("event_registrations")
+            .update({ thankyou_email_sent: true })
+            .eq("id", registrant.id);
 
           sent++;
           console.log(`Email sent to: ${registrant.email}`);
