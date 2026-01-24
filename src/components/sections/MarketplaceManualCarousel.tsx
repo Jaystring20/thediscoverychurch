@@ -14,8 +14,11 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import "react-pdf/dist/Page/AnnotationLayer.css";
 import "react-pdf/dist/Page/TextLayer.css";
 
-// Fix: Use CDN worker that matches react-pdf version
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+// Use a bundled worker (more reliable than a CDN in some browsers/networks)
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url
+).toString();
 
 type MarketplaceManualCarouselProps = {
   fileUrl: string;
@@ -35,6 +38,8 @@ export function MarketplaceManualCarousel({
   const [page, setPage] = useState(1);
   const [isPlaying, setIsPlaying] = useState(true);
   const [previewLoaded, setPreviewLoaded] = useState(false);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [viewerError, setViewerError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const thumbnailRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const thumbnailContainerRef = useRef<HTMLDivElement | null>(null);
@@ -130,17 +135,50 @@ export function MarketplaceManualCarousel({
               onLoadSuccess={({ numPages: n }) => {
                 setNumPages(n);
                 setPreviewLoaded(true);
+                setPreviewError(null);
               }}
               onLoadError={(error) => {
                 console.error("PDF load error:", error);
+                setPreviewError(
+                  "We couldn’t load the manual preview. Please check your connection and try again."
+                );
               }}
             >
-              <Page
-                pageNumber={1}
-                renderAnnotationLayer={false}
-                renderTextLayer={false}
-                width={900}
-              />
+              {previewError ? (
+                <div className="w-full py-16 px-6 text-center">
+                  <p className="text-sm text-muted-foreground">{previewError}</p>
+                  <div className="mt-4 flex items-center justify-center gap-2">
+                    <Button
+                      variant="secondary"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPreviewError(null);
+                        // Re-mount Document by toggling a tiny state change
+                        setPreviewLoaded(false);
+                        window.setTimeout(() => setPreviewLoaded(true), 0);
+                      }}
+                    >
+                      Retry
+                    </Button>
+                    <Button
+                      variant="outline"
+                      asChild
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <a href={fileUrl} target="_blank" rel="noreferrer">
+                        Open PDF
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <Page
+                  pageNumber={1}
+                  renderAnnotationLayer={false}
+                  renderTextLayer={false}
+                  width={900}
+                />
+              )}
             </Document>
           </div>
         </div>
@@ -235,29 +273,57 @@ export function MarketplaceManualCarousel({
                       onLoadSuccess={({ numPages: n }) => {
                         setNumPages(n);
                         setPage(1);
+                        setViewerError(null);
                       }}
-                      onLoadError={() => {
+                      onLoadError={(err) => {
                         setNumPages(0);
+                        console.error("PDF viewer load error:", err);
+                        setViewerError(
+                          "We couldn’t load the manual in fullscreen. Try opening the PDF directly."
+                        );
                       }}
                     >
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={page}
-                          initial={{ opacity: 0, y: 20, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: -20, scale: 0.98 }}
-                          transition={{ duration: 0.35, ease: "easeOut" }}
-                          className="w-full h-full flex items-center justify-center"
-                        >
-                          <Page
-                            pageNumber={page}
-                            renderAnnotationLayer={false}
-                            renderTextLayer={false}
-                            className="max-h-[calc(100dvh-280px)] overflow-hidden"
-                            scale={1.15}
-                          />
-                        </motion.div>
-                      </AnimatePresence>
+                      {viewerError ? (
+                        <div className="w-full h-full flex flex-col items-center justify-center px-6 text-center">
+                          <p className="text-sm text-muted-foreground">{viewerError}</p>
+                          <div className="mt-4 flex items-center justify-center gap-2">
+                            <Button
+                              variant="secondary"
+                              onClick={() => {
+                                setViewerError(null);
+                                setIsPlaying(false);
+                                setPage(1);
+                              }}
+                            >
+                              Retry
+                            </Button>
+                            <Button variant="outline" asChild>
+                              <a href={fileUrl} target="_blank" rel="noreferrer">
+                                Open PDF
+                              </a>
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={page}
+                            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -20, scale: 0.98 }}
+                            transition={{ duration: 0.35, ease: "easeOut" }}
+                            className="w-full h-full flex items-center justify-center"
+                          >
+                            <Page
+                              pageNumber={page}
+                              renderAnnotationLayer={false}
+                              renderTextLayer={false}
+                              className="max-h-[calc(100dvh-280px)] overflow-hidden"
+                              scale={1.15}
+                            />
+                          </motion.div>
+                        </AnimatePresence>
+                      )}
                     </Document>
                   </div>
 
