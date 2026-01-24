@@ -19,21 +19,22 @@ const App = () => {
   const [appReady, setAppReady] = useState(false);
 
   useEffect(() => {
-    // Check if user has already accepted cookies (persistent) or seen splash this session
+    // Check multiple conditions for skipping splash
     const hasAcceptedCookies = localStorage.getItem("cookieConsent") === "accepted";
-    const hasSeenSplashSession = sessionStorage.getItem("hasSeenSplash");
+    const hasDeclinedCookies = localStorage.getItem("cookieConsent") === "declined";
+    const hasSeenSplashEver = localStorage.getItem("hasSeenSplash") === "true"; // Persistent!
     const hasHashAnchor = window.location.hash.length > 0; // e.g., #manifesto, #register
     
     // Skip splash for:
-    // 1. Returning users who accepted cookies
-    // 2. Users who already saw splash this session
+    // 1. Returning users who accepted OR declined cookies (they've interacted before)
+    // 2. Users who have EVER seen the splash (persistent localStorage)
     // 3. Direct anchor links (they have specific intent from email/shared links)
-    if (hasAcceptedCookies || hasSeenSplashSession || hasHashAnchor) {
+    if (hasAcceptedCookies || hasDeclinedCookies || hasSeenSplashEver || hasHashAnchor) {
       setAppReady(true);
       
       // If there's a hash anchor, ensure we scroll to it after React renders
       if (hasHashAnchor) {
-        sessionStorage.setItem("hasSeenSplash", "true"); // Mark as seen for this session
+        localStorage.setItem("hasSeenSplash", "true"); // Mark as seen permanently
         setTimeout(() => {
           const element = document.getElementById(window.location.hash.slice(1));
           if (element) {
@@ -47,7 +48,7 @@ const App = () => {
   }, []);
 
   const handleSplashComplete = () => {
-    sessionStorage.setItem("hasSeenSplash", "true");
+    localStorage.setItem("hasSeenSplash", "true"); // Persistent - won't show again
     setShowSplash(false);
     setAppReady(true);
   };
