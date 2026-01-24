@@ -699,7 +699,7 @@ const Anniversary = () => {
 
           {/* Full manual (PDF) -> fullscreen animated slide carousel - BEFORE the principles */}
           <MarketplaceManualCarousel
-            fileUrl="/docs/marketplace-impact-manual.pdf"
+            fileUrl="/downloads/marketplace-impact-manual.pdf"
             title="Marketplace Impact — Manifesto & Manual"
             subtitle="Autoplay • Keyboard navigation • Click any thumbnail to jump"
           />
