@@ -14,7 +14,7 @@ interface ThankYouEmailRequest {
 }
 
 const getEmailTemplate = (recipientName: string) => {
-  const subject = "Thank You for Joining Future Force: Marketplace Impact 2026!";
+  const subject = "Thank You + Join Us Tomorrow for Enthronement Sunday! 👑";
   
   const html = `
 <!DOCTYPE html>
@@ -53,8 +53,63 @@ const getEmailTemplate = (recipientName: string) => {
                 Thank you for being part of <strong>Future Force: Marketplace Impact 2026</strong>! Whether you joined us in person or are catching up with the content, we're thrilled to have you as part of this transformational journey.
               </p>
               
-              <p style="margin: 0 0 32px; color: #3f3f46; font-size: 16px; line-height: 1.7;">
-                <strong style="color: #533EE5;">The Joshua Generation has risen!</strong> As we step into our inheritance and take our place in the marketplace, here are resources to continue your journey:
+              <p style="margin: 0 0 16px; color: #3f3f46; font-size: 16px; line-height: 1.7;">
+                <strong style="color: #533EE5;">The Joshua Generation has risen!</strong>
+              </p>
+              
+              <!-- Enthronement Sunday Invitation - PRIORITY -->
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom: 32px;">
+                <tr>
+                  <td style="background: linear-gradient(135deg, #78350f 0%, #b45309 50%, #d97706 100%); border-radius: 16px; padding: 32px 24px; text-align: center;">
+                    <p style="margin: 0 0 8px; color: #fef3c7; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px;">
+                      ✨ But We're Not Done Yet! ✨
+                    </p>
+                    <h2 style="margin: 0 0 16px; color: #ffffff; font-size: 24px; font-weight: 700;">
+                      Join Us Tomorrow for DAY 2!
+                    </h2>
+                    
+                    <!-- Enthronement Flier -->
+                    <img src="https://www.thediscoverylagos.org/assets/enthronement-sunday-flier.png" 
+                         alt="Enthronement Sunday - The Joshua Generation" 
+                         style="width: 100%; max-width: 500px; height: auto; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);" />
+                    
+                    <h3 style="margin: 0 0 8px; color: #fef3c7; font-size: 20px; font-weight: 700;">
+                      👑 ENTHRONEMENT SUNDAY 👑
+                    </h3>
+                    <p style="margin: 0 0 16px; color: #ffffff; font-size: 16px; font-style: italic;">
+                      "The Joshua Generation"
+                    </p>
+                    
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin-bottom: 16px;">
+                      <tr>
+                        <td style="text-align: center; color: #fef3c7; font-size: 14px; line-height: 1.8;">
+                          📅 <strong>Sunday, January 25, 2026</strong><br>
+                          🕐 <strong>2:00 PM</strong><br>
+                          📍 378 Ikorodu Road, Maryland, Lagos
+                        </td>
+                      </tr>
+                    </table>
+                    
+                    <p style="margin: 0 0 8px; color: rgba(255,255,255,0.9); font-size: 13px;">
+                      <strong>Ministering:</strong>
+                    </p>
+                    <p style="margin: 0 0 20px; color: rgba(255,255,255,0.85); font-size: 12px; line-height: 1.6;">
+                      Pastor Emmanuel Aihevba (Guest Minister)<br>
+                      Pastor Dotun Oyawoye (National Lead Pastor)<br>
+                      Minister Seundede (Worship Leader)<br>
+                      Pastor Elijah Samuel (Host)
+                    </p>
+                    
+                    <a href="https://www.thediscoverylagos.org/enthronement-sunday" 
+                       style="display: inline-block; background-color: #ffffff; color: #b45309; padding: 16px 40px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+                      Join Us Tomorrow →
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              
+              <p style="margin: 0 0 24px; color: #3f3f46; font-size: 16px; line-height: 1.7;">
+                Meanwhile, here are resources from today's conference:
               </p>
               
               <!-- CTA Button 1: Download Manual -->
