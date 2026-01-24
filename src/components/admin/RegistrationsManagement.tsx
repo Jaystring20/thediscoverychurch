@@ -20,7 +20,8 @@ import {
   Users, 
   CheckCircle2, 
   Clock,
-  Loader2
+  Loader2,
+  Heart
 } from "lucide-react";
 import { format } from "date-fns";
 import { ScheduledRemindersWidget } from "./ScheduledRemindersWidget";
@@ -47,6 +48,7 @@ export function RegistrationsManagement() {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [sendingReminder, setSendingReminder] = useState<string | null>(null);
+  const [sendingThankYou, setSendingThankYou] = useState(false);
 
   const fetchRegistrations = async () => {
     setLoading(true);
@@ -98,6 +100,32 @@ export function RegistrationsManagement() {
       });
     } finally {
       setSendingReminder(null);
+    }
+  };
+
+  const sendThankYouEmail = async () => {
+    setSendingThankYou(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("send-thankyou-email", {
+        body: { sendToAll: true },
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Thank You Emails Sent",
+        description: `Successfully sent ${data.sent} thank you emails. ${data.failed} failed.`,
+      });
+    } catch (error: any) {
+      console.error("Error sending thank you emails:", error);
+      toast({
+        title: "Error",
+        description: error.message || "Failed to send thank you emails",
+        variant: "destructive",
+      });
+    } finally {
+      setSendingThankYou(false);
     }
   };
 
@@ -223,6 +251,38 @@ export function RegistrationsManagement() {
               )}
               Send Custom Reminder to All
             </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Post-Event Communications */}
+      <Card className="border-amber-200 dark:border-amber-800">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Heart className="h-5 w-5 text-amber-500" />
+            Post-Event Communications
+          </CardTitle>
+          <CardDescription>
+            Send thank you emails to all event registrants after the event
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap gap-4">
+            <Button
+              onClick={sendThankYouEmail}
+              disabled={sendingThankYou || sendingReminder !== null}
+              className="gap-2 bg-amber-600 hover:bg-amber-700 text-white"
+            >
+              {sendingThankYou ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Heart className="h-4 w-4" />
+              )}
+              Send Thank You Email to All
+            </Button>
+            <p className="text-sm text-muted-foreground flex items-center">
+              Sends personalized thank you emails with Enthronement Sunday invite, Marketplace Manual link, and conference replay.
+            </p>
           </div>
         </CardContent>
       </Card>
