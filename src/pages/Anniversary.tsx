@@ -652,7 +652,7 @@ const Anniversary = () => {
       </section>
 
       {/* Marketplace Manifesto - Interactive Carousel */}
-      <section className="py-24 relative overflow-hidden particles-container">
+      <section id="manifesto" className="py-24 relative overflow-hidden particles-container scroll-mt-24">
         <div className="absolute inset-0 discovery-pattern" />
         <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
         

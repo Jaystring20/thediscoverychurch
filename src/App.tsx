@@ -19,13 +19,15 @@ const App = () => {
   const [appReady, setAppReady] = useState(false);
 
   useEffect(() => {
-    // Check if this is a fresh session (not a page refresh within the same session)
-    const hasSeenSplash = sessionStorage.getItem("hasSeenSplash");
+    // Check if user has already accepted cookies (persistent) or seen splash this session
+    const hasAcceptedCookies = localStorage.getItem("cookieConsent") === "accepted";
+    const hasSeenSplashSession = sessionStorage.getItem("hasSeenSplash");
     
-    if (!hasSeenSplash) {
-      setShowSplash(true);
-    } else {
+    // Skip splash for returning users who accepted cookies OR who already saw it this session
+    if (hasAcceptedCookies || hasSeenSplashSession) {
       setAppReady(true);
+    } else {
+      setShowSplash(true);
     }
   }, []);
 

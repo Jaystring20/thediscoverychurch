@@ -67,9 +67,9 @@ const getEmailTemplate = (recipientName: string) => {
                     <p style="margin: 0 0 16px; color: rgba(255,255,255,0.9); font-size: 14px;">
                       Download the complete Marketplace Impact Manifesto & Manual
                     </p>
-                    <a href="https://www.thediscoverylagos.org/downloads/marketplace-impact-manual.pdf" 
+                    <a href="https://www.thediscoverylagos.org/anniversary#manifesto" 
                        style="display: inline-block; background-color: #ffffff; color: #533EE5; padding: 14px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px;">
-                      Download PDF Manual →
+                      Get the Marketplace Manual →
                     </a>
                   </td>
                 </tr>
