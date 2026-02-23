@@ -1,0 +1,654 @@
+import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
+import {
+  Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
+  Download, ExternalLink, Tent, Sunrise, Sun, Sunset,
+  Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
+  Loader2
+} from "lucide-react";
+import { MainLayout } from "@/components/layout/MainLayout";
+import { CountdownTimer } from "@/components/CountdownTimer";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import campFlier from "@/assets/advance-camp-flier.jpg";
+
+// Camp Meeting: March 20, 2026, 4:00 PM WAT
+const CAMP_DATE = new Date("2026-03-20T16:00:00+01:00");
+
+const GOOGLE_FORM_URL = "https://forms.gle/PLACEHOLDER"; // Update with actual link
+
+const branches = [
+  { label: "Lagos (Maryland)", slug: "lagos" },
+  { label: "UI, Ibadan", slug: "ui" },
+  { label: "Bodija, Ibadan", slug: "bodija" },
+  { label: "Ring Road, Ibadan", slug: "ring-road" },
+  { label: "Ago-Iwoye", slug: "ago-iwoye" },
+  { label: "Ekiti", slug: "ekiti" },
+];
+
+const scheduleData = [
+  {
+    day: "Friday",
+    date: "March 20",
+    icon: Sunrise,
+    items: ["Arrival & Check-in", "Opening Session", "Orientation & Team Formation", "Night of Worship"],
+  },
+  {
+    day: "Saturday",
+    date: "March 21",
+    icon: Sun,
+    items: ["Morning Devotion", "Main Sessions & Workshops", "Team Activities & Challenges", "Evening Rally"],
+  },
+  {
+    day: "Sunday",
+    date: "March 22",
+    icon: Sunset,
+    items: ["Morning Prayer", "Commissioning Service", "Closing Ceremony", "Departure"],
+  },
+];
+
+const expectations = [
+  { icon: Music, title: "Intense Worship", description: "Powerful worship sessions to set the atmosphere for encounter." },
+  { icon: BookOpen, title: "The Word", description: "Life-changing teachings from the ADVANCE manual and beyond." },
+  { icon: Users, title: "Cross-Campus Fellowship", description: "Mixed teams ensuring deep connections across all branches." },
+  { icon: Swords, title: "Team Challenges", description: "Fun, competitive activities that build bonds and camaraderie." },
+];
+
+const themeHighlights = [
+  {
+    icon: Shield,
+    title: "Identity Verification",
+    description: "Discover the difference between the Moses Generation and the Joshua Generation — and step into your true identity.",
+  },
+  {
+    icon: Zap,
+    title: "R.E.F.I.R.E. Framework",
+    description: "Re-align, Engage, Focus, Ignite, Restore, Execute — the pathway to advancing with purpose.",
+  },
+  {
+    icon: Mountain,
+    title: "The Mandate",
+    description: "\"Every place that the sole of your foot shall tread upon, that have I given unto you.\" — Joshua 1:3",
+  },
+];
+
+interface TeamMember {
+  id: string;
+  name: string;
+  branch_id: string;
+  branch_name?: string;
+}
+
+interface Team {
+  id: string;
+  name: string;
+  max_members: number;
+  members: TeamMember[];
+}
+
+const CampMeeting = () => {
+  const [playerName, setPlayerName] = useState("");
+  const [selectedBranch, setSelectedBranch] = useState("");
+  const [assignedTeam, setAssignedTeam] = useState<Team | null>(null);
+  const [isJoining, setIsJoining] = useState(false);
+  const [allBranches, setAllBranches] = useState<{ id: string; name: string; slug: string }[]>([]);
+
+  useEffect(() => {
+    const fetchBranches = async () => {
+      const { data } = await supabase.from("branches_public").select("id, name, slug");
+      if (data) setAllBranches(data.filter((b): b is { id: string; name: string; slug: string } => !!b.id && !!b.name && !!b.slug));
+    };
+    fetchBranches();
+  }, []);
+
+  const handleJoinTeam = async () => {
+    if (!playerName.trim() || !selectedBranch) {
+      toast({ title: "Please enter your name and select your campus", variant: "destructive" });
+      return;
+    }
+
+    const branch = allBranches.find((b) => b.slug === selectedBranch);
+    if (!branch) return;
+
+    setIsJoining(true);
+    try {
+      // Fetch all teams with their members
+      const { data: teams } = await supabase.from("camp_teams").select("id, name, max_members");
+      const { data: members } = await supabase.from("camp_team_members").select("id, team_id, name, branch_id");
+
+      if (!teams || !members) throw new Error("Could not fetch teams");
+
+      // Build team map with member counts
+      const teamMap = teams.map((t) => {
+        const teamMembers = members.filter((m) => m.team_id === t.id);
+        const sameBranchCount = teamMembers.filter((m) => m.branch_id === branch.id).length;
+        return { ...t, members: teamMembers, sameBranchCount, totalMembers: teamMembers.length };
+      });
+
+      // Filter to teams that are not full
+      const available = teamMap.filter((t) => t.totalMembers < t.max_members);
+      if (available.length === 0) {
+        toast({ title: "All teams are full!", description: "Please contact the organizing team.", variant: "destructive" });
+        setIsJoining(false);
+        return;
+      }
+
+      // Sort: least same-branch members first, then least total members
+      available.sort((a, b) => a.sameBranchCount - b.sameBranchCount || a.totalMembers - b.totalMembers);
+      const bestTeam = available[0];
+
+      // Insert member
+      const { error } = await supabase.from("camp_team_members").insert({
+        team_id: bestTeam.id,
+        name: playerName.trim(),
+        branch_id: branch.id,
+      });
+
+      if (error) throw error;
+
+      // Re-fetch team members to show updated list
+      const { data: updatedMembers } = await supabase
+        .from("camp_team_members")
+        .select("id, name, branch_id")
+        .eq("team_id", bestTeam.id);
+
+      const enrichedMembers = (updatedMembers || []).map((m) => ({
+        ...m,
+        branch_name: allBranches.find((b) => b.id === m.branch_id)?.name || "Unknown",
+      }));
+
+      setAssignedTeam({
+        id: bestTeam.id,
+        name: bestTeam.name,
+        max_members: bestTeam.max_members,
+        members: enrichedMembers,
+      });
+
+      toast({ title: `Welcome to ${bestTeam.name}! 🎉` });
+    } catch (err: any) {
+      toast({ title: "Error joining team", description: err.message, variant: "destructive" });
+    } finally {
+      setIsJoining(false);
+    }
+  };
+
+  return (
+    <MainLayout>
+      {/* HERO */}
+      <section className="relative min-h-[100vh] flex items-center justify-center overflow-hidden bg-background">
+        {/* Animated Orbs */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <motion.div
+            className="absolute -top-40 -right-40 w-[400px] h-[400px] rounded-full bg-primary/20 blur-[120px]"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.3, 0.5, 0.3], x: [0, 50, 0], y: [0, -30, 0] }}
+            transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-accent/15 blur-[120px]"
+            animate={{ scale: [1.2, 1, 1.2], opacity: [0.4, 0.2, 0.4] }}
+            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute top-1/2 right-1/3 w-[300px] h-[300px] rounded-full bg-secondary/15 blur-[100px]"
+            animate={{ scale: [1, 1.2, 1], opacity: [0.2, 0.4, 0.2], rotate: [0, 180, 360] }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+          />
+          {/* Floating particles */}
+          {[...Array(6)].map((_, i) => (
+            <motion.div
+              key={i}
+              className="absolute w-2 h-2 rounded-full bg-highlight/40"
+              style={{ left: `${10 + i * 15}%`, top: `${15 + (i % 3) * 25}%` }}
+              animate={{ y: [0, -30, 0], opacity: [0.4, 0.8, 0.4], scale: [1, 1.5, 1] }}
+              transition={{ duration: 3 + i * 0.5, repeat: Infinity, delay: i * 0.3, ease: "easeInOut" }}
+            />
+          ))}
+        </div>
+
+        <div className="container mx-auto px-4 relative z-10">
+          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+            {/* Left: Flier Image */}
+            <motion.div
+              className="w-full max-w-sm lg:max-w-md flex-shrink-0"
+              initial={{ opacity: 0, x: -40 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8 }}
+            >
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-primary/20">
+                <img src={campFlier} alt="ADVANCE Camp Meeting 2026 Flier" className="w-full h-auto" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent" />
+              </div>
+            </motion.div>
+
+            {/* Right: Info */}
+            <motion.div
+              className="text-center lg:text-left flex-1"
+              initial={{ opacity: 0, y: 40 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1 }}
+            >
+              <motion.div
+                className="inline-flex items-center gap-2 mb-4"
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ delay: 0.3, type: "spring", stiffness: 200 }}
+              >
+                <span className="px-4 py-2 rounded-full glass-card text-accent text-sm font-semibold flex items-center gap-2 border border-accent/30">
+                  <Flame className="h-4 w-4 animate-pulse" />
+                  The Discovery Global | Camp Meeting 2026
+                </span>
+              </motion.div>
+
+              <h1 className="text-5xl sm:text-6xl md:text-7xl font-display font-bold tracking-tight leading-[1.1] mb-4">
+                <motion.span
+                  className="text-primary block"
+                  initial={{ opacity: 0, x: -50 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.4, type: "spring" }}
+                >
+                  ADVANCE
+                </motion.span>
+                <motion.span
+                  className="text-foreground block text-3xl sm:text-4xl"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  Camp Meeting 2026
+                </motion.span>
+              </h1>
+
+              <motion.p
+                className="text-lg text-muted-foreground mb-6 max-w-lg mx-auto lg:mx-0"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.7 }}
+              >
+                The Joshua Generation rises. Three days of encounter, identity, and advancement.
+              </motion.p>
+
+              {/* Details Grid */}
+              <motion.div
+                className="grid grid-cols-2 gap-3 mb-6 max-w-md mx-auto lg:mx-0"
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.8 }}
+              >
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Calendar className="h-4 w-4 text-primary" />
+                  <span>Fri 20 – Sun 22 March</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <MapPin className="h-4 w-4 text-primary" />
+                  <span>Faith Foundation, Ibadan</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Clock className="h-4 w-4 text-primary" />
+                  <span>4:00 PM (Friday)</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Tent className="h-4 w-4 text-primary" />
+                  <span>Reg Fee: ₦10,000</span>
+                </div>
+              </motion.div>
+
+              {/* Countdown */}
+              <motion.div
+                className="mb-6"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 1 }}
+              >
+                <CountdownTimer targetDate={CAMP_DATE} />
+              </motion.div>
+
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 1.2 }}
+              >
+                <Button
+                  size="lg"
+                  className="text-lg px-8 gap-2"
+                  onClick={() => window.open(GOOGLE_FORM_URL, "_blank")}
+                >
+                  Register Now <ExternalLink className="h-5 w-5" />
+                </Button>
+              </motion.div>
+            </motion.div>
+          </div>
+
+          {/* Scroll indicator */}
+          <motion.div
+            className="absolute bottom-8 left-1/2 -translate-x-1/2"
+            animate={{ y: [0, 10, 0] }}
+            transition={{ duration: 2, repeat: Infinity }}
+          >
+            <ChevronDown className="h-6 w-6 text-muted-foreground" />
+          </motion.div>
+        </div>
+      </section>
+
+      {/* THEME OVERVIEW */}
+      <section className="py-20 bg-muted/30 relative overflow-hidden">
+        <div className="absolute inset-0 opacity-5 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9zdmc+')] pointer-events-none" />
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Theme</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">
+              The Joshua Generation
+            </h2>
+            <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
+              A generation that doesn't just inherit promises — they possess territories. This camp meeting is your commissioning.
+            </p>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {themeHighlights.map((item, i) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.15 }}
+              >
+                <Card className="h-full bg-card/60 backdrop-blur-md border-primary/10 hover:border-primary/30 transition-colors">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-14 h-14 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                      <item.icon className="h-7 w-7 text-primary" />
+                    </div>
+                    <h3 className="font-display font-bold text-lg mb-2">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground">{item.description}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* WHAT TO EXPECT */}
+      <section className="py-20 relative overflow-hidden">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Experience</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">What to Expect</h2>
+          </motion.div>
+
+          {/* Expectation Cards */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-16 max-w-5xl mx-auto">
+            {expectations.map((item, i) => (
+              <motion.div
+                key={item.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+              >
+                <Card className="h-full bg-card/60 backdrop-blur-md border-primary/10 hover:border-primary/30 transition-all hover:shadow-lg hover:shadow-primary/5">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center mx-auto mb-3">
+                      <item.icon className="h-6 w-6 text-primary" />
+                    </div>
+                    <h3 className="font-semibold mb-1">{item.title}</h3>
+                    <p className="text-sm text-muted-foreground">{item.description}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+
+          {/* Schedule */}
+          <motion.div
+            className="text-center mb-8"
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+          >
+            <h3 className="text-2xl font-display font-bold">3-Day Schedule</h3>
+          </motion.div>
+
+          <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+            {scheduleData.map((day, i) => (
+              <motion.div
+                key={day.day}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.15 }}
+              >
+                <Card className="h-full bg-card/60 backdrop-blur-md border-primary/10">
+                  <CardContent className="p-6">
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                        <day.icon className="h-5 w-5 text-primary" />
+                      </div>
+                      <div>
+                        <h4 className="font-display font-bold">{day.day}</h4>
+                        <p className="text-xs text-muted-foreground">{day.date}</p>
+                      </div>
+                    </div>
+                    <ul className="space-y-2">
+                      {day.items.map((item) => (
+                        <li key={item} className="flex items-center gap-2 text-sm">
+                          <CheckCircle2 className="h-4 w-4 text-primary/70 flex-shrink-0" />
+                          <span className="text-muted-foreground">{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CAMP MANUAL DOWNLOAD */}
+      <section className="py-16 bg-muted/30">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="max-w-2xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <Card className="bg-card/60 backdrop-blur-md border-primary/20 overflow-hidden">
+              <CardContent className="p-8 flex flex-col sm:flex-row items-center gap-6">
+                <div className="w-16 h-16 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                  <BookOpen className="h-8 w-8 text-primary" />
+                </div>
+                <div className="text-center sm:text-left flex-1">
+                  <h3 className="text-xl font-display font-bold mb-1">ADVANCE Camp Manual</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Download the full camp manual — includes the Joshua Generation framework, R.E.F.I.R.E. model, session guides, and more.
+                  </p>
+                  <Button asChild className="gap-2">
+                    <a href="/downloads/advance-camp-manual.pdf" download>
+                      <Download className="h-4 w-4" /> Download Manual (PDF)
+                    </a>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* TEAM GROUPING */}
+      <section className="py-20 relative overflow-hidden" id="teams">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-12"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Team Formation</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Join Your Team</h2>
+            <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
+              Get placed in a mixed team with members from different campuses for maximum cross-campus integration and fellowship.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="max-w-lg mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            {!assignedTeam ? (
+              <Card className="bg-card/60 backdrop-blur-md border-primary/20">
+                <CardContent className="p-8 space-y-4">
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block">Your Name</label>
+                    <Input
+                      placeholder="Enter your full name"
+                      value={playerName}
+                      onChange={(e) => setPlayerName(e.target.value)}
+                      maxLength={100}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-sm font-medium mb-1.5 block">Your Campus</label>
+                    <Select value={selectedBranch} onValueChange={setSelectedBranch}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your campus" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {branches.map((b) => (
+                          <SelectItem key={b.slug} value={b.slug}>
+                            {b.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <Button
+                    className="w-full gap-2"
+                    size="lg"
+                    onClick={handleJoinTeam}
+                    disabled={isJoining}
+                  >
+                    {isJoining ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" /> Assigning...
+                      </>
+                    ) : (
+                      <>
+                        <Users className="h-4 w-4" /> Join a Team
+                      </>
+                    )}
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="bg-card/60 backdrop-blur-md border-primary/30 overflow-hidden">
+                <div className="bg-primary/10 p-4 text-center">
+                  <motion.h3
+                    className="text-2xl font-display font-bold text-primary"
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ type: "spring" }}
+                  >
+                    🎉 {assignedTeam.name}
+                  </motion.h3>
+                  <p className="text-sm text-muted-foreground mt-1">You've been assigned!</p>
+                </div>
+                <CardContent className="p-6">
+                  <h4 className="font-semibold text-sm mb-3 text-muted-foreground uppercase tracking-wider">
+                    Your Teammates ({assignedTeam.members.length}/{assignedTeam.max_members})
+                  </h4>
+                  <div className="space-y-2">
+                    {assignedTeam.members.map((m) => (
+                      <div
+                        key={m.id}
+                        className="flex items-center justify-between p-2 rounded-lg bg-muted/50"
+                      >
+                        <span className="font-medium text-sm">{m.name}</span>
+                        <span className="text-xs text-muted-foreground bg-primary/10 px-2 py-0.5 rounded-full">
+                          {m.branch_name}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* REGISTRATION CTA */}
+      <section className="py-20 bg-muted/30 relative overflow-hidden">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <motion.div
+            className="absolute top-0 left-1/4 w-[300px] h-[300px] rounded-full bg-primary/10 blur-[100px]"
+            animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.4, 0.2] }}
+            transition={{ duration: 8, repeat: Infinity }}
+          />
+        </div>
+        <div className="container mx-auto px-4 relative z-10">
+          <motion.div
+            className="text-center max-w-2xl mx-auto"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <Flame className="h-10 w-10 text-primary mx-auto mb-4" />
+            <h2 className="text-3xl md:text-4xl font-display font-bold mb-4">
+              Ready to ADVANCE?
+            </h2>
+            <p className="text-muted-foreground mb-4">
+              Join hundreds of young people across all Discovery campuses for 3 days of encounter, identity, and advancement.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground mb-8">
+              <span className="flex items-center gap-1"><Calendar className="h-4 w-4 text-primary" /> March 20-22, 2026</span>
+              <span className="flex items-center gap-1"><MapPin className="h-4 w-4 text-primary" /> Faith Foundation, Ibadan</span>
+              <span className="flex items-center gap-1"><Tent className="h-4 w-4 text-primary" /> ₦10,000</span>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Button
+                size="lg"
+                className="text-lg px-8 gap-2"
+                onClick={() => window.open(GOOGLE_FORM_URL, "_blank")}
+              >
+                Register Now <ExternalLink className="h-5 w-5" />
+              </Button>
+              <Button
+                size="lg"
+                variant="outline"
+                className="gap-2"
+                onClick={() => document.getElementById("teams")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                <Users className="h-5 w-5" /> Join a Team
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+    </MainLayout>
+  );
+};
+
+export default CampMeeting;
