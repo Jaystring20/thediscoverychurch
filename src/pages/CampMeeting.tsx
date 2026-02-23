@@ -4,11 +4,14 @@ import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
   Download, ExternalLink, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
-  Loader2
+  Loader2, Eye
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -102,6 +105,7 @@ const CampMeeting = () => {
   const [assignedTeam, setAssignedTeam] = useState<Team | null>(null);
   const [isJoining, setIsJoining] = useState(false);
   const [allBranches, setAllBranches] = useState<{ id: string; name: string; slug: string }[]>([]);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     const fetchBranches = async () => {
@@ -483,12 +487,38 @@ const CampMeeting = () => {
                   <p className="text-sm text-muted-foreground mb-4">
                     Download the full camp manual — includes the Joshua Generation framework, R.E.F.I.R.E. model, session guides, and more.
                   </p>
-                  <Button asChild className="gap-2">
-                    <a href="/downloads/advance-camp-manual.pdf" download>
-                      <Download className="h-4 w-4" /> Download Manual (PDF)
-                    </a>
-                  </Button>
+                  <div className="flex flex-wrap gap-3">
+                    <Button onClick={() => setPreviewOpen(true)} variant="outline" className="gap-2">
+                      <Eye className="h-4 w-4" /> Preview Manual
+                    </Button>
+                    <Button asChild className="gap-2">
+                      <a href="/downloads/advance-camp-manual.pdf" download>
+                        <Download className="h-4 w-4" /> Download Manual (PDF)
+                      </a>
+                    </Button>
+                  </div>
                 </div>
+
+                {/* PDF Preview Dialog */}
+                <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+                  <DialogContent className="max-w-4xl w-[95vw] h-[85vh] flex flex-col">
+                    <DialogHeader>
+                      <DialogTitle>ADVANCE Camp Manual</DialogTitle>
+                    </DialogHeader>
+                    <iframe
+                      src="/downloads/advance-camp-manual.pdf"
+                      className="flex-1 w-full rounded-md border"
+                      title="ADVANCE Camp Manual Preview"
+                    />
+                    <DialogFooter>
+                      <Button asChild className="gap-2">
+                        <a href="/downloads/advance-camp-manual.pdf" download>
+                          <Download className="h-4 w-4" /> Download
+                        </a>
+                      </Button>
+                    </DialogFooter>
+                  </DialogContent>
+                </Dialog>
               </CardContent>
             </Card>
           </motion.div>
