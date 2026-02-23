@@ -1,16 +1,23 @@
 
 
-# Update Google Form Registration Link
+# Integrate Updated ADVANCE Camp Meeting Manual
 
-## What
-Replace the placeholder Google Form URL in the Camp Meeting page with the actual registration link.
+## Summary
+Replace the existing camp manual PDF with the newly uploaded version and ensure it is properly linked on the Camp Meeting page.
 
-## Change
-In `src/pages/CampMeeting.tsx`, update the `GOOGLE_FORM_URL` constant from the placeholder to:
+## Changes
 
-```
-https://docs.google.com/forms/d/e/1FAIpQLSeA8ie2ROOH0XO88QtBVKG245Ocb-wWzv8bP-JRwyZNeIdsCg/viewform?usp=send_form
-```
+### 1. Copy the uploaded PDF to the project
+Copy `user-uploads://2026_ADVANCE_CAMP_MEETING_MANUAL_compressed_1-2.pdf` to `public/downloads/advance-camp-manual.pdf`, replacing the existing file.
 
-This is a single-line change in the constant declaration near the top of the file. All CTA buttons on the page already reference this constant, so they will automatically point to the correct form.
+### 2. No code changes needed
+The Camp Meeting page already references `/downloads/advance-camp-manual.pdf` for the download button, so the new file will be served automatically once copied into place.
+
+## Technical Details
+- **File destination**: `public/downloads/advance-camp-manual.pdf` (overwrites existing)
+- **Existing reference** in `src/pages/CampMeeting.tsx` (line 487):
+  ```html
+  <a href="/downloads/advance-camp-manual.pdf" download>
+  ```
+- No routing, component, or database changes required.
 
