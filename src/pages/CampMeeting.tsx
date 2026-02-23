@@ -25,7 +25,7 @@ import campFlier from "@/assets/advance-camp-flier.jpg";
 // Camp Meeting: March 20, 2026, 4:00 PM WAT
 const CAMP_DATE = new Date("2026-03-20T16:00:00+01:00");
 
-const GOOGLE_FORM_URL = "https://forms.gle/PLACEHOLDER"; // Update with actual link
+const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeA8ie2ROOH0XO88QtBVKG245Ocb-wWzv8bP-JRwyZNeIdsCg/viewform?usp=send_form";
 
 const branches = [
   { label: "Lagos (Maryland)", slug: "lagos" },
