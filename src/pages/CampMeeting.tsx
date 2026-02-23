@@ -1,10 +1,18 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
+import "react-pdf/dist/esm/Page/AnnotationLayer.css";
+import "react-pdf/dist/esm/Page/TextLayer.css";
+
+pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+  "pdfjs-dist/build/pdf.worker.min.mjs",
+  import.meta.url,
+).toString();
 import { motion } from "framer-motion";
 import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
   Download, ExternalLink, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
-  Loader2, Eye
+  Loader2, Eye, ChevronLeft, ChevronRight
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -106,6 +114,16 @@ const CampMeeting = () => {
   const [isJoining, setIsJoining] = useState(false);
   const [allBranches, setAllBranches] = useState<{ id: string; name: string; slug: string }[]>([]);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [numPages, setNumPages] = useState<number | null>(null);
+  const [currentPage, setCurrentPage] = useState(1);
+
+  const onDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
+    setCurrentPage(1);
+  }, []);
+
+  const goToPrevPage = useCallback(() => setCurrentPage((p) => Math.max(1, p - 1)), []);
+  const goToNextPage = useCallback(() => setCurrentPage((p) => Math.min(numPages || p, p + 1)), [numPages]);
 
   useEffect(() => {
     const fetchBranches = async () => {
@@ -499,21 +517,46 @@ const CampMeeting = () => {
                   </div>
                 </div>
 
-                {/* PDF Preview Dialog */}
-                <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
-                  <DialogContent className="max-w-4xl w-[95vw] h-[85vh] flex flex-col">
-                    <DialogHeader>
+                {/* PDF Slideshow Dialog */}
+                <Dialog open={previewOpen} onOpenChange={(open) => { setPreviewOpen(open); if (!open) setCurrentPage(1); }}>
+                  <DialogContent className="max-w-4xl w-[95vw] h-[85vh] flex flex-col p-4 sm:p-6">
+                    <DialogHeader className="flex-shrink-0">
                       <DialogTitle>ADVANCE Camp Manual</DialogTitle>
                     </DialogHeader>
-                    <iframe
-                      src="/downloads/advance-camp-manual.pdf"
-                      className="flex-1 w-full rounded-md border"
-                      title="ADVANCE Camp Manual Preview"
-                    />
-                    <DialogFooter>
+
+                    {/* Slide viewer */}
+                    <div className="flex-1 min-h-0 flex items-center justify-center overflow-auto rounded-md border bg-muted/30">
+                      <Document
+                        file="/downloads/advance-camp-manual.pdf"
+                        onLoadSuccess={onDocumentLoadSuccess}
+                        loading={<div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading manual…</div>}
+                      >
+                        <Page
+                          pageNumber={currentPage}
+                          width={Math.min(800, window.innerWidth * 0.85)}
+                          renderTextLayer={false}
+                          renderAnnotationLayer={false}
+                        />
+                      </Document>
+                    </div>
+
+                    {/* Navigation controls */}
+                    <div className="flex-shrink-0 flex items-center justify-between pt-2">
+                      <Button variant="outline" size="sm" onClick={goToPrevPage} disabled={currentPage <= 1} className="gap-1">
+                        <ChevronLeft className="h-4 w-4" /> Prev
+                      </Button>
+                      <span className="text-sm text-muted-foreground">
+                        Slide {currentPage} of {numPages ?? "…"}
+                      </span>
+                      <Button variant="outline" size="sm" onClick={goToNextPage} disabled={currentPage >= (numPages || 1)} className="gap-1">
+                        Next <ChevronRight className="h-4 w-4" />
+                      </Button>
+                    </div>
+
+                    <DialogFooter className="flex-shrink-0">
                       <Button asChild className="gap-2">
                         <a href="/downloads/advance-camp-manual.pdf" download>
-                          <Download className="h-4 w-4" /> Download
+                          <Download className="h-4 w-4" /> Download Manual
                         </a>
                       </Button>
                     </DialogFooter>
