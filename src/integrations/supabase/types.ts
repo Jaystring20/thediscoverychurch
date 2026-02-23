@@ -101,6 +101,73 @@ export type Database = {
         }
         Relationships: []
       }
+      camp_team_members: {
+        Row: {
+          branch_id: string
+          created_at: string
+          id: string
+          name: string
+          team_id: string
+        }
+        Insert: {
+          branch_id: string
+          created_at?: string
+          id?: string
+          name: string
+          team_id: string
+        }
+        Update: {
+          branch_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camp_team_members_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camp_team_members_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camp_team_members_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "camp_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      camp_teams: {
+        Row: {
+          created_at: string
+          id: string
+          max_members: number
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          max_members?: number
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          max_members?: number
+          name?: string
+        }
+        Relationships: []
+      }
       community_members: {
         Row: {
           community_id: string

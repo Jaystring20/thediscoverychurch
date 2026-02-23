@@ -17,6 +17,7 @@ import PrivacyPolicy from "@/pages/PrivacyPolicy";
 import Anniversary from "@/pages/Anniversary";
 import EnthronementSunday from "@/pages/EnthronementSunday";
 import ProgramAgenda from "@/pages/ProgramAgenda";
+import CampMeeting from "@/pages/CampMeeting";
 import AdminDashboard from "@/pages/AdminDashboard";
 import NotFound from "@/pages/NotFound";
 
@@ -156,6 +157,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <ProgramAgenda />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/camp-meeting"
+          element={
+            <PageTransition>
+              <CampMeeting />
             </PageTransition>
           }
         />
