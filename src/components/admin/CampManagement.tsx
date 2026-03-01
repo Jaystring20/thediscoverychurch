@@ -1,0 +1,578 @@
+import { useState, useEffect, useCallback } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "@/hooks/use-toast";
+import {
+  Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2,
+} from "lucide-react";
+
+// Types
+interface Registrant {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  gender: string;
+  campus_slug: string | null;
+  branch_id: string | null;
+  industry: string | null;
+  created_at: string;
+}
+
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+}
+
+interface ActivityTeam {
+  id: string;
+  name: string;
+}
+
+interface DormAssignment {
+  id: string;
+  registrant_id: string;
+  room_id: string;
+}
+
+interface ActivityAssignment {
+  id: string;
+  registrant_id: string;
+  team_id: string;
+}
+
+export const CampManagement = () => {
+  const [registrants, setRegistrants] = useState<Registrant[]>([]);
+  const [dormRooms, setDormRooms] = useState<DormRoom[]>([]);
+  const [activityTeams, setActivityTeams] = useState<ActivityTeam[]>([]);
+  const [dormAssignments, setDormAssignments] = useState<DormAssignment[]>([]);
+  const [activityAssignments, setActivityAssignments] = useState<ActivityAssignment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filterGender, setFilterGender] = useState("all");
+  const [filterCampus, setFilterCampus] = useState("all");
+  const [filterIndustry, setFilterIndustry] = useState("all");
+  // Dorm room form
+  const [newRoomName, setNewRoomName] = useState("");
+  const [newRoomGender, setNewRoomGender] = useState("male");
+  const [newRoomCapacity, setNewRoomCapacity] = useState("4");
+  const [isAssigningDorms, setIsAssigningDorms] = useState(false);
+  const [isAssigningTeams, setIsAssigningTeams] = useState(false);
+
+  const fetchAll = useCallback(async () => {
+    setLoading(true);
+    const [r, dr, at, da, aa] = await Promise.all([
+      supabase.from("camp_registrants" as any).select("*").order("created_at", { ascending: false }),
+      supabase.from("camp_dorm_rooms" as any).select("*").order("name"),
+      supabase.from("camp_activity_teams" as any).select("*").order("name"),
+      supabase.from("camp_dorm_assignments" as any).select("*"),
+      supabase.from("camp_activity_assignments" as any).select("*"),
+    ]);
+    setRegistrants((r.data as any) || []);
+    setDormRooms((dr.data as any) || []);
+    setActivityTeams((at.data as any) || []);
+    setDormAssignments((da.data as any) || []);
+    setActivityAssignments((aa.data as any) || []);
+    setLoading(false);
+  }, []);
+
+  useEffect(() => { fetchAll(); }, [fetchAll]);
+
+  // Filters
+  const filtered = registrants.filter((r) => {
+    if (filterGender !== "all" && r.gender !== filterGender) return false;
+    if (filterCampus !== "all" && r.campus_slug !== filterCampus) return false;
+    if (filterIndustry !== "all" && r.industry !== filterIndustry) return false;
+    return true;
+  });
+
+  const uniqueCampuses = [...new Set(registrants.map((r) => r.campus_slug).filter(Boolean))] as string[];
+  const uniqueIndustries = [...new Set(registrants.map((r) => r.industry).filter(Boolean))] as string[];
+
+  // CSV Export
+  const exportCSV = () => {
+    const headers = ["Name", "Email", "Phone", "Gender", "Campus", "Industry", "Submitted"];
+    const rows = filtered.map((r) => [
+      r.name, r.email, r.phone || "", r.gender, r.campus_slug || "", r.industry || "",
+      new Date(r.created_at).toLocaleDateString(),
+    ]);
+    const csv = [headers, ...rows].map((row) => row.map((c) => `"${c}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "camp-registrants.csv";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Add dorm room
+  const handleAddRoom = async () => {
+    if (!newRoomName.trim()) return;
+    const { error } = await supabase.from("camp_dorm_rooms" as any).insert({
+      name: newRoomName.trim(),
+      gender: newRoomGender,
+      capacity: parseInt(newRoomCapacity) || 4,
+    } as any);
+    if (error) {
+      toast({ title: "Error adding room", description: error.message, variant: "destructive" });
+    } else {
+      setNewRoomName("");
+      fetchAll();
+      toast({ title: "Room added!" });
+    }
+  };
+
+  // Delete dorm room
+  const handleDeleteRoom = async (id: string) => {
+    await supabase.from("camp_dorm_assignments" as any).delete().eq("room_id", id);
+    await supabase.from("camp_dorm_rooms" as any).delete().eq("id", id);
+    fetchAll();
+    toast({ title: "Room deleted" });
+  };
+
+  // Auto-assign dorms
+  const autoAssignDorms = async () => {
+    if (dormRooms.length === 0) {
+      toast({ title: "No rooms configured", variant: "destructive" });
+      return;
+    }
+    setIsAssigningDorms(true);
+    try {
+      // Clear existing assignments
+      await supabase.from("camp_dorm_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+
+      for (const gender of ["male", "female"] as const) {
+        const genderRooms = dormRooms.filter((r) => r.gender === gender);
+        const genderRegs = registrants.filter((r) => r.gender === gender);
+
+        if (genderRooms.length === 0 || genderRegs.length === 0) continue;
+
+        // Group registrants by campus
+        const byCampus: Record<string, Registrant[]> = {};
+        for (const reg of genderRegs) {
+          const key = reg.campus_slug || "unknown";
+          if (!byCampus[key]) byCampus[key] = [];
+          byCampus[key].push(reg);
+        }
+
+        // Create round-robin queue
+        const campusKeys = Object.keys(byCampus);
+        const assignments: { registrant_id: string; room_id: string }[] = [];
+        let campusIdx = 0;
+
+        for (const room of genderRooms) {
+          const roomAssigned: Set<string> = new Set();
+          let filled = 0;
+          let attempts = 0;
+          const maxAttempts = genderRegs.length + campusKeys.length;
+
+          while (filled < room.capacity && attempts < maxAttempts) {
+            const campus = campusKeys[campusIdx % campusKeys.length];
+            campusIdx++;
+            attempts++;
+
+            // Skip if this campus already has someone in this room
+            if (roomAssigned.has(campus)) continue;
+
+            const available = byCampus[campus]?.filter(
+              (r) => !assignments.some((a) => a.registrant_id === r.id)
+            );
+            if (!available || available.length === 0) continue;
+
+            assignments.push({ registrant_id: available[0].id, room_id: room.id });
+            roomAssigned.add(campus);
+            filled++;
+          }
+
+          // If room still has capacity, fill with anyone remaining (relaxed constraint)
+          if (filled < room.capacity) {
+            const remaining = genderRegs.filter(
+              (r) => !assignments.some((a) => a.registrant_id === r.id)
+            );
+            for (const r of remaining) {
+              if (filled >= room.capacity) break;
+              assignments.push({ registrant_id: r.id, room_id: room.id });
+              filled++;
+            }
+          }
+        }
+
+        if (assignments.length > 0) {
+          await supabase.from("camp_dorm_assignments" as any).insert(assignments as any);
+        }
+      }
+
+      await fetchAll();
+      toast({ title: "Dorm rooms auto-assigned! 🏠" });
+    } catch (err: any) {
+      toast({ title: "Assignment error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsAssigningDorms(false);
+    }
+  };
+
+  // Auto-assign activity teams
+  const autoAssignTeams = async () => {
+    if (activityTeams.length === 0) {
+      toast({ title: "No activity teams found", variant: "destructive" });
+      return;
+    }
+    setIsAssigningTeams(true);
+    try {
+      // Clear existing
+      await supabase.from("camp_activity_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+
+      // Separate by gender, sort each by campus
+      const males = registrants.filter((r) => r.gender === "male").sort((a, b) => (a.campus_slug || "").localeCompare(b.campus_slug || ""));
+      const females = registrants.filter((r) => r.gender === "female").sort((a, b) => (a.campus_slug || "").localeCompare(b.campus_slug || ""));
+
+      // Interleave
+      const queue: Registrant[] = [];
+      const maxLen = Math.max(males.length, females.length);
+      for (let i = 0; i < maxLen; i++) {
+        if (i < males.length) queue.push(males[i]);
+        if (i < females.length) queue.push(females[i]);
+      }
+
+      // Round-robin into teams
+      const assignments: { registrant_id: string; team_id: string }[] = [];
+      queue.forEach((reg, idx) => {
+        const team = activityTeams[idx % activityTeams.length];
+        assignments.push({ registrant_id: reg.id, team_id: team.id });
+      });
+
+      if (assignments.length > 0) {
+        await supabase.from("camp_activity_assignments" as any).insert(assignments as any);
+      }
+
+      await fetchAll();
+      toast({ title: "Activity teams auto-assigned! 🎯" });
+    } catch (err: any) {
+      toast({ title: "Assignment error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsAssigningTeams(false);
+    }
+  };
+
+  // Helper: get registrant name by id
+  const getName = (id: string) => registrants.find((r) => r.id === id)?.name || "Unknown";
+  const getCampus = (id: string) => registrants.find((r) => r.id === id)?.campus_slug || "—";
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <Loader2 className="h-6 w-6 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  return (
+    <Tabs defaultValue="registrants" className="space-y-4">
+      <TabsList className="grid w-full max-w-2xl grid-cols-4">
+        <TabsTrigger value="registrants" className="gap-1.5">
+          <Users className="h-4 w-4" />
+          <span className="hidden sm:inline">Registrants</span>
+        </TabsTrigger>
+        <TabsTrigger value="dorms" className="gap-1.5">
+          <BedDouble className="h-4 w-4" />
+          <span className="hidden sm:inline">Dorms</span>
+        </TabsTrigger>
+        <TabsTrigger value="teams" className="gap-1.5">
+          <Swords className="h-4 w-4" />
+          <span className="hidden sm:inline">Teams</span>
+        </TabsTrigger>
+        <TabsTrigger value="industry" className="gap-1.5">
+          <Briefcase className="h-4 w-4" />
+          <span className="hidden sm:inline">Industry</span>
+        </TabsTrigger>
+      </TabsList>
+
+      {/* REGISTRANTS */}
+      <TabsContent value="registrants">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <CardTitle>Camp Registrants ({registrants.length})</CardTitle>
+              <Button onClick={exportCSV} variant="outline" size="sm" className="gap-2">
+                <Download className="h-4 w-4" /> Export CSV
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-2 mt-3">
+              <Select value={filterGender} onValueChange={setFilterGender}>
+                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Genders</SelectItem>
+                  <SelectItem value="male">Male</SelectItem>
+                  <SelectItem value="female">Female</SelectItem>
+                </SelectContent>
+              </Select>
+              <Select value={filterCampus} onValueChange={setFilterCampus}>
+                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Campuses</SelectItem>
+                  {uniqueCampuses.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={filterIndustry} onValueChange={setFilterIndustry}>
+                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Industries</SelectItem>
+                  {uniqueIndustries.map((ind) => <SelectItem key={ind} value={ind}>{ind}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Name</TableHead>
+                    <TableHead>Email</TableHead>
+                    <TableHead>Gender</TableHead>
+                    <TableHead>Campus</TableHead>
+                    <TableHead>Industry</TableHead>
+                    <TableHead>Date</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {filtered.map((r) => (
+                    <TableRow key={r.id}>
+                      <TableCell className="font-medium">{r.name}</TableCell>
+                      <TableCell>{r.email}</TableCell>
+                      <TableCell>
+                        <Badge variant={r.gender === "male" ? "default" : "secondary"}>
+                          {r.gender}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>{r.campus_slug || "—"}</TableCell>
+                      <TableCell>{r.industry || "—"}</TableCell>
+                      <TableCell className="text-muted-foreground text-sm">
+                        {new Date(r.created_at).toLocaleDateString()}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {filtered.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                        No registrants found.
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      </TabsContent>
+
+      {/* DORMS */}
+      <TabsContent value="dorms">
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>Dorm Room Management</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {/* Add room form */}
+              <div className="flex flex-wrap gap-2 items-end">
+                <div>
+                  <label className="text-xs font-medium block mb-1">Room Name</label>
+                  <Input
+                    placeholder="e.g. Male Room 1"
+                    value={newRoomName}
+                    onChange={(e) => setNewRoomName(e.target.value)}
+                    className="w-48"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-medium block mb-1">Gender</label>
+                  <Select value={newRoomGender} onValueChange={setNewRoomGender}>
+                    <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="male">Male</SelectItem>
+                      <SelectItem value="female">Female</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <label className="text-xs font-medium block mb-1">Capacity</label>
+                  <Input
+                    type="number"
+                    value={newRoomCapacity}
+                    onChange={(e) => setNewRoomCapacity(e.target.value)}
+                    className="w-20"
+                    min={1}
+                  />
+                </div>
+                <Button onClick={handleAddRoom} size="sm" className="gap-1">
+                  <Plus className="h-4 w-4" /> Add Room
+                </Button>
+              </div>
+
+              <div className="flex gap-2">
+                <Button onClick={autoAssignDorms} disabled={isAssigningDorms} className="gap-2">
+                  {isAssigningDorms ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                  Auto-Assign Rooms
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Room cards */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {dormRooms.map((room) => {
+              const assigned = dormAssignments.filter((a) => a.room_id === room.id);
+              return (
+                <Card key={room.id}>
+                  <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-base">{room.name}</CardTitle>
+                      <div className="flex items-center gap-2">
+                        <Badge variant={room.gender === "male" ? "default" : "secondary"}>{room.gender}</Badge>
+                        <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>
+                          <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                        </Button>
+                      </div>
+                    </div>
+                    <p className="text-xs text-muted-foreground">{assigned.length} / {room.capacity} occupants</p>
+                  </CardHeader>
+                  <CardContent>
+                    {assigned.length > 0 ? (
+                      <div className="space-y-1">
+                        {assigned.map((a) => (
+                          <div key={a.id} className="flex items-center justify-between text-sm p-1.5 rounded bg-muted/50">
+                            <span>{getName(a.registrant_id)}</span>
+                            <span className="text-xs text-muted-foreground">{getCampus(a.registrant_id)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No occupants yet.</p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+            {dormRooms.length === 0 && (
+              <Card className="col-span-full">
+                <CardContent className="py-8 text-center text-muted-foreground">
+                  No rooms configured yet. Add rooms above.
+                </CardContent>
+              </Card>
+            )}
+          </div>
+        </div>
+      </TabsContent>
+
+      {/* ACTIVITY TEAMS */}
+      <TabsContent value="teams">
+        <div className="space-y-4">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <CardTitle>Activity Teams ({activityTeams.length})</CardTitle>
+                <Button onClick={autoAssignTeams} disabled={isAssigningTeams} className="gap-2">
+                  {isAssigningTeams ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+                  Auto-Assign Teams
+                </Button>
+              </div>
+            </CardHeader>
+          </Card>
+
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {activityTeams.map((team) => {
+              const assigned = activityAssignments.filter((a) => a.team_id === team.id);
+              const males = assigned.filter((a) => registrants.find((r) => r.id === a.registrant_id)?.gender === "male").length;
+              const females = assigned.length - males;
+              return (
+                <Card key={team.id}>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base">{team.name}</CardTitle>
+                    <div className="flex gap-2 text-xs text-muted-foreground">
+                      <span>{assigned.length} members</span>
+                      <span>·</span>
+                      <span>{males}M / {females}F</span>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    {assigned.length > 0 ? (
+                      <div className="space-y-1 max-h-48 overflow-y-auto">
+                        {assigned.map((a) => (
+                          <div key={a.id} className="flex items-center justify-between text-sm p-1.5 rounded bg-muted/50">
+                            <span>{getName(a.registrant_id)}</span>
+                            <span className="text-xs text-muted-foreground">{getCampus(a.registrant_id)}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-muted-foreground">No members yet.</p>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      </TabsContent>
+
+      {/* INDUSTRY GROUPS */}
+      <TabsContent value="industry">
+        <Card>
+          <CardHeader>
+            <CardTitle>Industry / Niche Groups</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {uniqueIndustries.length > 0 ? (
+              <div className="space-y-4">
+                {uniqueIndustries.sort().map((ind) => {
+                  const members = registrants.filter((r) => r.industry === ind);
+                  return (
+                    <div key={ind}>
+                      <div className="flex items-center gap-2 mb-2">
+                        <Briefcase className="h-4 w-4 text-primary" />
+                        <h4 className="font-semibold">{ind}</h4>
+                        <Badge variant="outline">{members.length}</Badge>
+                      </div>
+                      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-1 ml-6">
+                        {members.map((m) => (
+                          <div key={m.id} className="text-sm p-1.5 rounded bg-muted/50 flex items-center justify-between">
+                            <span>{m.name}</span>
+                            <span className="text-xs text-muted-foreground">{m.campus_slug || "—"}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="text-center text-muted-foreground py-8">No registrants with industry data yet.</p>
+            )}
+          </CardContent>
+        </Card>
+      </TabsContent>
+    </Tabs>
+  );
+};

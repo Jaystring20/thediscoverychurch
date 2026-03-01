@@ -26,6 +26,8 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
+import { CamperProfileForm } from "@/components/camp/CamperProfileForm";
+import { CamperLookup } from "@/components/camp/CamperLookup";
 import campFlier from "@/assets/advance-camp-flier.jpg";
 
 // Camp Meeting: March 20, 2026, 4:00 PM WAT
@@ -702,7 +704,7 @@ const CampMeeting = () => {
         </div>
       </section>
 
-      {/* TEAM GROUPING */}
+      {/* CAMP PROFILE */}
       <section className="py-20 relative overflow-hidden" id="teams">
         <div className="container mx-auto px-4">
           <motion.div
@@ -711,97 +713,28 @@ const CampMeeting = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Team Formation</span>
-            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Join Your Team</h2>
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Camp Profile</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Complete Your Camp Profile</h2>
             <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-              Get placed in a mixed team with members from different campuses for maximum cross-campus integration and fellowship.
+              Fill out your details so we can assign you to a dorm room, activity team, and connect you with peers in your industry.
             </p>
           </motion.div>
 
           <motion.div
-            className="max-w-lg mx-auto"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            {!assignedTeam ? (
-              <Card className="bg-card/60 backdrop-blur-md border-primary/20">
-                <CardContent className="p-8 space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-1.5 block">Your Name</label>
-                    <Input
-                      placeholder="Enter your full name"
-                      value={playerName}
-                      onChange={(e) => setPlayerName(e.target.value)}
-                      maxLength={100}
-                    />
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-1.5 block">Your Campus</label>
-                    <Select value={selectedBranch} onValueChange={setSelectedBranch}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select your campus" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {branches.map((b) => (
-                          <SelectItem key={b.slug} value={b.slug}>
-                            {b.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <Button
-                    className="w-full gap-2"
-                    size="lg"
-                    onClick={handleJoinTeam}
-                    disabled={isJoining}
-                  >
-                    {isJoining ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" /> Assigning...
-                      </>
-                    ) : (
-                      <>
-                        <Users className="h-4 w-4" /> Join a Team
-                      </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-            ) : (
-              <Card className="bg-card/60 backdrop-blur-md border-primary/30 overflow-hidden">
-                <div className="bg-primary/10 p-4 text-center">
-                  <motion.h3
-                    className="text-2xl font-display font-bold text-primary"
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    transition={{ type: "spring" }}
-                  >
-                    🎉 {assignedTeam.name}
-                  </motion.h3>
-                  <p className="text-sm text-muted-foreground mt-1">You've been assigned!</p>
-                </div>
-                <CardContent className="p-6">
-                  <h4 className="font-semibold text-sm mb-3 text-muted-foreground uppercase tracking-wider">
-                    Your Teammates ({assignedTeam.members.length}/{assignedTeam.max_members})
-                  </h4>
-                  <div className="space-y-2">
-                    {assignedTeam.members.map((m) => (
-                      <div
-                        key={m.id}
-                        className="flex items-center justify-between p-2 rounded-lg bg-muted/50"
-                      >
-                        <span className="font-medium text-sm">{m.name}</span>
-                        <span className="text-xs text-muted-foreground bg-primary/10 px-2 py-0.5 rounded-full">
-                          {m.branch_name}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+            <CamperProfileForm />
+          </motion.div>
+
+          <motion.div
+            className="mt-12"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <CamperLookup />
           </motion.div>
         </div>
       </section>
@@ -848,7 +781,7 @@ const CampMeeting = () => {
                 className="gap-2"
                 onClick={() => document.getElementById("teams")?.scrollIntoView({ behavior: "smooth" })}
               >
-                <Users className="h-5 w-5" /> Join a Team
+                <Users className="h-5 w-5" /> Complete Camp Profile
               </Button>
             </div>
           </motion.div>
