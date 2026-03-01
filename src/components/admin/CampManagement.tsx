@@ -78,6 +78,11 @@ export const CampManagement = () => {
   const [newRoomCapacity, setNewRoomCapacity] = useState("4");
   const [isAssigningDorms, setIsAssigningDorms] = useState(false);
   const [isAssigningTeams, setIsAssigningTeams] = useState(false);
+  // Bulk add rooms
+  const [bulkCount, setBulkCount] = useState("18");
+  const [bulkGender, setBulkGender] = useState("male");
+  const [bulkCapacity, setBulkCapacity] = useState("4");
+  const [isBulkAdding, setIsBulkAdding] = useState(false);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -124,6 +129,41 @@ export const CampManagement = () => {
     a.download = "camp-registrants.csv";
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  // Bulk add rooms
+  const handleBulkAddRooms = async () => {
+    const count = parseInt(bulkCount) || 0;
+    const cap = parseInt(bulkCapacity) || 4;
+    if (count <= 0 || count > 100) {
+      toast({ title: "Enter a valid count (1-100)", variant: "destructive" });
+      return;
+    }
+    setIsBulkAdding(true);
+    try {
+      // Find highest existing number for this gender to avoid name collisions
+      const prefix = bulkGender === "male" ? "Male Room" : "Female Room";
+      const existing = dormRooms
+        .filter((r) => r.gender === bulkGender && r.name.startsWith(prefix))
+        .map((r) => parseInt(r.name.replace(prefix, "").trim()) || 0);
+      const startNum = existing.length > 0 ? Math.max(...existing) + 1 : 1;
+
+      const rooms = Array.from({ length: count }, (_, i) => ({
+        name: `${prefix} ${startNum + i}`,
+        gender: bulkGender,
+        capacity: cap,
+      }));
+
+      const { error } = await supabase.from("camp_dorm_rooms" as any).insert(rooms as any);
+      if (error) throw error;
+
+      await fetchAll();
+      toast({ title: `${count} ${bulkGender} rooms added! 🏠` });
+    } catch (err: any) {
+      toast({ title: "Error adding rooms", description: err.message, variant: "destructive" });
+    } finally {
+      setIsBulkAdding(false);
+    }
   };
 
   // Add dorm room
@@ -394,8 +434,52 @@ export const CampManagement = () => {
             <CardHeader>
               <CardTitle>Dorm Room Management</CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Add room form */}
+            <CardContent className="space-y-6">
+              {/* Bulk add rooms */}
+              <div className="p-4 rounded-lg border border-dashed border-primary/30 bg-primary/5 space-y-3">
+                <h4 className="text-sm font-semibold flex items-center gap-2">
+                  <Plus className="h-4 w-4" /> Bulk Add Rooms
+                </h4>
+                <div className="flex flex-wrap gap-2 items-end">
+                  <div>
+                    <label className="text-xs font-medium block mb-1">How many?</label>
+                    <Input
+                      type="number"
+                      value={bulkCount}
+                      onChange={(e) => setBulkCount(e.target.value)}
+                      className="w-24"
+                      min={1}
+                      max={100}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium block mb-1">Gender</label>
+                    <Select value={bulkGender} onValueChange={setBulkGender}>
+                      <SelectTrigger className="w-28"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium block mb-1">Capacity</label>
+                    <Input
+                      type="number"
+                      value={bulkCapacity}
+                      onChange={(e) => setBulkCapacity(e.target.value)}
+                      className="w-20"
+                      min={1}
+                    />
+                  </div>
+                  <Button onClick={handleBulkAddRooms} disabled={isBulkAdding} size="sm" className="gap-1">
+                    {isBulkAdding ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                    Generate Rooms
+                  </Button>
+                </div>
+              </div>
+
+              {/* Add single room form */}
               <div className="flex flex-wrap gap-2 items-end">
                 <div>
                   <label className="text-xs font-medium block mb-1">Room Name</label>
