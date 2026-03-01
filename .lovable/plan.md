@@ -1,32 +1,47 @@
 
 
-# Add PDF Preview + Download for ADVANCE Camp Manual
+# Upgrade PDF Manual Preview to Full-Page Interactive Viewer
 
-## Summary
-Replace the current download-only manual card with an interactive section that lets visitors **preview the PDF inline** (embedded viewer) and also **download it** -- all without leaving the page.
+## Problem
+The current viewer crops pages because it uses a fixed `width` that doesn't adapt to the available dialog space. Navigation feels clunky with small buttons at the bottom.
 
-## What visitors will see
-- A new "Preview Manual" button alongside the existing "Download Manual" button
-- Clicking "Preview Manual" opens a dialog/modal with the PDF displayed in an embedded viewer
-- Inside the modal, a "Download" button is also available so they can grab the file after previewing
-- The existing direct download button remains for quick access
+## What You'll See After the Update
+
+1. **Full-page fit** -- Each slide scales to fill the entire viewer area (both width AND height), so you always see the complete page without scrolling or cropping.
+2. **Keyboard navigation** -- Use left/right arrow keys to flip pages while the viewer is open.
+3. **Swipe support** -- On mobile, swipe left/right to navigate between pages.
+4. **Sleek overlay controls** -- Semi-transparent prev/next arrows overlaid on the sides of the slide (like a photo gallery), instead of separate buttons below.
+5. **Progress bar** -- A thin progress indicator at the bottom showing how far through the manual you are.
+6. **Smooth transitions** -- Fade animation when switching between pages.
+7. **Fullscreen option** -- A button to go true fullscreen for distraction-free reading.
 
 ## Technical Details
 
-### 1. Add a PDF preview dialog in `src/pages/CampMeeting.tsx`
-- Import `Dialog`, `DialogContent`, `DialogHeader`, `DialogTitle`, `DialogClose` from the existing dialog component
-- Add a state variable `previewOpen` to control the modal
-- Add a "Preview Manual" button (using the `Eye` or `FileText` icon) next to the existing download button
-- Inside the dialog, embed the PDF using an `<iframe>` pointing to `/downloads/advance-camp-manual.pdf` -- this uses the browser's native PDF viewer (no extra dependencies needed)
-- Include a "Download" button inside the dialog footer as well
+### Changes to `src/pages/CampMeeting.tsx`
 
-### 2. Updated manual card layout (lines ~476-494)
-- Two buttons side by side: "Preview Manual" and "Download Manual (PDF)"
-- The preview dialog renders a full-width iframe showing the PDF
-- Dialog sized to `max-w-4xl` and tall enough for comfortable reading
+**Dynamic sizing for full-page fit:**
+- Replace the fixed `width={Math.min(800, ...)}` with a `ResizeObserver`-based approach that measures the viewer container and calculates both width and height to fit the entire page within the available space, using the PDF page's aspect ratio.
+- Add a `containerRef` with `useRef` and a `useEffect` that listens to container size changes.
 
-### 3. No new dependencies
-- Uses the browser's built-in PDF rendering via `<iframe>`
-- Leverages existing `Dialog` component from the UI library
-- No database or backend changes needed
+**Keyboard and swipe navigation:**
+- Add a `useEffect` that listens for `ArrowLeft`/`ArrowRight` keydown events when the dialog is open.
+- Add touch event handlers (`onTouchStart`, `onTouchEnd`) on the viewer container to detect horizontal swipes.
+
+**Overlay navigation controls:**
+- Replace the bottom button bar with semi-transparent arrow buttons positioned absolutely on the left and right edges of the slide viewer, appearing on hover.
+- Page counter displayed as a small pill at the bottom center of the viewer.
+
+**Progress bar:**
+- A thin colored bar below the viewer showing `(currentPage / numPages) * 100%` width.
+
+**Fullscreen toggle:**
+- Add a `Maximize` icon button in the dialog header that calls `document.documentElement.requestFullscreen()` on the dialog content element.
+
+**Page transition animation:**
+- Wrap the `Page` component in a framer-motion `AnimatePresence` with a fade transition keyed to `currentPage`.
+
+### No new dependencies
+- Uses existing `framer-motion` for animations
+- Uses native browser APIs for fullscreen and ResizeObserver
+- Uses native touch events for swipe detection
 
