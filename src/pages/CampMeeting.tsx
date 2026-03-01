@@ -1,13 +1,13 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 
 pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
   Download, ExternalLink, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
-  Loader2, Eye, ChevronLeft, ChevronRight
+  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -111,6 +111,13 @@ const CampMeeting = () => {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
+  const [containerSize, setContainerSize] = useState({ width: 600, height: 400 });
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const dialogContentRef = useRef<HTMLDivElement>(null);
+  const touchStartX = useRef(0);
+
+  const PDF_ASPECT_RATIO = 1.414; // A4 portrait (height/width)
 
   const onDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
     setNumPages(numPages);
@@ -119,6 +126,67 @@ const CampMeeting = () => {
 
   const goToPrevPage = useCallback(() => setCurrentPage((p) => Math.max(1, p - 1)), []);
   const goToNextPage = useCallback(() => setCurrentPage((p) => Math.min(numPages || p, p + 1)), [numPages]);
+
+  // ResizeObserver for dynamic sizing
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !previewOpen) return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const { width, height } = entry.contentRect;
+        // Fit page within container preserving aspect ratio
+        const pageHeight = width * PDF_ASPECT_RATIO;
+        if (pageHeight <= height) {
+          setContainerSize({ width, height: pageHeight });
+        } else {
+          setContainerSize({ width: height / PDF_ASPECT_RATIO, height });
+        }
+      }
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [previewOpen]);
+
+  // Keyboard navigation
+  useEffect(() => {
+    if (!previewOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") goToPrevPage();
+      else if (e.key === "ArrowRight") goToNextPage();
+      else if (e.key === "Escape" && isFullscreen) {
+        document.exitFullscreen?.();
+      }
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [previewOpen, goToPrevPage, goToNextPage, isFullscreen]);
+
+  // Fullscreen change listener
+  useEffect(() => {
+    const handler = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", handler);
+    return () => document.removeEventListener("fullscreenchange", handler);
+  }, []);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!document.fullscreenElement) {
+      dialogContentRef.current?.requestFullscreen?.();
+    } else {
+      document.exitFullscreen?.();
+    }
+  }, []);
+
+  const handleTouchStart = useCallback((e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  }, []);
+
+  const handleTouchEnd = useCallback((e: React.TouchEvent) => {
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) goToNextPage();
+      else goToPrevPage();
+    }
+  }, [goToNextPage, goToPrevPage]);
 
   useEffect(() => {
     const fetchBranches = async () => {
@@ -514,47 +582,96 @@ const CampMeeting = () => {
 
                 {/* PDF Slideshow Dialog */}
                 <Dialog open={previewOpen} onOpenChange={(open) => { setPreviewOpen(open); if (!open) setCurrentPage(1); }}>
-                  <DialogContent className="max-w-4xl w-[95vw] h-[85vh] flex flex-col p-4 sm:p-6">
-                    <DialogHeader className="flex-shrink-0">
-                      <DialogTitle>ADVANCE Camp Manual</DialogTitle>
-                    </DialogHeader>
+                  <DialogContent
+                    ref={dialogContentRef}
+                    className="max-w-5xl w-[96vw] h-[90vh] flex flex-col p-0 gap-0 overflow-hidden"
+                  >
+                    {/* Header bar */}
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 flex-shrink-0">
+                      <DialogHeader className="p-0">
+                        <DialogTitle className="text-base">ADVANCE Camp Manual</DialogTitle>
+                      </DialogHeader>
+                      <div className="flex items-center gap-2">
+                        <Button asChild variant="ghost" size="sm" className="gap-1.5 text-xs">
+                          <a href="/downloads/advance-camp-manual.pdf" download>
+                            <Download className="h-3.5 w-3.5" /> Download
+                          </a>
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={toggleFullscreen}>
+                          {isFullscreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    </div>
 
-                    {/* Slide viewer */}
-                    <div className="flex-1 min-h-0 flex items-center justify-center overflow-auto rounded-md border bg-muted/30">
+                    {/* Slide viewer with overlay controls */}
+                    <div
+                      ref={containerRef}
+                      className="flex-1 min-h-0 relative flex items-center justify-center bg-muted/20 group select-none"
+                      onTouchStart={handleTouchStart}
+                      onTouchEnd={handleTouchEnd}
+                    >
                       <Document
                         file="/downloads/advance-camp-manual.pdf"
                         onLoadSuccess={onDocumentLoadSuccess}
-                        loading={<div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" /> Loading manual…</div>}
+                        loading={
+                          <div className="flex items-center gap-2 text-muted-foreground">
+                            <Loader2 className="h-5 w-5 animate-spin" /> Loading manual…
+                          </div>
+                        }
                       >
-                        <Page
-                          pageNumber={currentPage}
-                          width={Math.min(800, window.innerWidth * 0.85)}
-                          renderTextLayer={false}
-                          renderAnnotationLayer={false}
-                        />
+                        <AnimatePresence mode="wait">
+                          <motion.div
+                            key={currentPage}
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <Page
+                              pageNumber={currentPage}
+                              width={containerSize.width}
+                              renderTextLayer={false}
+                              renderAnnotationLayer={false}
+                            />
+                          </motion.div>
+                        </AnimatePresence>
                       </Document>
+
+                      {/* Overlay prev button */}
+                      <button
+                        onClick={goToPrevPage}
+                        disabled={currentPage <= 1}
+                        className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-background/70 backdrop-blur-sm border border-border/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 disabled:opacity-0 hover:bg-background/90 z-10"
+                        aria-label="Previous page"
+                      >
+                        <ChevronLeft className="h-5 w-5" />
+                      </button>
+
+                      {/* Overlay next button */}
+                      <button
+                        onClick={goToNextPage}
+                        disabled={currentPage >= (numPages || 1)}
+                        className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-background/70 backdrop-blur-sm border border-border/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 disabled:opacity-0 hover:bg-background/90 z-10"
+                        aria-label="Next page"
+                      >
+                        <ChevronRight className="h-5 w-5" />
+                      </button>
+
+                      {/* Page counter pill */}
+                      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-background/70 backdrop-blur-sm border border-border/50 text-xs text-muted-foreground z-10">
+                        {currentPage} / {numPages ?? "…"}
+                      </div>
                     </div>
 
-                    {/* Navigation controls */}
-                    <div className="flex-shrink-0 flex items-center justify-between pt-2">
-                      <Button variant="outline" size="sm" onClick={goToPrevPage} disabled={currentPage <= 1} className="gap-1">
-                        <ChevronLeft className="h-4 w-4" /> Prev
-                      </Button>
-                      <span className="text-sm text-muted-foreground">
-                        Slide {currentPage} of {numPages ?? "…"}
-                      </span>
-                      <Button variant="outline" size="sm" onClick={goToNextPage} disabled={currentPage >= (numPages || 1)} className="gap-1">
-                        Next <ChevronRight className="h-4 w-4" />
-                      </Button>
+                    {/* Progress bar */}
+                    <div className="h-1 bg-muted flex-shrink-0">
+                      <motion.div
+                        className="h-full bg-primary"
+                        initial={false}
+                        animate={{ width: numPages ? `${(currentPage / numPages) * 100}%` : "0%" }}
+                        transition={{ duration: 0.3, ease: "easeOut" }}
+                      />
                     </div>
-
-                    <DialogFooter className="flex-shrink-0">
-                      <Button asChild className="gap-2">
-                        <a href="/downloads/advance-camp-manual.pdf" download>
-                          <Download className="h-4 w-4" /> Download Manual
-                        </a>
-                      </Button>
-                    </DialogFooter>
                   </DialogContent>
                 </Dialog>
               </CardContent>
