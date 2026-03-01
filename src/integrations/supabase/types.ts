@@ -101,6 +101,171 @@ export type Database = {
         }
         Relationships: []
       }
+      camp_activity_assignments: {
+        Row: {
+          created_at: string
+          id: string
+          registrant_id: string
+          team_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          registrant_id: string
+          team_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          registrant_id?: string
+          team_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camp_activity_assignments_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: true
+            referencedRelation: "camp_registrants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camp_activity_assignments_team_id_fkey"
+            columns: ["team_id"]
+            isOneToOne: false
+            referencedRelation: "camp_activity_teams"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      camp_activity_teams: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      camp_dorm_assignments: {
+        Row: {
+          created_at: string
+          id: string
+          registrant_id: string
+          room_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          registrant_id: string
+          room_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          registrant_id?: string
+          room_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camp_dorm_assignments_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: true
+            referencedRelation: "camp_registrants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camp_dorm_assignments_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "camp_dorm_rooms"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      camp_dorm_rooms: {
+        Row: {
+          capacity: number
+          created_at: string
+          gender: string
+          id: string
+          name: string
+        }
+        Insert: {
+          capacity?: number
+          created_at?: string
+          gender: string
+          id?: string
+          name: string
+        }
+        Update: {
+          capacity?: number
+          created_at?: string
+          gender?: string
+          id?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      camp_registrants: {
+        Row: {
+          branch_id: string | null
+          campus_slug: string | null
+          created_at: string
+          email: string
+          gender: string
+          id: string
+          industry: string | null
+          name: string
+          phone: string | null
+        }
+        Insert: {
+          branch_id?: string | null
+          campus_slug?: string | null
+          created_at?: string
+          email: string
+          gender: string
+          id?: string
+          industry?: string | null
+          name: string
+          phone?: string | null
+        }
+        Update: {
+          branch_id?: string | null
+          campus_slug?: string | null
+          created_at?: string
+          email?: string
+          gender?: string
+          id?: string
+          industry?: string | null
+          name?: string
+          phone?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camp_registrants_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camp_registrants_branch_id_fkey"
+            columns: ["branch_id"]
+            isOneToOne: false
+            referencedRelation: "branches_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       camp_team_members: {
         Row: {
           branch_id: string

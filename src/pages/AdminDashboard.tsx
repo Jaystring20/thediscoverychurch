@@ -5,13 +5,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
 import { NewsletterSubscribersManagement } from "@/components/admin/NewsletterSubscribersManagement";
 import { ContentManagement } from "@/components/admin/ContentManagement";
 import { SermonsManagement } from "@/components/admin/SermonsManagement";
+import { CampManagement } from "@/components/admin/CampManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -92,7 +93,7 @@ export default function AdminDashboard() {
         </div>
 
         <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full max-w-5xl grid-cols-6">
+          <TabsList className="grid w-full max-w-5xl grid-cols-7">
             <TabsTrigger value="users" className="gap-2">
               <Users className="h-4 w-4" />
               <span className="hidden sm:inline">Users</span>
@@ -116,6 +117,10 @@ export default function AdminDashboard() {
             <TabsTrigger value="newsletter" className="gap-2">
               <Mail className="h-4 w-4" />
               <span className="hidden sm:inline">Newsletter</span>
+            </TabsTrigger>
+            <TabsTrigger value="camp" className="gap-2">
+              <Tent className="h-4 w-4" />
+              <span className="hidden sm:inline">Camp</span>
             </TabsTrigger>
           </TabsList>
 
@@ -141,6 +146,10 @@ export default function AdminDashboard() {
 
           <TabsContent value="newsletter">
             <NewsletterSubscribersManagement />
+          </TabsContent>
+
+          <TabsContent value="camp">
+            <CampManagement />
           </TabsContent>
         </Tabs>
       </div>
