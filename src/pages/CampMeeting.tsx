@@ -116,35 +116,57 @@ const CampMeeting = () => {
   const containerRef = useRef<HTMLDivElement>(null);
   const dialogContentRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef(0);
+  const resizeRaf = useRef(0);
+  const pageAspectRatio = useRef(9 / 16); // default landscape, updated on load
 
-  const PDF_ASPECT_RATIO = 1.414; // A4 portrait (height/width)
-
-  const onDocumentLoadSuccess = useCallback(({ numPages }: { numPages: number }) => {
-    setNumPages(numPages);
+  const onDocumentLoadSuccess = useCallback(async (pdf: { numPages: number; getPage: (n: number) => Promise<{ getViewport: (opts: { scale: number }) => { width: number; height: number } }> }) => {
+    setNumPages(pdf.numPages);
     setCurrentPage(1);
+    // Detect actual page aspect ratio from first page
+    try {
+      const page = await pdf.getPage(1);
+      const viewport = page.getViewport({ scale: 1 });
+      pageAspectRatio.current = viewport.height / viewport.width;
+      // Trigger resize recalculation
+      if (containerRef.current) {
+        const { width, height } = containerRef.current.getBoundingClientRect();
+        if (width > 0 && height > 0) {
+          const pageH = width * pageAspectRatio.current;
+          if (pageH <= height) {
+            setContainerSize({ width, height: pageH });
+          } else {
+            setContainerSize({ width: height / pageAspectRatio.current, height });
+          }
+        }
+      }
+    } catch {}
   }, []);
 
   const goToPrevPage = useCallback(() => setCurrentPage((p) => Math.max(1, p - 1)), []);
   const goToNextPage = useCallback(() => setCurrentPage((p) => Math.min(numPages || p, p + 1)), [numPages]);
 
-  // ResizeObserver for dynamic sizing
+  // ResizeObserver for dynamic sizing (throttled with rAF)
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !previewOpen) return;
     const observer = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        // Fit page within container preserving aspect ratio
-        const pageHeight = width * PDF_ASPECT_RATIO;
-        if (pageHeight <= height) {
-          setContainerSize({ width, height: pageHeight });
-        } else {
-          setContainerSize({ width: height / PDF_ASPECT_RATIO, height });
+      cancelAnimationFrame(resizeRaf.current);
+      resizeRaf.current = requestAnimationFrame(() => {
+        for (const entry of entries) {
+          const { width, height } = entry.contentRect;
+          if (width <= 0 || height <= 0) return;
+          const ratio = pageAspectRatio.current;
+          const pageHeight = width * ratio;
+          if (pageHeight <= height) {
+            setContainerSize({ width, height: pageHeight });
+          } else {
+            setContainerSize({ width: height / ratio, height });
+          }
         }
-      }
+      });
     });
     observer.observe(container);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); cancelAnimationFrame(resizeRaf.current); };
   }, [previewOpen]);
 
   // Keyboard navigation
