@@ -5,7 +5,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.vers
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
-  Download, ExternalLink, Tent, Sunrise, Sun, Sunset,
+  Download, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
   Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize
 } from "lucide-react";
@@ -34,6 +34,7 @@ import campFlier from "@/assets/advance-camp-flier.jpg";
 const CAMP_DATE = new Date("2026-03-20T16:00:00+01:00");
 
 const GOOGLE_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeA8ie2ROOH0XO88QtBVKG245Ocb-wWzv8bP-JRwyZNeIdsCg/viewform?usp=send_form";
+const GOOGLE_FORM_EMBED_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeA8ie2ROOH0XO88QtBVKG245Ocb-wWzv8bP-JRwyZNeIdsCg/viewform?embedded=true";
 
 const branches = [
   { label: "Lagos (Maryland)", slug: "lagos" },
@@ -429,9 +430,9 @@ const CampMeeting = () => {
                 <Button
                   size="lg"
                   className="text-lg px-8 gap-2"
-                  onClick={() => window.open(GOOGLE_FORM_URL, "_blank")}
+                  onClick={() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth" })}
                 >
-                  Register Now <ExternalLink className="h-5 w-5" />
+                  Register Now <ChevronDown className="h-5 w-5" />
                 </Button>
               </motion.div>
             </motion.div>
@@ -704,8 +705,63 @@ const CampMeeting = () => {
         </div>
       </section>
 
+      {/* GOOGLE FORM REGISTRATION */}
+      <section className="py-20 relative overflow-hidden" id="register">
+        <div className="container mx-auto px-4">
+          <motion.div
+            className="text-center mb-10"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Step 1</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Register for Camp</h2>
+            <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
+              Fill out the registration form below. Once done, click "Next Step" to complete your camp profile.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className="max-w-3xl mx-auto"
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+          >
+            <Card className="bg-card/60 backdrop-blur-md border-primary/20 overflow-hidden">
+              <CardContent className="p-0">
+                <iframe
+                  src={GOOGLE_FORM_EMBED_URL}
+                  width="100%"
+                  height="800"
+                  className="border-0 w-full"
+                  title="ADVANCE Camp Registration Form"
+                  loading="lazy"
+                >
+                  Loading…
+                </iframe>
+              </CardContent>
+            </Card>
+
+            <motion.div
+              className="text-center mt-6"
+              initial={{ opacity: 0 }}
+              whileInView={{ opacity: 1 }}
+              viewport={{ once: true }}
+            >
+              <Button
+                size="lg"
+                className="text-lg px-8 gap-2"
+                onClick={() => document.getElementById("camp-profile")?.scrollIntoView({ behavior: "smooth" })}
+              >
+                I've Completed Registration — Next Step <ChevronDown className="h-5 w-5" />
+              </Button>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
       {/* CAMP PROFILE */}
-      <section className="py-20 relative overflow-hidden" id="teams">
+      <section className="py-20 bg-muted/30 relative overflow-hidden" id="camp-profile">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-12"
@@ -713,7 +769,7 @@ const CampMeeting = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Camp Profile</span>
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Step 2</span>
             <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Complete Your Camp Profile</h2>
             <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
               Fill out your details so we can assign you to a dorm room, activity team, and connect you with peers in your industry.
@@ -771,15 +827,15 @@ const CampMeeting = () => {
               <Button
                 size="lg"
                 className="text-lg px-8 gap-2"
-                onClick={() => window.open(GOOGLE_FORM_URL, "_blank")}
+                onClick={() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth" })}
               >
-                Register Now <ExternalLink className="h-5 w-5" />
+                Register Now <ChevronDown className="h-5 w-5" />
               </Button>
               <Button
                 size="lg"
                 variant="outline"
                 className="gap-2"
-                onClick={() => document.getElementById("teams")?.scrollIntoView({ behavior: "smooth" })}
+                onClick={() => document.getElementById("camp-profile")?.scrollIntoView({ behavior: "smooth" })}
               >
                 <Users className="h-5 w-5" /> Complete Camp Profile
               </Button>
