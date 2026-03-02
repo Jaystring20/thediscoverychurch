@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import {
-  Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2,
+  Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check,
 } from "lucide-react";
 
 // Types
@@ -83,6 +83,9 @@ export const CampManagement = () => {
   const [bulkGender, setBulkGender] = useState("male");
   const [bulkCapacity, setBulkCapacity] = useState("4");
   const [isBulkAdding, setIsBulkAdding] = useState(false);
+  // Team editing
+  const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
+  const [editingTeamName, setEditingTeamName] = useState("");
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -312,6 +315,20 @@ export const CampManagement = () => {
       toast({ title: "Assignment error", description: err.message, variant: "destructive" });
     } finally {
       setIsAssigningTeams(false);
+    }
+  };
+
+  // Rename activity team
+  const handleRenameTeam = async (teamId: string) => {
+    if (!editingTeamName.trim()) return;
+    const { error } = await supabase.from("camp_activity_teams" as any).update({ name: editingTeamName.trim() } as any).eq("id", teamId);
+    if (error) {
+      toast({ title: "Error renaming team", description: error.message, variant: "destructive" });
+    } else {
+      setEditingTeamId(null);
+      setEditingTeamName("");
+      fetchAll();
+      toast({ title: "Team renamed! ✏️" });
     }
   };
 
@@ -593,7 +610,35 @@ export const CampManagement = () => {
               return (
                 <Card key={team.id}>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-base">{team.name}</CardTitle>
+                    {editingTeamId === team.id ? (
+                      <div className="flex items-center gap-2">
+                        <Input
+                          value={editingTeamName}
+                          onChange={(e) => setEditingTeamName(e.target.value)}
+                          className="h-8 text-sm"
+                          onKeyDown={(e) => e.key === "Enter" && handleRenameTeam(team.id)}
+                          autoFocus
+                        />
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => handleRenameTeam(team.id)}>
+                          <Check className="h-4 w-4" />
+                        </Button>
+                        <Button size="icon" variant="ghost" className="h-8 w-8" onClick={() => setEditingTeamId(null)}>
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-base">{team.name}</CardTitle>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7"
+                          onClick={() => { setEditingTeamId(team.id); setEditingTeamName(team.name); }}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </Button>
+                      </div>
+                    )}
                     <div className="flex gap-2 text-xs text-muted-foreground">
                       <span>{assigned.length} members</span>
                       <span>·</span>
