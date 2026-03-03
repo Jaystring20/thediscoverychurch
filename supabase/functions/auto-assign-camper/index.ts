@@ -155,23 +155,11 @@ Deno.serve(async (req) => {
           receipt_url: registrant.receipt_url || "",
           registered_at: registrant.created_at,
         };
-        let sheetRes = await fetch(googleScriptUrl, {
+        const sheetRes = await fetch(googleScriptUrl, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "text/plain" },
           body: JSON.stringify(sheetPayload),
-          redirect: "manual",
         });
-
-        if ([301, 302, 307].includes(sheetRes.status)) {
-          const redirectUrl = sheetRes.headers.get("location");
-          if (redirectUrl) {
-            sheetRes = await fetch(redirectUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(sheetPayload),
-            });
-          }
-        }
         console.log("Camp data sent to Google Sheets, status:", sheetRes.status);
       } catch (sheetError) {
         console.error("Failed to sync camp registration to Google Sheets:", sheetError);
