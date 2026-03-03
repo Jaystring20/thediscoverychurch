@@ -158,6 +158,9 @@ Deno.serve(async (req) => {
             : "",
           receipt_url: registrant.receipt_url || "",
           expectations: registrant.expectations || "",
+          dorm_room: dormRoomName || "",
+          activity_team: activityTeamName || "",
+          industry: registrant.industry || "",
         };
         const sheetRes = await fetch(googleScriptUrl, {
           method: "POST",
