@@ -7,7 +7,7 @@ import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
   Download, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
-  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize, Info
+  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -27,7 +26,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
-import { CamperProfileForm } from "@/components/camp/CamperProfileForm";
+import { CampRegistrationForm } from "@/components/camp/CampRegistrationForm";
 import { CamperLookup } from "@/components/camp/CamperLookup";
 import campFlier from "@/assets/advance-camp-flier.jpg";
 
@@ -117,7 +116,6 @@ const CampMeeting = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [containerSize, setContainerSize] = useState({ width: 600, height: 400 });
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [iframeLoaded, setIframeLoaded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const dialogContentRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef(0);
@@ -707,7 +705,7 @@ const CampMeeting = () => {
         </div>
       </section>
 
-      {/* GOOGLE FORM REGISTRATION */}
+      {/* REGISTRATION */}
       <section className="py-20 relative overflow-hidden" id="register">
         <div className="container mx-auto px-4">
           <motion.div
@@ -716,78 +714,10 @@ const CampMeeting = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Step 1</span>
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Register</span>
             <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Register for Camp</h2>
             <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-              Fill out the registration form below. Once done, click "Next Step" to complete your camp profile.
-            </p>
-          </motion.div>
-
-          <motion.div
-            className="max-w-3xl mx-auto"
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <Card className="bg-card/60 backdrop-blur-md border-primary/30 overflow-hidden">
-              <CardContent className="p-2">
-                <div className="flex items-center gap-2 px-2 py-2 mb-2 rounded-md bg-muted/50 text-muted-foreground text-sm">
-                  <Info className="h-4 w-4 shrink-0" />
-                  <span>You may need to sign in with Google to upload your payment receipt.</span>
-                </div>
-                <div className="relative rounded-lg overflow-hidden">
-                  {!iframeLoaded && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-card z-10">
-                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                      <p className="text-muted-foreground text-sm">Loading registration form…</p>
-                    </div>
-                  )}
-                  <iframe
-                    src={GOOGLE_FORM_EMBED_URL}
-                    width="100%"
-                    height="1100"
-                    className="border-0 w-full rounded-lg"
-                    title="ADVANCE Camp Registration Form"
-                    loading="lazy"
-                    onLoad={() => setIframeLoaded(true)}
-                  >
-                    Loading…
-                  </iframe>
-                </div>
-              </CardContent>
-            </Card>
-
-            <motion.div
-              className="text-center mt-6"
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-            >
-              <Button
-                size="lg"
-                className="text-lg px-8 gap-2"
-                onClick={() => document.getElementById("camp-profile")?.scrollIntoView({ behavior: "smooth" })}
-              >
-                I've Completed Registration — Next Step <ChevronDown className="h-5 w-5" />
-              </Button>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* CAMP PROFILE */}
-      <section className="py-20 bg-muted/30 relative overflow-hidden" id="camp-profile">
-        <div className="container mx-auto px-4">
-          <motion.div
-            className="text-center mb-12"
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Step 2</span>
-            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Complete Your Camp Profile</h2>
-            <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-              Fill out your details so we can assign you to a dorm room, activity team, and connect you with peers in your industry.
+              Fill out the form below to complete your registration. You'll receive your dorm room and activity team assignment instantly.
             </p>
           </motion.div>
 
@@ -796,7 +726,7 @@ const CampMeeting = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <CamperProfileForm />
+            <CampRegistrationForm />
           </motion.div>
 
           <motion.div
@@ -838,23 +768,13 @@ const CampMeeting = () => {
               <span className="flex items-center gap-1"><MapPin className="h-4 w-4 text-primary" /> Faith Foundation, Ibadan</span>
               <span className="flex items-center gap-1"><Tent className="h-4 w-4 text-primary" /> ₦10,000</span>
             </div>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Button
-                size="lg"
-                className="text-lg px-8 gap-2"
-                onClick={() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth" })}
-              >
-                Register Now <ChevronDown className="h-5 w-5" />
-              </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="gap-2"
-                onClick={() => document.getElementById("camp-profile")?.scrollIntoView({ behavior: "smooth" })}
-              >
-                <Users className="h-5 w-5" /> Complete Camp Profile
-              </Button>
-            </div>
+            <Button
+              size="lg"
+              className="text-lg px-8 gap-2"
+              onClick={() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth" })}
+            >
+              Register Now <ChevronDown className="h-5 w-5" />
+            </Button>
           </motion.div>
         </div>
       </section>
