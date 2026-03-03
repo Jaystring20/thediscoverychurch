@@ -137,6 +137,34 @@ Deno.serve(async (req) => {
       }
     }
 
+    // --- SYNC TO GOOGLE SHEETS ---
+    const googleScriptUrl = Deno.env.get("GOOGLE_APPS_SCRIPT_URL");
+    if (googleScriptUrl) {
+      try {
+        const sheetPayload = {
+          name: registrant.name,
+          email: registrant.email,
+          phone: registrant.phone || "",
+          gender: registrant.gender,
+          campus_slug: registrant.campus_slug || "",
+          industry: registrant.industry || "",
+          expectations: registrant.expectations || "",
+          dorm_room: dormRoomName || "",
+          activity_team: activityTeamName || "",
+          receipt_url: registrant.receipt_url || "",
+          registered_at: registrant.created_at,
+        };
+        const sheetRes = await fetch(googleScriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(sheetPayload),
+        });
+        console.log("Camp data sent to Google Sheets, status:", sheetRes.status);
+      } catch (sheetError) {
+        console.error("Failed to sync camp registration to Google Sheets:", sheetError);
+      }
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
