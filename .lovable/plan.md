@@ -1,17 +1,29 @@
 
 
-## Verify & Update Google Apps Script URL
+## Reorder Google Sheets Sync Payload
 
-The `GOOGLE_APPS_SCRIPT_URL` secret already exists but may point to an old or incorrect deployment URL. The user has provided two URLs:
+The current edge function sends fields in this order: `name, email, phone, gender, campus_slug, industry, expectations, dorm_room, activity_team, receipt_url, registered_at`
 
-1. **Library URL** (not usable for web requests): `https://script.google.com/macros/library/d/...`
-2. **Deployed Web App URL** (correct one to use): `https://script.google.com/macros/s/AKfycby9x9f6Ujbu2gZuqwEGb-LVKxZE4SyKgfeNsMAi4S9MLebTEb6UUjP9vRz_9Eq17GiZ/exec`
+The Google Sheet expects columns in this order: **Timestamp, Email Address, First Name, Last Name, WhatsApp Number, Gender, Campus, Receipt File, Expectations**
 
-### Plan
+### Changes needed (edge function only)
 
-1. **Update the `GOOGLE_APPS_SCRIPT_URL` secret** to the correct deployed web app URL: `https://script.google.com/macros/s/AKfycby9x9f6Ujbu2gZuqwEGb-LVKxZE4SyKgfeNsMAi4S9MLebTEb6UUjP9vRz_9Eq17GiZ/exec`
-2. **Redeploy the `auto-assign-camper` edge function** so it picks up the updated secret.
-3. **Trigger a test sync** by invoking the function with an existing test registrant to confirm data appears in the Google Sheet.
+**File: `supabase/functions/auto-assign-camper/index.ts`**
 
-No code changes needed — only a secret update and redeployment.
+Update the `sheetPayload` object to:
+1. Split `registrant.name` into first name and last name
+2. Reorder fields to match the Google Sheet column layout exactly:
+   - `timestamp` → current date/time
+   - `email` → registrant email
+   - `first_name` → first word of name
+   - `last_name` → remaining words of name
+   - `whatsapp` → phone number
+   - `gender` → gender
+   - `campus` → campus_slug (formatted nicely)
+   - `receipt_url` → uploaded receipt URL
+   - `expectations` → expectations text
+
+Also update the Apps Script `doPost` to read these fields in the matching order when calling `appendRow()`. The user will need to redeploy the Apps Script with the updated field names, or we can send an array instead of an object so the order is guaranteed.
+
+**Recommended approach:** Send the payload as a JSON object with clearly named keys matching the sheet columns, and update the Apps Script `appendRow` call to use those keys in the correct order.
 
