@@ -26,6 +26,7 @@ const CAMPUSES = [
   { label: "UI, Ibadan", slug: "ui" },
   { label: "Bodija, Ibadan", slug: "bodija" },
   { label: "Ring Road, Ibadan", slug: "ring-road" },
+  { label: "Odo Ona Elewe, Ibadan", slug: "odo-ona-elewe" },
   { label: "Ago-Iwoye", slug: "ago-iwoye" },
   { label: "Ekiti", slug: "ekiti" },
 ];
