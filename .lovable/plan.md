@@ -1,40 +1,38 @@
 
 
-## Send Camp Registration Confirmation Email
+## Fix Google Sheets Sync — Redirect Handling
 
-Currently, after a camper registers and gets assigned a dorm room and activity team, no email is sent to them. The data only goes to Google Sheets and the UI success screen.
+### Problem
+Google Apps Script web apps respond to POSTs with a 302 redirect. Deno's `fetch` follows it automatically but converts the request to a GET (per HTTP spec), which loses the body. The script only defines `doPost`, so the redirected GET hits `doGet` (which doesn't exist) and fails silently.
 
-### What to build
+### Solution
+Update the Google Sheets fetch call in `supabase/functions/auto-assign-camper/index.ts` (lines 158-163) to use `redirect: "manual"`, then manually follow the redirect with a new POST.
 
-Add a confirmation email step to the `auto-assign-camper` edge function that fires after assignments are made, using Resend (already configured via `RESEND_API_KEY`).
+### Change (single file)
 
-### Changes
+**`supabase/functions/auto-assign-camper/index.ts`** — replace the `fetch` call at line 158:
 
-**1. Update `supabase/functions/auto-assign-camper/index.ts`**
+```typescript
+// Use redirect: "manual" to prevent POST→GET downgrade
+let sheetRes = await fetch(googleScriptUrl, {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(sheetPayload),
+  redirect: "manual",
+});
 
-After the Google Sheets sync block (line ~166), add a Resend email send step:
+// Follow redirect manually, preserving POST method and body
+if (sheetRes.status === 302 || sheetRes.status === 301 || sheetRes.status === 307) {
+  const redirectUrl = sheetRes.headers.get("location");
+  if (redirectUrl) {
+    sheetRes = await fetch(redirectUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(sheetPayload),
+    });
+  }
+}
+```
 
-- Import Resend from `https://esm.sh/resend@2.0.0`
-- Build an HTML email template containing:
-  - Camper's name, campus, gender
-  - Dorm room assignment (or "Pending" if none)
-  - Activity team assignment (or "Pending" if none)
-  - Industry group
-  - Camp details (March 20-22, Faith Foundation, Ibadan)
-  - A link to the camp meeting page for the lookup tool
-- Send from `The Discovery Church <admin@thediscoverylagos.org>` (matching existing email setup)
-- Wrap in try/catch so email failure doesn't break registration
-- Log success/failure
-
-**2. Email template design**
-
-- Branded header with camp name "ADVANCE Camp Meeting 2026"
-- Assignment cards showing Dorm Room, Activity Team, and Industry Group
-- Camp logistics reminder (dates, venue, fee)
-- "Check your assignments" link to `/camp-meeting` lookup tool
-- Footer matching existing Discovery Church email style
-
-### No database changes needed
-
-The `RESEND_API_KEY` secret is already configured. No new tables or columns required.
+No other file changes needed. After deploying, the sync will correctly POST the registration payload to the Apps Script endpoint.
 
