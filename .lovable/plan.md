@@ -1,27 +1,12 @@
 
 
-## Add Dorm Room, Activity Team & Industry to Google Sheet Sync
+## Update Google Apps Script URL
 
-### Change
+The new Apps Script deployment URL needs to be saved as the `GOOGLE_APPS_SCRIPT_URL` secret so the `auto-assign-camper` edge function sends data to the updated script.
 
-**File: `supabase/functions/auto-assign-camper/index.ts`**
+### Steps
+1. Update the `GOOGLE_APPS_SCRIPT_URL` secret with the new URL
+2. Test by invoking the edge function to confirm data syncs with all 12 columns
 
-Add three fields to the `sheetPayload` object after `expectations`:
-- `dorm_room: dormRoomName || ""`
-- `activity_team: activityTeamName || ""`
-- `industry: registrant.industry || ""`
-
-### Apps Script Update
-
-The user will need to update their `doPost` `appendRow` call to include the three new columns:
-
-```javascript
-sheet.appendRow([
-  data.timestamp, data.email, data.first_name, data.last_name,
-  data.whatsapp, data.gender, data.campus, data.receipt_url,
-  data.expectations, data.dorm_room, data.activity_team, data.industry
-]);
-```
-
-Then create a **New deployment** and provide the updated URL.
+No code changes needed — just a secret update.
 
