@@ -1,69 +1,40 @@
 
 
-## Replace Google Form with a Unified Native Registration Form
-
-Merge the current two-step flow (Google Form iframe + Camp Profile form) into a single, clean native form. This eliminates the Google sign-in barrier and removes duplication.
+## Sync Camp Registrations to Google Sheets via Apps Script
 
 ### What changes
 
-**1. Create a storage bucket for payment receipts**
-- Create a `camp-receipts` storage bucket (public: false, so receipts are private)
-- Add RLS policy allowing anyone to upload (INSERT) but only admins to read (SELECT)
+**Modify the `auto-assign-camper` edge function** to also POST registration data to the existing Google Apps Script URL after processing assignments. This is the ideal place because:
+- It already has access to the full registrant data (fetched from `camp_registrants`)
+- It runs server-side with the service role key
+- The `GOOGLE_APPS_SCRIPT_URL` secret is already configured
+- It mirrors the exact pattern used in `submit-event-registration`
 
-**2. Build a new `CampRegistrationForm` component**
-- New file: `src/components/camp/CampRegistrationForm.tsx`
-- Uses `react-hook-form` + `zod` validation (same pattern as `EventRegistrationForm`)
-- Fields:
-  - Full Name (required)
-  - Email (required)
-  - Phone (optional)
-  - Gender (required, select: Male/Female)
-  - Campus (required, select from existing campus list)
-  - Industry/Niche (optional, select from existing industry list)
-  - Expectations for camp (optional, textarea)
-  - Payment Receipt upload (required, file input accepting images and PDFs, max 5MB)
-- On submit:
-  1. Upload the receipt file to the `camp-receipts` storage bucket
-  2. Insert into `camp_registrants` table (add new columns for `expectations` and `receipt_url`)
-  3. Call the `auto-assign-camper` edge function
-  4. Show a success state with assignments (reuse the existing `SuccessState` pattern from `CamperProfileForm`)
+### How it works
 
-**3. Add columns to `camp_registrants` table**
-- `expectations` (text, nullable) -- what the camper expects from camp
-- `receipt_url` (text, nullable) -- URL of the uploaded payment receipt in storage
+After the dorm and team assignments are completed, the edge function will:
+1. Read the `GOOGLE_APPS_SCRIPT_URL` from environment variables
+2. POST the registration data (name, email, phone, gender, campus, industry, expectations, dorm assignment, team assignment) to the Apps Script endpoint
+3. If the POST fails, log the error but don't block the response (non-critical path)
 
-**4. Update `CampMeeting.tsx`**
-- Remove the entire Google Form iframe section (Step 1)
-- Remove the separate Camp Profile section (Step 2)
-- Replace with a single registration section using the new `CampRegistrationForm`
-- Remove the "I've Completed Registration -- Next Step" button
-- Keep the `CamperLookup` component below the form for returning campers
-- Clean up unused state (`iframeLoaded`) and imports (`Info`, `Skeleton`)
+### What you need on the Google side
 
-**5. Keep existing functionality intact**
-- The `auto-assign-camper` edge function continues to work as-is
-- The `CamperLookup` tool stays for campers to check their assignments later
-- The bottom CTA section updates to scroll to the single registration section
+Your existing Apps Script web app needs a `doPost(e)` handler that parses the incoming JSON and appends a row to your sheet. The payload will include:
+
+```text
+{
+  name, email, phone, gender, campus_slug, industry,
+  expectations, dorm_room, activity_team, receipt_url,
+  registered_at (timestamp)
+}
+```
+
+If your current Apps Script only handles event registration fields, you may need to update it to also handle camp registration fields (or create a separate sheet/tab).
 
 ### Technical details
 
-```text
-Before:
-  Step 1: Google Form (iframe) --> Google Drive
-  Step 2: CamperProfileForm --> camp_registrants + auto-assign
-
-After:
-  Single Form: CampRegistrationForm --> camp-receipts bucket + camp_registrants + auto-assign
-```
-
-- Receipt files stored at path: `receipts/{timestamp}_{sanitized_filename}`
-- File validation: accept `.jpg, .jpeg, .png, .pdf` up to 5MB
-- The form does NOT require user authentication (matches current public registration flow)
-- Storage RLS: anonymous uploads allowed, only admins can view/download receipts
-
-### Files affected
-- **New**: `src/components/camp/CampRegistrationForm.tsx`
-- **Modified**: `src/pages/CampMeeting.tsx` (remove iframe + old profile section, add new form)
-- **Migration**: Add `expectations` and `receipt_url` columns to `camp_registrants`; create `camp-receipts` storage bucket with RLS
-- **Potentially removable**: `src/components/camp/CamperProfileForm.tsx` (no longer needed once merged)
-
+- **File modified**: `supabase/functions/auto-assign-camper/index.ts`
+- Add a `fetch()` call to `GOOGLE_APPS_SCRIPT_URL` after assignments, sending all registrant fields plus assignment results
+- Wrapped in try/catch so sheet sync failure never blocks the registration response
+- No new secrets needed -- `GOOGLE_APPS_SCRIPT_URL` is already configured
+- Pattern matches the existing implementation in `submit-event-registration/index.ts` (lines 172-186)
