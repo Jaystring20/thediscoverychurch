@@ -160,7 +160,8 @@ Deno.serve(async (req) => {
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify(sheetPayload),
         });
-        console.log("Camp data sent to Google Sheets, status:", sheetRes.status);
+        const sheetBody = await sheetRes.text();
+        console.log("Camp data sent to Google Sheets, status:", sheetRes.status, "body:", sheetBody.substring(0, 500));
       } catch (sheetError) {
         console.error("Failed to sync camp registration to Google Sheets:", sheetError);
       }
