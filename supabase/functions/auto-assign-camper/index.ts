@@ -142,18 +142,22 @@ Deno.serve(async (req) => {
     const googleScriptUrl = Deno.env.get("GOOGLE_APPS_SCRIPT_URL");
     if (googleScriptUrl) {
       try {
+        const nameParts = (registrant.name || "").trim().split(/\s+/);
+        const firstName = nameParts[0] || "";
+        const lastName = nameParts.slice(1).join(" ") || "";
+
         const sheetPayload = {
-          name: registrant.name,
+          timestamp: new Date().toISOString(),
           email: registrant.email,
-          phone: registrant.phone || "",
+          first_name: firstName,
+          last_name: lastName,
+          whatsapp: registrant.phone || "",
           gender: registrant.gender,
-          campus_slug: registrant.campus_slug || "",
-          industry: registrant.industry || "",
-          expectations: registrant.expectations || "",
-          dorm_room: dormRoomName || "",
-          activity_team: activityTeamName || "",
+          campus: registrant.campus_slug
+            ? registrant.campus_slug.replace(/-/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
+            : "",
           receipt_url: registrant.receipt_url || "",
-          registered_at: registrant.created_at,
+          expectations: registrant.expectations || "",
         };
         const sheetRes = await fetch(googleScriptUrl, {
           method: "POST",
