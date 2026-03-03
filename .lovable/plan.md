@@ -1,30 +1,69 @@
 
 
-## Clean Up Embedded Google Form
+## Replace Google Form with a Unified Native Registration Form
 
-Improve the iframe styling and add a loading state so the Google Form feels like a native part of the page.
+Merge the current two-step flow (Google Form iframe + Camp Profile form) into a single, clean native form. This eliminates the Google sign-in barrier and removes duplication.
 
-### Changes
+### What changes
 
-**File: `src/pages/CampMeeting.tsx`**
+**1. Create a storage bucket for payment receipts**
+- Create a `camp-receipts` storage bucket (public: false, so receipts are private)
+- Add RLS policy allowing anyone to upload (INSERT) but only admins to read (SELECT)
 
-1. **Add loading state for iframe**
-   - Add a `useState` boolean (`iframeLoaded`) defaulting to `false`
-   - Attach an `onLoad` handler to the iframe that sets it to `true`
-   - While loading, show a skeleton/spinner overlay inside the card (using the existing `Skeleton` component or a simple spinner)
-   - Once loaded, hide the skeleton and reveal the iframe
+**2. Build a new `CampRegistrationForm` component**
+- New file: `src/components/camp/CampRegistrationForm.tsx`
+- Uses `react-hook-form` + `zod` validation (same pattern as `EventRegistrationForm`)
+- Fields:
+  - Full Name (required)
+  - Email (required)
+  - Phone (optional)
+  - Gender (required, select: Male/Female)
+  - Campus (required, select from existing campus list)
+  - Industry/Niche (optional, select from existing industry list)
+  - Expectations for camp (optional, textarea)
+  - Payment Receipt upload (required, file input accepting images and PDFs, max 5MB)
+- On submit:
+  1. Upload the receipt file to the `camp-receipts` storage bucket
+  2. Insert into `camp_registrants` table (add new columns for `expectations` and `receipt_url`)
+  3. Call the `auto-assign-camper` edge function
+  4. Show a success state with assignments (reuse the existing `SuccessState` pattern from `CamperProfileForm`)
 
-2. **Increase iframe height**
-   - Bump from `800px` to `1100px` to reduce internal scrolling within the Google Form
+**3. Add columns to `camp_registrants` table**
+- `expectations` (text, nullable) -- what the camper expects from camp
+- `receipt_url` (text, nullable) -- URL of the uploaded payment receipt in storage
 
-3. **Add sign-in explanation banner**
-   - Insert a small info note above the iframe (inside the card) explaining: "You may need to sign in with Google to upload your payment receipt"
-   - Use a subtle `Info` icon from lucide-react with muted styling
+**4. Update `CampMeeting.tsx`**
+- Remove the entire Google Form iframe section (Step 1)
+- Remove the separate Camp Profile section (Step 2)
+- Replace with a single registration section using the new `CampRegistrationForm`
+- Remove the "I've Completed Registration -- Next Step" button
+- Keep the `CamperLookup` component below the form for returning campers
+- Clean up unused state (`iframeLoaded`) and imports (`Info`, `Skeleton`)
 
-4. **Polish card styling**
-   - Remove the `p-0` on `CardContent` and use tighter padding (`p-2` or `p-1`) so rounded corners clip the iframe cleanly
-   - Add `rounded-lg overflow-hidden` to the iframe itself so it blends with the card border
-   - Slightly increase border opacity for better definition (`border-primary/30`)
+**5. Keep existing functionality intact**
+- The `auto-assign-camper` edge function continues to work as-is
+- The `CamperLookup` tool stays for campers to check their assignments later
+- The bottom CTA section updates to scroll to the single registration section
 
-### No backend or database changes needed.
+### Technical details
+
+```text
+Before:
+  Step 1: Google Form (iframe) --> Google Drive
+  Step 2: CamperProfileForm --> camp_registrants + auto-assign
+
+After:
+  Single Form: CampRegistrationForm --> camp-receipts bucket + camp_registrants + auto-assign
+```
+
+- Receipt files stored at path: `receipts/{timestamp}_{sanitized_filename}`
+- File validation: accept `.jpg, .jpeg, .png, .pdf` up to 5MB
+- The form does NOT require user authentication (matches current public registration flow)
+- Storage RLS: anonymous uploads allowed, only admins can view/download receipts
+
+### Files affected
+- **New**: `src/components/camp/CampRegistrationForm.tsx`
+- **Modified**: `src/pages/CampMeeting.tsx` (remove iframe + old profile section, add new form)
+- **Migration**: Add `expectations` and `receipt_url` columns to `camp_registrants`; create `camp-receipts` storage bucket with RLS
+- **Potentially removable**: `src/components/camp/CamperProfileForm.tsx` (no longer needed once merged)
 
