@@ -221,33 +221,39 @@ export type Database = {
           campus_slug: string | null
           created_at: string
           email: string
+          expectations: string | null
           gender: string
           id: string
           industry: string | null
           name: string
           phone: string | null
+          receipt_url: string | null
         }
         Insert: {
           branch_id?: string | null
           campus_slug?: string | null
           created_at?: string
           email: string
+          expectations?: string | null
           gender: string
           id?: string
           industry?: string | null
           name: string
           phone?: string | null
+          receipt_url?: string | null
         }
         Update: {
           branch_id?: string | null
           campus_slug?: string | null
           created_at?: string
           email?: string
+          expectations?: string | null
           gender?: string
           id?: string
           industry?: string | null
           name?: string
           phone?: string | null
+          receipt_url?: string | null
         }
         Relationships: [
           {
