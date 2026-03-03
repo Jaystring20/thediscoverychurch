@@ -7,7 +7,7 @@ import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
   Download, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
-  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize
+  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize, Info
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Select,
   SelectContent,
@@ -116,6 +117,7 @@ const CampMeeting = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [containerSize, setContainerSize] = useState({ width: 600, height: 400 });
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const dialogContentRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef(0);
@@ -727,18 +729,31 @@ const CampMeeting = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <Card className="bg-card/60 backdrop-blur-md border-primary/20 overflow-hidden">
-              <CardContent className="p-0">
-                <iframe
-                  src={GOOGLE_FORM_EMBED_URL}
-                  width="100%"
-                  height="800"
-                  className="border-0 w-full"
-                  title="ADVANCE Camp Registration Form"
-                  loading="lazy"
-                >
-                  Loading…
-                </iframe>
+            <Card className="bg-card/60 backdrop-blur-md border-primary/30 overflow-hidden">
+              <CardContent className="p-2">
+                <div className="flex items-center gap-2 px-2 py-2 mb-2 rounded-md bg-muted/50 text-muted-foreground text-sm">
+                  <Info className="h-4 w-4 shrink-0" />
+                  <span>You may need to sign in with Google to upload your payment receipt.</span>
+                </div>
+                <div className="relative rounded-lg overflow-hidden">
+                  {!iframeLoaded && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-card z-10">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      <p className="text-muted-foreground text-sm">Loading registration form…</p>
+                    </div>
+                  )}
+                  <iframe
+                    src={GOOGLE_FORM_EMBED_URL}
+                    width="100%"
+                    height="1100"
+                    className="border-0 w-full rounded-lg"
+                    title="ADVANCE Camp Registration Form"
+                    loading="lazy"
+                    onLoad={() => setIframeLoaded(true)}
+                  >
+                    Loading…
+                  </iframe>
+                </div>
               </CardContent>
             </Card>
 
