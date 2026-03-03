@@ -1,23 +1,44 @@
 
 
-## Clean Up Test Camp Registrations
+## Add Camp Meeting to Events Hub with Upcoming/Past Tabs
 
-Delete 18 test/duplicate camp registrants and their related dorm and activity assignments using a database migration.
+Transform the Events page into a full event calendar hub with tabbed navigation for Upcoming and Past events, and add Camp Meeting as an event that links to its dedicated page.
 
-### Records to delete
+### Changes
 
-**14 @test.com entries:** John Doe, Jane Smith, Mike Brown, Sarah Lee, David Ola, Grace Ade, Peter Ayo, Blessing Oke, James Eke, Esther Bola, Daniel Uche, Mercy Ife, Sam Lagos, Ruth Bodija
+#### 1. Database migration — Insert Camp Meeting event
+Insert "ADVANCE Camp Meeting 2026" into the `events` table:
+- Title: "ADVANCE Camp Meeting 2026"
+- Start: March 20, 2026 4:00 PM WAT (3:00 PM UTC)
+- End: March 22, 2026 6:00 PM WAT (5:00 PM UTC)
+- Location: "Faith Foundation, Ibadan"
+- `is_featured: true`
+- `event_type: 'in_person'`
 
-**4 duplicate test entries:** 3x Jeremiah Adeyemi (jerryadeyemi20@gmail.com, jaydigitalstrategist@gmail.com, jeremiah.adeyemi@miva.edu.ng) + 1x Jeremiah Taiwo Adeyemi (jerryadeyemi20@gmail.com)
+#### 2. Update `src/pages/Events.tsx`
 
-### Remaining real registrations
-After cleanup, only real registrants will remain (e.g., Akinpelu Olumayowa, Victor Ogunsesan).
+**Fetch both upcoming and past events:**
+- Change `fetchEvents` to run two queries: one for upcoming events (`gte start_date now`), one for past events (`lt start_date now`, ordered descending)
+- Store in separate state: `upcomingEvents` and `pastEvents`
 
-### Technical approach
-One SQL migration that:
-1. Deletes `camp_dorm_assignments` for matching registrant IDs
-2. Deletes `camp_activity_assignments` for matching registrant IDs  
-3. Deletes the `camp_registrants` rows themselves
+**Add Tabs UI:**
+- Import `Tabs, TabsList, TabsTrigger, TabsContent` from the existing tabs component
+- Add an "Upcoming" / "Past" tab switcher above the events list (right side, `lg:col-span-3` area)
+- Upcoming tab shows current behavior (calendar filter, branch filter, RSVP)
+- Past tab shows past events in a simpler read-only list (no RSVP button, just date/title/location)
+- Calendar sidebar highlights dates from whichever tab is active
 
-All within a single transaction for safety.
+**Camp Meeting detection (mirrors Anniversary pattern):**
+- Detect events where `title.toLowerCase().includes('camp meeting')`
+- In both featured cards and event list items, wrap with `<Link to="/camp-meeting">` and show a "Camp Meeting" badge
+- Show "View Details" button linking to `/camp-meeting` instead of RSVP
+
+**Hero section title update:**
+- Change from "Upcoming Events" to just "Events" since it now covers both
+
+#### 3. Update `src/components/sections/UpcomingEventsPreview.tsx`
+- Add same Camp Meeting detection: if title includes "camp meeting", wrap the card with `<Link to="/camp-meeting">`
+
+### No new dependencies needed
+Uses existing `Tabs` component and `react-router-dom` Link.
 
