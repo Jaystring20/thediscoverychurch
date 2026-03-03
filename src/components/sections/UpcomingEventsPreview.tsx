@@ -70,7 +70,12 @@ export const UpcomingEventsPreview = () => {
           </div>
         ) : (
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {events?.map((event, index) => (
+            {events?.map((event, index) => {
+              const isCampMeeting = event.title.toLowerCase().includes('camp meeting');
+              const isAnniversary = event.title.toLowerCase().includes('anniversary');
+              const linkTo = isCampMeeting ? '/camp-meeting' : isAnniversary ? '/anniversary' : `/events/${event.id}`;
+              
+              return (
               <motion.div
                 key={event.id}
                 initial={{ opacity: 0, y: 50, rotateY: -15 }}
@@ -78,7 +83,7 @@ export const UpcomingEventsPreview = () => {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.15, duration: 0.6, type: "spring" }}
               >
-                <Link to={`/events/${event.id}`}>
+                <Link to={linkTo}>
                   <motion.div
                     className="group relative h-full bg-card/40 backdrop-blur-xl border border-border/50 rounded-2xl overflow-hidden cursor-pointer"
                     whileHover={{ 
@@ -170,7 +175,8 @@ export const UpcomingEventsPreview = () => {
                   </motion.div>
                 </Link>
               </motion.div>
-            ))}
+              );
+            })}
           </div>
         )}
 
