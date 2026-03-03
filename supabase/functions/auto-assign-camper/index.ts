@@ -146,6 +146,15 @@ Deno.serve(async (req) => {
         const firstName = nameParts[0] || "";
         const lastName = nameParts.slice(1).join(" ") || "";
 
+        // Generate signed URL for receipt so Apps Script can fetch from private bucket
+        let signedReceiptUrl = "";
+        if (registrant.receipt_url) {
+          const { data: signedData } = await supabase.storage
+            .from("camp-receipts")
+            .createSignedUrl(registrant.receipt_url, 3600);
+          signedReceiptUrl = signedData?.signedUrl || "";
+        }
+
         const sheetPayload = {
           timestamp: new Date().toISOString(),
           email: registrant.email,
@@ -156,7 +165,7 @@ Deno.serve(async (req) => {
           campus: registrant.campus_slug
             ? registrant.campus_slug.replace(/-/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
             : "",
-          receipt_url: registrant.receipt_url || "",
+          receipt_url: signedReceiptUrl,
           expectations: registrant.expectations || "",
           dorm_room: dormRoomName || "",
           activity_team: activityTeamName || "",
