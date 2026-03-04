@@ -221,8 +221,7 @@ const Events = () => {
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {featuredEvents.slice(0, 3).map((event, index) => {
                   const specialLink = getSpecialEventLink(event.title);
-                  const EventWrapper = specialLink ? Link : 'div';
-                  const wrapperProps = specialLink ? { to: specialLink } : {};
+                  const cardLink = specialLink || `/events/${event.id}`;
 
                   return (
                     <motion.div
@@ -231,9 +230,9 @@ const Events = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.1 }}
                     >
-                      <EventWrapper
-                        {...wrapperProps as any}
-                        className={`relative rounded-2xl overflow-hidden group hover-lift block ${specialLink ? 'cursor-pointer' : ''}`}
+                      <Link
+                        to={cardLink}
+                        className="relative rounded-2xl overflow-hidden group hover-lift block cursor-pointer"
                       >
                         <div className="absolute inset-0 bg-gradient-to-br from-primary via-secondary to-accent opacity-90" />
                         <div className="absolute inset-0 glass-morphism opacity-30" />
@@ -266,12 +265,10 @@ const Events = () => {
                                 {format(parseISO(event.start_date), "h:mm a")}
                               </span>
                             </div>
-                            {specialLink && (
-                              <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                            )}
+                            <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                           </div>
                         </div>
-                      </EventWrapper>
+                      </Link>
                     </motion.div>
                   );
                 })}
@@ -444,135 +441,130 @@ const EventCard = ({
   const rsvpCount = event.rsvpCount || 0;
   const specialLink = getSpecialEventLink(event.title);
 
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05 }}
-      className={`glass-card-strong rounded-2xl p-6 hover-lift glow-border ${isPast ? 'opacity-80' : ''}`}
-    >
-      <div className="flex flex-col md:flex-row md:items-center gap-6">
-        {/* Date Badge */}
-        <div className="flex-shrink-0 text-center">
-          <div className="w-20 h-20 rounded-xl glass-card flex flex-col items-center justify-center">
-            <span className="text-sm font-medium text-primary">
-              {format(parseISO(event.start_date), "MMM")}
-            </span>
-            <span className="text-2xl font-display font-bold">
-              {format(parseISO(event.start_date), "d")}
-            </span>
-          </div>
-        </div>
+  const cardLink = specialLink || `/events/${event.id}`;
 
-        {/* Event Details */}
-        <div className="flex-grow">
-          <div className="flex items-start justify-between mb-2">
-            <div>
-              {specialLink ? (
-                <Link to={specialLink} className="group">
-                  <h3 className="text-xl font-display font-bold group-hover:text-primary transition-colors flex items-center gap-2">
-                    {event.title}
-                    <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                  </h3>
-                </Link>
-              ) : (
-                <h3 className="text-xl font-display font-bold">{event.title}</h3>
-              )}
-              <div className="flex flex-wrap gap-2 mt-1">
-                {isAnniversaryEvent(event.title) && (
-                  <Badge className="bg-highlight/20 text-highlight border-highlight/30 rounded-full">
-                    <Sparkles className="h-3 w-3 mr-1" />
-                    3rd Anniversary
-                  </Badge>
-                )}
-                {isCampMeetingEvent(event.title) && (
-                  <Badge className="bg-accent/20 text-accent border-accent/30 rounded-full">
-                    <Sparkles className="h-3 w-3 mr-1" />
-                    Camp Meeting
-                  </Badge>
-                )}
-                {isPast && (
-                  <Badge variant="secondary" className="rounded-full">
-                    <History className="h-3 w-3 mr-1" />
-                    Past Event
-                  </Badge>
-                )}
-                {event.branches?.name && (
-                  <Badge variant="outline" className="rounded-full">{event.branches.name}</Badge>
-                )}
-                <Badge
-                  variant="secondary"
-                  className={`rounded-full ${
-                    event.event_type === "online"
-                      ? "bg-blue-500/10 text-blue-500"
-                      : event.event_type === "hybrid"
-                      ? "bg-purple-500/10 text-purple-500"
-                      : ""
-                  }`}
-                >
-                  {event.event_type === "online" && <Video className="h-3 w-3 mr-1" />}
-                  {event.event_type || "In-person"}
-                </Badge>
-              </div>
+  return (
+    <Link to={cardLink} className="block">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: index * 0.05 }}
+        className={`glass-card-strong rounded-2xl p-6 hover-lift glow-border cursor-pointer ${isPast ? 'opacity-80' : ''}`}
+      >
+        <div className="flex flex-col md:flex-row md:items-center gap-6">
+          {/* Date Badge */}
+          <div className="flex-shrink-0 text-center">
+            <div className="w-20 h-20 rounded-xl glass-card flex flex-col items-center justify-center">
+              <span className="text-sm font-medium text-primary">
+                {format(parseISO(event.start_date), "MMM")}
+              </span>
+              <span className="text-2xl font-display font-bold">
+                {format(parseISO(event.start_date), "d")}
+              </span>
             </div>
           </div>
 
-          <p className="text-muted-foreground line-clamp-2 mb-3">{event.description}</p>
+          {/* Event Details */}
+          <div className="flex-grow">
+            <div className="flex items-start justify-between mb-2">
+              <div>
+                <h3 className="text-xl font-display font-bold group-hover:text-primary transition-colors flex items-center gap-2">
+                  {event.title}
+                  <ArrowRight className="h-4 w-4 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                </h3>
+                <div className="flex flex-wrap gap-2 mt-1">
+                  {isAnniversaryEvent(event.title) && (
+                    <Badge className="bg-highlight/20 text-highlight border-highlight/30 rounded-full">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      3rd Anniversary
+                    </Badge>
+                  )}
+                  {isCampMeetingEvent(event.title) && (
+                    <Badge className="bg-accent/20 text-accent border-accent/30 rounded-full">
+                      <Sparkles className="h-3 w-3 mr-1" />
+                      Camp Meeting
+                    </Badge>
+                  )}
+                  {isPast && (
+                    <Badge variant="secondary" className="rounded-full">
+                      <History className="h-3 w-3 mr-1" />
+                      Past Event
+                    </Badge>
+                  )}
+                  {event.branches?.name && (
+                    <Badge variant="outline" className="rounded-full">{event.branches.name}</Badge>
+                  )}
+                  <Badge
+                    variant="secondary"
+                    className={`rounded-full ${
+                      event.event_type === "online"
+                        ? "bg-blue-500/10 text-blue-500"
+                        : event.event_type === "hybrid"
+                        ? "bg-purple-500/10 text-purple-500"
+                        : ""
+                    }`}
+                  >
+                    {event.event_type === "online" && <Video className="h-3 w-3 mr-1" />}
+                    {event.event_type || "In-person"}
+                  </Badge>
+                </div>
+              </div>
+            </div>
 
-          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <Clock className="h-4 w-4 text-primary" />
-              {format(parseISO(event.start_date), "h:mm a")}
-            </span>
-            {event.location && (
+            <p className="text-muted-foreground line-clamp-2 mb-3">{event.description}</p>
+
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
-                <MapPin className="h-4 w-4 text-primary" />
-                {event.location}
+                <Clock className="h-4 w-4 text-primary" />
+                {format(parseISO(event.start_date), "h:mm a")}
               </span>
-            )}
-            <span className="flex items-center gap-1">
-              <Users className="h-4 w-4 text-primary" />
-              {rsvpCount} attending
-            </span>
+              {event.location && (
+                <span className="flex items-center gap-1">
+                  <MapPin className="h-4 w-4 text-primary" />
+                  {event.location}
+                </span>
+              )}
+              <span className="flex items-center gap-1">
+                <Users className="h-4 w-4 text-primary" />
+                {rsvpCount} attending
+              </span>
+            </div>
           </div>
-        </div>
 
-        {/* Action Button */}
-        <div className="flex-shrink-0">
-          {specialLink ? (
-            <Button
-              asChild
-              className={`min-w-[120px] rounded-full ${isCampMeetingEvent(event.title) ? 'bg-accent text-accent-foreground hover:bg-accent/90' : 'bg-highlight text-highlight-foreground hover:bg-highlight/90'}`}
-            >
-              <Link to={specialLink}>
+          {/* Action Button */}
+          <div className="flex-shrink-0">
+            {specialLink ? (
+              <Button
+                className={`min-w-[120px] rounded-full ${isCampMeetingEvent(event.title) ? 'bg-accent text-accent-foreground hover:bg-accent/90' : 'bg-highlight text-highlight-foreground hover:bg-highlight/90'}`}
+              >
                 View Details
                 <ArrowRight className="h-4 w-4 ml-2" />
-              </Link>
-            </Button>
-          ) : isPast ? (
-            <Badge variant="outline" className="rounded-full px-4 py-2 text-muted-foreground">
-              Completed
-            </Badge>
-          ) : (
-            <Button
-              variant={isRsvped ? "outline" : "default"}
-              onClick={() => onRsvp(event.id)}
-              disabled={rsvpLoading === event.id}
-              className={`min-w-[120px] rounded-full ${isRsvped ? '' : 'glow-lime'}`}
-            >
-              {isRsvped ? (
-                <>
-                  <Check className="h-4 w-4 mr-2" />
-                  Going
-                </>
-              ) : (
-                "RSVP"
-              )}
-            </Button>
-          )}
+              </Button>
+            ) : isPast ? (
+              <Badge variant="outline" className="rounded-full px-4 py-2 text-muted-foreground">
+                Completed
+              </Badge>
+            ) : (
+              <Button
+                variant={isRsvped ? "outline" : "default"}
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRsvp(event.id); }}
+                disabled={rsvpLoading === event.id}
+                className={`min-w-[120px] rounded-full ${isRsvped ? '' : 'glow-lime'}`}
+              >
+                {isRsvped ? (
+                  <>
+                    <Check className="h-4 w-4 mr-2" />
+                    Going
+                  </>
+                ) : (
+                  "RSVP"
+                )}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-    </motion.div>
+      </motion.div>
+    </Link>
   );
 };
 
