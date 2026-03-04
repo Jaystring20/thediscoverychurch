@@ -1,44 +1,23 @@
 
 
-## Add Camp Meeting to Events Hub with Upcoming/Past Tabs
+## Make Event Cards Fully Clickable
 
-Transform the Events page into a full event calendar hub with tabbed navigation for Upcoming and Past events, and add Camp Meeting as an event that links to its dedicated page.
+The issue: In the `EventCard` component, only the **title text** and the **action button** are wrapped in `<Link>` for special events (camp meeting/anniversary). The card itself is not clickable. For regular events, there's no link at all — just an RSVP button.
 
-### Changes
+### Fix
 
-#### 1. Database migration — Insert Camp Meeting event
-Insert "ADVANCE Camp Meeting 2026" into the `events` table:
-- Title: "ADVANCE Camp Meeting 2026"
-- Start: March 20, 2026 4:00 PM WAT (3:00 PM UTC)
-- End: March 22, 2026 6:00 PM WAT (5:00 PM UTC)
-- Location: "Faith Foundation, Ibadan"
-- `is_featured: true`
-- `event_type: 'in_person'`
+**`src/pages/Events.tsx` — `EventCard` component**
 
-#### 2. Update `src/pages/Events.tsx`
+Wrap the entire card in a clickable `<Link>`:
+- Special events (camp meeting, anniversary) → link to their dedicated pages (`/camp-meeting`, `/anniversary`)
+- Regular events → link to `/events/${event.id}`
+- The whole card becomes clickable with a cursor pointer and hover effect
+- Keep the RSVP button functional with `e.stopPropagation()` so clicking RSVP doesn't navigate away
 
-**Fetch both upcoming and past events:**
-- Change `fetchEvents` to run two queries: one for upcoming events (`gte start_date now`), one for past events (`lt start_date now`, ordered descending)
-- Store in separate state: `upcomingEvents` and `pastEvents`
+**`src/pages/Events.tsx` — Featured Events section**
 
-**Add Tabs UI:**
-- Import `Tabs, TabsList, TabsTrigger, TabsContent` from the existing tabs component
-- Add an "Upcoming" / "Past" tab switcher above the events list (right side, `lg:col-span-3` area)
-- Upcoming tab shows current behavior (calendar filter, branch filter, RSVP)
-- Past tab shows past events in a simpler read-only list (no RSVP button, just date/title/location)
-- Calendar sidebar highlights dates from whichever tab is active
+Same fix for featured event cards — ensure the entire card area is clickable, not just the inner elements. Regular featured events should also link to `/events/${event.id}`.
 
-**Camp Meeting detection (mirrors Anniversary pattern):**
-- Detect events where `title.toLowerCase().includes('camp meeting')`
-- In both featured cards and event list items, wrap with `<Link to="/camp-meeting">` and show a "Camp Meeting" badge
-- Show "View Details" button linking to `/camp-meeting` instead of RSVP
-
-**Hero section title update:**
-- Change from "Upcoming Events" to just "Events" since it now covers both
-
-#### 3. Update `src/components/sections/UpcomingEventsPreview.tsx`
-- Add same Camp Meeting detection: if title includes "camp meeting", wrap the card with `<Link to="/camp-meeting">`
-
-### No new dependencies needed
-Uses existing `Tabs` component and `react-router-dom` Link.
+### No other files need changes
+The `UpcomingEventsPreview` on the homepage already wraps cards in `<Link>` correctly.
 
