@@ -1,23 +1,23 @@
 
 
-## Make Event Cards Fully Clickable
+## Replace Anniversary Banner with Upcoming Camp Meeting Banner
 
-The issue: In the `EventCard` component, only the **title text** and the **action button** are wrapped in `<Link>` for special events (camp meeting/anniversary). The card itself is not clickable. For regular events, there's no link at all — just an RSVP button.
+The Anniversary event (Jan 24-25, 2026) is now in the past. The top banner on the Events page (lines 148-173) still hardcodes the Anniversary promotion. It should instead feature the next upcoming event dynamically — currently that's the Camp Meeting.
 
-### Fix
+### Changes
 
-**`src/pages/Events.tsx` — `EventCard` component**
+#### `src/pages/Events.tsx`
 
-Wrap the entire card in a clickable `<Link>`:
-- Special events (camp meeting, anniversary) → link to their dedicated pages (`/camp-meeting`, `/anniversary`)
-- Regular events → link to `/events/${event.id}`
-- The whole card becomes clickable with a cursor pointer and hover effect
-- Keep the RSVP button functional with `e.stopPropagation()` so clicking RSVP doesn't navigate away
+**Replace the hardcoded Anniversary banner (lines 148-173)** with a dynamic "Featured Upcoming Event" banner:
+- Use the first item from `featuredEvents` (which already filters `upcomingEvents` where `is_featured === true`)
+- If no featured upcoming event exists, hide the banner entirely
+- Display the event title, date, and a "Learn More" link that uses the existing `getSpecialEventLink()` helper (falls back to `/events/${id}`)
+- Keep the same visual style (gradient bar, sparkles icon, rounded button)
 
-**`src/pages/Events.tsx` — Featured Events section**
+This means the Camp Meeting will automatically appear as the banner now, and when it passes, the next featured upcoming event will take its place — no more hardcoded content.
 
-Same fix for featured event cards — ensure the entire card area is clickable, not just the inner elements. Regular featured events should also link to `/events/${event.id}`.
+**Also remove the Anniversary from the "Featured Events" section** — since `featuredEvents` already filters from `upcomingEvents` only (line 144), the Anniversary won't appear there. No change needed for that.
 
-### No other files need changes
-The `UpcomingEventsPreview` on the homepage already wraps cards in `<Link>` correctly.
+#### No database changes needed
+The Anniversary event already has the correct past date and will naturally appear in the Past tab.
 
