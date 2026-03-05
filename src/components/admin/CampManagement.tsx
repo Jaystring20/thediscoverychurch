@@ -25,6 +25,10 @@ import { toast } from "@/hooks/use-toast";
 import {
   Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
 } from "lucide-react";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { CampDashboardTour } from "./CampDashboardTour";
 
 // Types
@@ -120,6 +124,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [pendingCoordinators, setPendingCoordinators] = useState<PendingCoordinator[]>([]);
   const [coordEmail, setCoordEmail] = useState("");
   const [isAssigningCoord, setIsAssigningCoord] = useState(false);
+  const [deletingCoord, setDeletingCoord] = useState<{ id: string; name: string } | null>(null);
+  const [deletingPending, setDeletingPending] = useState<{ id: string; email: string } | null>(null);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -520,7 +526,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       <span className="text-sm font-medium">{c.full_name || c.email || "Unknown"}</span>
                       {c.full_name && c.email && <span className="text-xs text-muted-foreground">({c.email})</span>}
                     </div>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleRemoveCoordinator(c.id)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDeletingCoord({ id: c.id, name: c.full_name || c.email || "Unknown" })}>
                       <X className="h-3.5 w-3.5 text-destructive" />
                     </Button>
                   </div>
@@ -531,7 +537,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       <Badge variant="outline" className="text-xs gap-1"><Clock className="h-3 w-3" /> Pending</Badge>
                       <span className="text-sm">{p.email}</span>
                     </div>
-                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCancelPending(p.id)}>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDeletingPending({ id: p.id, email: p.email })}>
                       <X className="h-3.5 w-3.5 text-destructive" />
                     </Button>
                   </div>
@@ -915,6 +921,49 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         </Card>
       </TabsContent>
     </Tabs>
+
+      {/* Confirmation dialog for removing active coordinator */}
+      <AlertDialog open={!!deletingCoord} onOpenChange={(open) => !open && setDeletingCoord(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Coordinator</AlertDialogTitle>
+            <AlertDialogDescription>
+              Remove <span className="font-semibold">{deletingCoord?.name}</span>? This will revoke their Camp Dashboard access.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (deletingCoord) { handleRemoveCoordinator(deletingCoord.id); setDeletingCoord(null); } }}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Confirmation dialog for cancelling pending invitation */}
+      <AlertDialog open={!!deletingPending} onOpenChange={(open) => !open && setDeletingPending(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel Invitation</AlertDialogTitle>
+            <AlertDialogDescription>
+              Cancel the pending invitation for <span className="font-semibold">{deletingPending?.email}</span>? This will remove the pending invitation.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => { if (deletingPending) { handleCancelPending(deletingPending.id); setDeletingPending(null); } }}
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </div>
   );
 };
