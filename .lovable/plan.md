@@ -1,36 +1,27 @@
 
 
-## Send Email Notification When Assigning Camp Coordinators
+## Fix: Camp Coordinators Can't See Admin Dashboard Link
 
-Currently, when an admin assigns a camp coordinator (either directly or as a pending invite), no email is sent. The coordinator has no idea they've been given access. This plan adds an email notification.
+### Problem
+The Header component only checks for the `admin` role when deciding whether to show the "Admin Dashboard" link in the user dropdown menu. Users with the `camp_coordinator` role (like `jerryadeyemi20@gmail.com`) have the role correctly assigned in the database, but they can't see the link to navigate to `/admin`.
 
 ### Changes
 
-#### 1. New Edge Function: `notify-camp-coordinator`
-Create `supabase/functions/notify-camp-coordinator/index.ts` that sends an email via Resend to the coordinator's email with:
-- Subject: "You've been added as a Camp Coordinator"
-- Body: Explains they now have access to manage camp registrations, dorms, and teams
-- Includes a direct link to sign in / access the admin dashboard (`https://thediscoverychurch.lovable.app/admin`)
-- If they don't have an account yet (pending), the email tells them to sign up first at `/auth`, and the role will be automatically assigned
-
-Parameters: `{ email: string, isPending: boolean }`
-
-Uses the existing `RESEND_API_KEY` secret and sends from `admin@thediscoverylagos.org`.
-
-#### 2. Register in `supabase/config.toml`
-Add `[functions.notify-camp-coordinator]` with `verify_jwt = false`.
-
-#### 3. Update `CampManagement.tsx` — trigger email after assignment
-After successfully assigning a coordinator (line 176) or saving a pending invite (line 190), call the new edge function:
+#### 1. Update `src/components/layout/Header.tsx`
+Update the `checkAdminRole` function to also check for `camp_coordinator`:
 ```typescript
-await supabase.functions.invoke('notify-camp-coordinator', {
-  body: { email: coordEmail.trim().toLowerCase(), isPending: !profile }
-});
+const [adminRes, coordRes] = await Promise.all([
+  supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' }),
+  supabase.rpc('has_role', { _user_id: user.id, _role: 'camp_coordinator' }),
+]);
+setIsAdmin(!!adminRes.data || !!coordRes.data);
 ```
 
-This is a fire-and-forget call — if the email fails, the role assignment still succeeds (just show a minor warning).
+This will make the "Admin Dashboard" link appear for camp coordinators. When they click it, the `AdminDashboard.tsx` page already handles showing only the Camp tab for coordinators.
 
-### Email Content
-- **For existing users**: "You've been added as a Camp Coordinator for The Discovery Church Camp Meeting. You can now manage registrations, dorm assignments, and activity teams. [Sign in to Admin Dashboard →]"
-- **For pending (not yet signed up)**: "You've been invited as a Camp Coordinator for The Discovery Church Camp Meeting. Create your account first, and your coordinator access will be activated automatically. [Create Account →]"
+#### 2. Update the menu label for coordinators (optional enhancement)
+Show "Camp Dashboard" instead of "Admin Dashboard" for camp coordinators, so it's clearer what they'll access. This requires tracking both roles separately in state and conditionally rendering the label.
+
+### Summary
+One file change (`Header.tsx`) -- the role check needs to include `camp_coordinator` alongside `admin`.
 
