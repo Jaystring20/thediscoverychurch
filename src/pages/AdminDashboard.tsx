@@ -18,30 +18,29 @@ export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  const [isCampCoordinator, setIsCampCoordinator] = useState(false);
 
-  // Check admin role
+  // Check admin/camp_coordinator role
   useEffect(() => {
-    const checkAdminRole = async () => {
+    const checkRoles = async () => {
       if (!user) {
         setIsAdmin(false);
         return;
       }
 
-      const { data, error } = await supabase.rpc('has_role', {
-        _user_id: user.id,
-        _role: 'admin'
-      });
+      const [adminRes, coordRes] = await Promise.all([
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' }),
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'camp_coordinator' as any }),
+      ]);
 
-      if (error) {
-        console.error('Error checking admin role:', error);
-        setIsAdmin(false);
-      } else {
-        setIsAdmin(data);
-      }
+      const admin = adminRes.data === true;
+      const coord = coordRes.data === true;
+      setIsAdmin(admin || coord);
+      setIsCampCoordinator(coord && !admin);
     };
 
     if (!authLoading) {
-      checkAdminRole();
+      checkRoles();
     }
   }, [user, authLoading]);
 
@@ -92,64 +91,65 @@ export default function AdminDashboard() {
           <p className="text-muted-foreground">Manage users, roles, and event registrations</p>
         </div>
 
-        <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="grid w-full max-w-5xl grid-cols-7">
-            <TabsTrigger value="users" className="gap-2">
-              <Users className="h-4 w-4" />
-              <span className="hidden sm:inline">Users</span>
-            </TabsTrigger>
-            <TabsTrigger value="content" className="gap-2">
-              <FileText className="h-4 w-4" />
-              <span className="hidden sm:inline">Content</span>
-            </TabsTrigger>
-            <TabsTrigger value="sermons" className="gap-2">
-              <Video className="h-4 w-4" />
-              <span className="hidden sm:inline">Sermons</span>
-            </TabsTrigger>
-            <TabsTrigger value="events" className="gap-2">
-              <Calendar className="h-4 w-4" />
-              <span className="hidden sm:inline">Events</span>
-            </TabsTrigger>
-            <TabsTrigger value="registrations" className="gap-2">
-              <CalendarCheck className="h-4 w-4" />
-              <span className="hidden sm:inline">Reg.</span>
-            </TabsTrigger>
-            <TabsTrigger value="newsletter" className="gap-2">
-              <Mail className="h-4 w-4" />
-              <span className="hidden sm:inline">Newsletter</span>
-            </TabsTrigger>
-            <TabsTrigger value="camp" className="gap-2">
-              <Tent className="h-4 w-4" />
-              <span className="hidden sm:inline">Camp</span>
-            </TabsTrigger>
-          </TabsList>
+        <Tabs defaultValue={isCampCoordinator ? "camp" : "users"} className="space-y-6">
+          {!isCampCoordinator && (
+            <TabsList className="grid w-full max-w-5xl grid-cols-7">
+              <TabsTrigger value="users" className="gap-2">
+                <Users className="h-4 w-4" />
+                <span className="hidden sm:inline">Users</span>
+              </TabsTrigger>
+              <TabsTrigger value="content" className="gap-2">
+                <FileText className="h-4 w-4" />
+                <span className="hidden sm:inline">Content</span>
+              </TabsTrigger>
+              <TabsTrigger value="sermons" className="gap-2">
+                <Video className="h-4 w-4" />
+                <span className="hidden sm:inline">Sermons</span>
+              </TabsTrigger>
+              <TabsTrigger value="events" className="gap-2">
+                <Calendar className="h-4 w-4" />
+                <span className="hidden sm:inline">Events</span>
+              </TabsTrigger>
+              <TabsTrigger value="registrations" className="gap-2">
+                <CalendarCheck className="h-4 w-4" />
+                <span className="hidden sm:inline">Reg.</span>
+              </TabsTrigger>
+              <TabsTrigger value="newsletter" className="gap-2">
+                <Mail className="h-4 w-4" />
+                <span className="hidden sm:inline">Newsletter</span>
+              </TabsTrigger>
+              <TabsTrigger value="camp" className="gap-2">
+                <Tent className="h-4 w-4" />
+                <span className="hidden sm:inline">Camp</span>
+              </TabsTrigger>
+            </TabsList>
+          )}
 
-          <TabsContent value="users">
-            <UserManagement />
-          </TabsContent>
-
-          <TabsContent value="content">
-            <ContentManagement />
-          </TabsContent>
-
-          <TabsContent value="sermons">
-            <SermonsManagement />
-          </TabsContent>
-
-          <TabsContent value="events">
-            <EventsManagement />
-          </TabsContent>
-
-          <TabsContent value="registrations">
-            <RegistrationsManagement />
-          </TabsContent>
-
-          <TabsContent value="newsletter">
-            <NewsletterSubscribersManagement />
-          </TabsContent>
+          {!isCampCoordinator && (
+            <>
+              <TabsContent value="users">
+                <UserManagement />
+              </TabsContent>
+              <TabsContent value="content">
+                <ContentManagement />
+              </TabsContent>
+              <TabsContent value="sermons">
+                <SermonsManagement />
+              </TabsContent>
+              <TabsContent value="events">
+                <EventsManagement />
+              </TabsContent>
+              <TabsContent value="registrations">
+                <RegistrationsManagement />
+              </TabsContent>
+              <TabsContent value="newsletter">
+                <NewsletterSubscribersManagement />
+              </TabsContent>
+            </>
+          )}
 
           <TabsContent value="camp">
-            <CampManagement />
+            <CampManagement isAdmin={!isCampCoordinator} />
           </TabsContent>
         </Tabs>
       </div>
