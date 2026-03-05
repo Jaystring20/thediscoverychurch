@@ -29,24 +29,27 @@ const navLinks = [
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isCampCoordinator, setIsCampCoordinator] = useState(false);
   const { user, signOut } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const location = useLocation();
 
-  // Check admin role
+  // Check admin/coordinator role
   useEffect(() => {
     const checkAdminRole = async () => {
       if (!user) {
         setIsAdmin(false);
+        setIsCampCoordinator(false);
         return;
       }
 
-      const { data } = await supabase.rpc('has_role', {
-        _user_id: user.id,
-        _role: 'admin'
-      });
+      const [adminRes, coordRes] = await Promise.all([
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' }),
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'camp_coordinator' as any }),
+      ]);
 
-      setIsAdmin(!!data);
+      setIsAdmin(!!adminRes.data || !!coordRes.data);
+      setIsCampCoordinator(!!coordRes.data && !adminRes.data);
     };
 
     checkAdminRole();
@@ -134,7 +137,7 @@ export function Header() {
                   <DropdownMenuItem asChild>
                     <Link to="/admin" className="cursor-pointer">
                       <Shield className="mr-2 h-4 w-4" />
-                      Admin Dashboard
+                      {isCampCoordinator ? "Camp Dashboard" : "Admin Dashboard"}
                     </Link>
                   </DropdownMenuItem>
                 )}
