@@ -728,6 +728,27 @@ export type Database = {
         }
         Relationships: []
       }
+      pending_camp_coordinators: {
+        Row: {
+          assigned_by: string | null
+          created_at: string | null
+          email: string
+          id: string
+        }
+        Insert: {
+          assigned_by?: string | null
+          created_at?: string | null
+          email: string
+          id?: string
+        }
+        Update: {
+          assigned_by?: string | null
+          created_at?: string | null
+          email?: string
+          id?: string
+        }
+        Relationships: []
+      }
       post_comments: {
         Row: {
           author_id: string
@@ -1445,7 +1466,12 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "branch_admin" | "leader" | "member"
+      app_role:
+        | "admin"
+        | "branch_admin"
+        | "leader"
+        | "member"
+        | "camp_coordinator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -1573,7 +1599,13 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "branch_admin", "leader", "member"],
+      app_role: [
+        "admin",
+        "branch_admin",
+        "leader",
+        "member",
+        "camp_coordinator",
+      ],
     },
   },
 } as const

@@ -20,9 +20,10 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
-  Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check,
+  Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock,
 } from "lucide-react";
 
 // Types
@@ -62,7 +63,21 @@ interface ActivityAssignment {
   team_id: string;
 }
 
-export const CampManagement = () => {
+interface Coordinator {
+  id: string;
+  user_id: string;
+  email: string | null;
+  full_name: string | null;
+}
+
+interface PendingCoordinator {
+  id: string;
+  email: string;
+  created_at: string;
+}
+
+export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
+  const { user } = useAuth();
   const [registrants, setRegistrants] = useState<Registrant[]>([]);
   const [dormRooms, setDormRooms] = useState<DormRoom[]>([]);
   const [activityTeams, setActivityTeams] = useState<ActivityTeam[]>([]);
@@ -86,6 +101,11 @@ export const CampManagement = () => {
   // Team editing
   const [editingTeamId, setEditingTeamId] = useState<string | null>(null);
   const [editingTeamName, setEditingTeamName] = useState("");
+  // Coordinator management (admin only)
+  const [coordinators, setCoordinators] = useState<Coordinator[]>([]);
+  const [pendingCoordinators, setPendingCoordinators] = useState<PendingCoordinator[]>([]);
+  const [coordEmail, setCoordEmail] = useState("");
+  const [isAssigningCoord, setIsAssigningCoord] = useState(false);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -104,7 +124,99 @@ export const CampManagement = () => {
     setLoading(false);
   }, []);
 
-  useEffect(() => { fetchAll(); }, [fetchAll]);
+  const fetchCoordinators = useCallback(async () => {
+    if (!isAdmin) return;
+    const [rolesRes, pendingRes] = await Promise.all([
+      supabase.from("user_roles" as any).select("id, user_id, role").eq("role", "camp_coordinator"),
+      supabase.from("pending_camp_coordinators" as any).select("*"),
+    ]);
+    
+    const roles = (rolesRes.data as any[]) || [];
+    // Fetch profile info for each coordinator
+    const coordsWithProfiles: Coordinator[] = [];
+    for (const role of roles) {
+      const { data: profile } = await supabase.from("profiles").select("email, full_name").eq("id", role.user_id).single();
+      coordsWithProfiles.push({
+        id: role.id,
+        user_id: role.user_id,
+        email: profile?.email || null,
+        full_name: profile?.full_name || null,
+      });
+    }
+    setCoordinators(coordsWithProfiles);
+    setPendingCoordinators((pendingRes.data as any[]) || []);
+  }, [isAdmin]);
+
+  useEffect(() => { fetchAll(); fetchCoordinators(); }, [fetchAll, fetchCoordinators]);
+
+  const handleAssignCoordinator = async () => {
+    if (!coordEmail.trim()) return;
+    setIsAssigningCoord(true);
+    try {
+      // Check if user exists in profiles
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("id, email")
+        .eq("email", coordEmail.trim().toLowerCase())
+        .single();
+
+      if (profile) {
+        // Check if already a coordinator
+        const existing = coordinators.find((c) => c.user_id === profile.id);
+        if (existing) {
+          toast({ title: "Already a coordinator", variant: "destructive" });
+          return;
+        }
+        // Assign role directly
+        const { error } = await supabase.from("user_roles" as any).insert({
+          user_id: profile.id,
+          role: "camp_coordinator",
+        } as any);
+        if (error) throw error;
+        toast({ title: "Coordinator assigned! ✅" });
+      } else {
+        // Check if already pending
+        const existing = pendingCoordinators.find((p) => p.email === coordEmail.trim().toLowerCase());
+        if (existing) {
+          toast({ title: "Already pending", variant: "destructive" });
+          return;
+        }
+        // Add to pending table
+        const { error } = await supabase.from("pending_camp_coordinators" as any).insert({
+          email: coordEmail.trim().toLowerCase(),
+          assigned_by: user?.id,
+        } as any);
+        if (error) throw error;
+        toast({ title: "Invite saved! Role will be assigned when they sign up. 📨" });
+      }
+      setCoordEmail("");
+      await fetchCoordinators();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsAssigningCoord(false);
+    }
+  };
+
+  const handleRemoveCoordinator = async (roleId: string) => {
+    const { error } = await supabase.from("user_roles" as any).delete().eq("id", roleId);
+    if (error) {
+      toast({ title: "Error removing", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Coordinator removed" });
+      fetchCoordinators();
+    }
+  };
+
+  const handleCancelPending = async (id: string) => {
+    const { error } = await supabase.from("pending_camp_coordinators" as any).delete().eq("id", id);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Pending invite cancelled" });
+      fetchCoordinators();
+    }
+  };
 
   // Filters
   const filtered = registrants.filter((r) => {
@@ -345,6 +457,68 @@ export const CampManagement = () => {
   }
 
   return (
+    <div className="space-y-6">
+      {/* Coordinator Management (Admin only) */}
+      {isAdmin && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <UserPlus className="h-5 w-5" /> Camp Coordinators
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex gap-2 items-end">
+              <div className="flex-1 max-w-sm">
+                <label className="text-xs font-medium block mb-1">Add coordinator by email</label>
+                <Input
+                  placeholder="email@example.com"
+                  value={coordEmail}
+                  onChange={(e) => setCoordEmail(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleAssignCoordinator()}
+                  type="email"
+                />
+              </div>
+              <Button onClick={handleAssignCoordinator} disabled={isAssigningCoord} size="sm" className="gap-1">
+                {isAssigningCoord ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
+                Assign
+              </Button>
+            </div>
+
+            {(coordinators.length > 0 || pendingCoordinators.length > 0) && (
+              <div className="space-y-2">
+                {coordinators.map((c) => (
+                  <div key={c.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="default" className="text-xs">Active</Badge>
+                      <span className="text-sm font-medium">{c.full_name || c.email || "Unknown"}</span>
+                      {c.full_name && c.email && <span className="text-xs text-muted-foreground">({c.email})</span>}
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleRemoveCoordinator(c.id)}>
+                      <X className="h-3.5 w-3.5 text-destructive" />
+                    </Button>
+                  </div>
+                ))}
+                {pendingCoordinators.map((p) => (
+                  <div key={p.id} className="flex items-center justify-between p-2 rounded-md bg-muted/30 border border-dashed">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="outline" className="text-xs gap-1"><Clock className="h-3 w-3" /> Pending</Badge>
+                      <span className="text-sm">{p.email}</span>
+                    </div>
+                    <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleCancelPending(p.id)}>
+                      <X className="h-3.5 w-3.5 text-destructive" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {coordinators.length === 0 && pendingCoordinators.length === 0 && (
+              <p className="text-sm text-muted-foreground">No coordinators assigned yet.</p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
     <Tabs defaultValue="registrants" className="space-y-4">
       <TabsList className="grid w-full max-w-2xl grid-cols-4">
         <TabsTrigger value="registrants" className="gap-1.5">
@@ -703,5 +877,6 @@ export const CampManagement = () => {
         </Card>
       </TabsContent>
     </Tabs>
+    </div>
   );
 };
