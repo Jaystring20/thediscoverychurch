@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,8 +23,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
-  Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock,
+  Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
 } from "lucide-react";
+import { CampDashboardTour } from "./CampDashboardTour";
 
 // Types
 interface Registrant {
@@ -78,6 +79,19 @@ interface PendingCoordinator {
 
 export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const { user } = useAuth();
+  // Tab refs for tour anchoring
+  const registrantsTabRef = useRef<HTMLButtonElement>(null);
+  const dormsTabRef = useRef<HTMLButtonElement>(null);
+  const teamsTabRef = useRef<HTMLButtonElement>(null);
+  const industryTabRef = useRef<HTMLButtonElement>(null);
+  const tabRefs = {
+    registrants: registrantsTabRef,
+    dorms: dormsTabRef,
+    teams: teamsTabRef,
+    industry: industryTabRef,
+  };
+  const [tourRestart, setTourRestart] = useState(0);
+  const [activeTab, setActiveTab] = useState("registrants");
   const [registrants, setRegistrants] = useState<Registrant[]>([]);
   const [dormRooms, setDormRooms] = useState<DormRoom[]>([]);
   const [activityTeams, setActivityTeams] = useState<ActivityTeam[]>([]);
@@ -466,6 +480,11 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
   return (
     <div className="space-y-6">
+      <CampDashboardTour
+        tabRefs={tabRefs}
+        onTabChange={(tab) => setActiveTab(tab)}
+        restartTrigger={tourRestart}
+      />
       {/* Coordinator Management (Admin only) */}
       {isAdmin && (
         <Card>
@@ -527,25 +546,36 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         </Card>
       )}
 
-    <Tabs defaultValue="registrants" className="space-y-4">
-      <TabsList className="grid w-full max-w-2xl grid-cols-4">
-        <TabsTrigger value="registrants" className="gap-1.5">
-          <Users className="h-4 w-4" />
-          <span className="hidden sm:inline">Registrants</span>
-        </TabsTrigger>
-        <TabsTrigger value="dorms" className="gap-1.5">
-          <BedDouble className="h-4 w-4" />
-          <span className="hidden sm:inline">Dorms</span>
-        </TabsTrigger>
-        <TabsTrigger value="teams" className="gap-1.5">
-          <Swords className="h-4 w-4" />
-          <span className="hidden sm:inline">Teams</span>
-        </TabsTrigger>
-        <TabsTrigger value="industry" className="gap-1.5">
-          <Briefcase className="h-4 w-4" />
-          <span className="hidden sm:inline">Industry</span>
-        </TabsTrigger>
-      </TabsList>
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+      <div className="flex items-center gap-2">
+        <TabsList className="grid w-full max-w-2xl grid-cols-4">
+          <TabsTrigger ref={registrantsTabRef} value="registrants" className="gap-1.5">
+            <Users className="h-4 w-4" />
+            <span className="hidden sm:inline">Registrants</span>
+          </TabsTrigger>
+          <TabsTrigger ref={dormsTabRef} value="dorms" className="gap-1.5">
+            <BedDouble className="h-4 w-4" />
+            <span className="hidden sm:inline">Dorms</span>
+          </TabsTrigger>
+          <TabsTrigger ref={teamsTabRef} value="teams" className="gap-1.5">
+            <Swords className="h-4 w-4" />
+            <span className="hidden sm:inline">Teams</span>
+          </TabsTrigger>
+          <TabsTrigger ref={industryTabRef} value="industry" className="gap-1.5">
+            <Briefcase className="h-4 w-4" />
+            <span className="hidden sm:inline">Industry</span>
+          </TabsTrigger>
+        </TabsList>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8 text-muted-foreground hover:text-foreground"
+          onClick={() => setTourRestart((v) => v + 1)}
+          title="Restart guided tour"
+        >
+          <HelpCircle className="h-4 w-4" />
+        </Button>
+      </div>
 
       {/* REGISTRANTS */}
       <TabsContent value="registrants">
