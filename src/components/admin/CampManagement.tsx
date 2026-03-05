@@ -19,11 +19,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
   Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
+  ChevronDown, ArrowRightLeft, UserMinus, Search,
 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -49,6 +52,8 @@ interface DormRoom {
   name: string;
   gender: string;
   capacity: number;
+  is_reserved: boolean;
+  label: string | null;
 }
 
 interface ActivityTeam {
@@ -126,6 +131,13 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [isAssigningCoord, setIsAssigningCoord] = useState(false);
   const [deletingCoord, setDeletingCoord] = useState<{ id: string; name: string } | null>(null);
   const [deletingPending, setDeletingPending] = useState<{ id: string; email: string } | null>(null);
+  // Room reservation & manual assignment
+  const [editingRoomLabel, setEditingRoomLabel] = useState<string | null>(null);
+  const [roomLabelValue, setRoomLabelValue] = useState("");
+  const [addingCamperToRoom, setAddingCamperToRoom] = useState<string | null>(null);
+  const [camperSearch, setCamperSearch] = useState("");
+  const [movingCamper, setMovingCamper] = useState<{ assignmentId: string; registrantId: string; fromRoomId: string } | null>(null);
+  const [unassignedOpen, setUnassignedOpen] = useState(true);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -246,7 +258,67 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
   };
 
-  // Filters
+  // Toggle room reservation
+  const handleToggleReserved = async (room: DormRoom) => {
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ is_reserved: !room.is_reserved } as any).eq("id", room.id);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      fetchAll();
+      toast({ title: room.is_reserved ? "Room unreserved" : "Room reserved ✨" });
+    }
+  };
+
+  // Update room label
+  const handleSaveLabel = async (roomId: string) => {
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ label: roomLabelValue.trim() || null } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      setEditingRoomLabel(null);
+      setRoomLabelValue("");
+      fetchAll();
+    }
+  };
+
+  // Manual assign camper to room
+  const handleManualAssign = async (registrantId: string, roomId: string) => {
+    const { error } = await supabase.from("camp_dorm_assignments" as any).insert({ registrant_id: registrantId, room_id: roomId } as any);
+    if (error) {
+      toast({ title: "Error assigning", description: error.message, variant: "destructive" });
+    } else {
+      setAddingCamperToRoom(null);
+      setCamperSearch("");
+      fetchAll();
+      toast({ title: "Camper assigned! ✅" });
+    }
+  };
+
+  // Unassign camper from room
+  const handleUnassign = async (assignmentId: string) => {
+    const { error } = await supabase.from("camp_dorm_assignments" as any).delete().eq("id", assignmentId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      fetchAll();
+      toast({ title: "Camper unassigned" });
+    }
+  };
+
+  // Move camper to different room
+  const handleMoveCamper = async (newRoomId: string) => {
+    if (!movingCamper) return;
+    // Delete old, insert new
+    await supabase.from("camp_dorm_assignments" as any).delete().eq("id", movingCamper.assignmentId);
+    const { error } = await supabase.from("camp_dorm_assignments" as any).insert({ registrant_id: movingCamper.registrantId, room_id: newRoomId } as any);
+    if (error) {
+      toast({ title: "Error moving", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Camper moved! ✅" });
+    }
+    setMovingCamper(null);
+    fetchAll();
+  };
   const filtered = registrants.filter((r) => {
     if (filterGender !== "all" && r.gender !== filterGender) return false;
     if (filterCampus !== "all" && r.campus_slug !== filterCampus) return false;
@@ -346,7 +418,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
       await supabase.from("camp_dorm_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
 
       for (const gender of ["male", "female"] as const) {
-        const genderRooms = dormRooms.filter((r) => r.gender === gender);
+        const genderRooms = dormRooms.filter((r) => r.gender === gender && !r.is_reserved);
         const genderRegs = registrants.filter((r) => r.gender === gender);
 
         if (genderRooms.length === 0 || genderRegs.length === 0) continue;
@@ -759,36 +831,195 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             </CardContent>
           </Card>
 
+          {/* Unassigned Campers Section */}
+          {(() => {
+            const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
+            const unassignedMale = registrants.filter((r) => r.gender === "male" && !assignedIds.has(r.id));
+            const unassignedFemale = registrants.filter((r) => r.gender === "female" && !assignedIds.has(r.id));
+            const totalUnassigned = unassignedMale.length + unassignedFemale.length;
+            if (totalUnassigned === 0) return null;
+
+            return (
+              <Collapsible open={unassignedOpen} onOpenChange={setUnassignedOpen}>
+                <Card className="border-amber-500/30 bg-amber-500/5">
+                  <CollapsibleTrigger asChild>
+                    <CardHeader className="cursor-pointer hover:bg-muted/30 transition-colors pb-2">
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="text-base flex items-center gap-2">
+                          <UserMinus className="h-4 w-4 text-amber-600" />
+                          Unassigned Campers
+                          <Badge variant="outline" className="border-amber-500/50 text-amber-700">{totalUnassigned}</Badge>
+                        </CardTitle>
+                        <ChevronDown className={`h-4 w-4 transition-transform ${unassignedOpen ? "rotate-180" : ""}`} />
+                      </div>
+                    </CardHeader>
+                  </CollapsibleTrigger>
+                  <CollapsibleContent>
+                    <CardContent className="space-y-4">
+                      {[{ label: "Male", list: unassignedMale, gender: "male" }, { label: "Female", list: unassignedFemale, gender: "female" }].map(({ label, list, gender }) =>
+                        list.length > 0 && (
+                          <div key={gender}>
+                            <h5 className="text-xs font-semibold text-muted-foreground mb-2">{label} ({list.length})</h5>
+                            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-1.5">
+                              {list.map((r) => {
+                                const availableRooms = dormRooms.filter((rm) => rm.gender === gender && dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity);
+                                return (
+                                  <div key={r.id} className="flex items-center gap-2 text-sm p-2 rounded-md bg-background border">
+                                    <span className="truncate flex-1">{r.name}</span>
+                                    <Select onValueChange={(roomId) => handleManualAssign(r.id, roomId)}>
+                                      <SelectTrigger className="w-28 h-7 text-xs"><SelectValue placeholder="Assign…" /></SelectTrigger>
+                                      <SelectContent>
+                                        {availableRooms.map((rm) => (
+                                          <SelectItem key={rm.id} value={rm.id} className="text-xs">
+                                            {rm.name} {rm.is_reserved && rm.label ? `(${rm.label})` : ""} ({dormAssignments.filter((a) => a.room_id === rm.id).length}/{rm.capacity})
+                                          </SelectItem>
+                                        ))}
+                                      </SelectContent>
+                                    </Select>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )
+                      )}
+                    </CardContent>
+                  </CollapsibleContent>
+                </Card>
+              </Collapsible>
+            );
+          })()}
+
           {/* Room cards */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {dormRooms.map((room) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
+              const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
+              const unassignedForGender = registrants.filter((r) => r.gender === room.gender && !assignedIds.has(r.id));
+              const filteredCampers = camperSearch
+                ? unassignedForGender.filter((r) => r.name.toLowerCase().includes(camperSearch.toLowerCase()))
+                : unassignedForGender;
+
               return (
-                <Card key={room.id}>
-                  <CardHeader className="pb-2">
+                <Card key={room.id} className={room.is_reserved ? "border-amber-500/50 bg-amber-500/5" : ""}>
+                  <CardHeader className="pb-2 space-y-2">
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-base">{room.name}</CardTitle>
-                      <div className="flex items-center gap-2">
-                        <Badge variant={room.gender === "male" ? "default" : "secondary"}>{room.gender}</Badge>
+                      <div className="flex items-center gap-2 min-w-0">
+                        <CardTitle className="text-base truncate">{room.name}</CardTitle>
+                        {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px] shrink-0">Reserved</Badge>}
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <Badge variant={room.gender === "male" ? "default" : "secondary"} className="text-[10px]">{room.gender}</Badge>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>
                           <Trash2 className="h-3.5 w-3.5 text-destructive" />
                         </Button>
                       </div>
                     </div>
+
+                    {/* Reserve toggle + label */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Switch checked={room.is_reserved} onCheckedChange={() => handleToggleReserved(room)} className="scale-75" />
+                        <span className="text-[11px] text-muted-foreground">Reserve</span>
+                      </div>
+                      {room.is_reserved && (
+                        editingRoomLabel === room.id ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              value={roomLabelValue}
+                              onChange={(e) => setRoomLabelValue(e.target.value)}
+                              placeholder="Label…"
+                              className="h-6 text-xs w-28"
+                              onKeyDown={(e) => e.key === "Enter" && handleSaveLabel(room.id)}
+                              autoFocus
+                            />
+                            <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleSaveLabel(room.id)}>
+                              <Check className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => { setEditingRoomLabel(room.id); setRoomLabelValue(room.label || ""); }}
+                            className="text-xs text-amber-700 hover:underline"
+                          >
+                            {room.label || "Add label…"}
+                          </button>
+                        )
+                      )}
+                    </div>
+
                     <p className="text-xs text-muted-foreground">{assigned.length} / {room.capacity} occupants</p>
                   </CardHeader>
-                  <CardContent>
+                  <CardContent className="space-y-2">
                     {assigned.length > 0 ? (
                       <div className="space-y-1">
                         {assigned.map((a) => (
-                          <div key={a.id} className="flex items-center justify-between text-sm p-1.5 rounded bg-muted/50">
-                            <span>{getName(a.registrant_id)}</span>
-                            <span className="text-xs text-muted-foreground">{getCampus(a.registrant_id)}</span>
+                          <div key={a.id} className="flex items-center justify-between text-sm p-1.5 rounded bg-muted/50 group">
+                            <div className="min-w-0">
+                              <span className="truncate block">{getName(a.registrant_id)}</span>
+                              <span className="text-[10px] text-muted-foreground">{getCampus(a.registrant_id)}</span>
+                            </div>
+                            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                              <Button
+                                variant="ghost" size="icon" className="h-6 w-6"
+                                onClick={() => setMovingCamper({ assignmentId: a.id, registrantId: a.registrant_id, fromRoomId: room.id })}
+                                title="Move to another room"
+                              >
+                                <ArrowRightLeft className="h-3 w-3" />
+                              </Button>
+                              <Button
+                                variant="ghost" size="icon" className="h-6 w-6"
+                                onClick={() => handleUnassign(a.id)}
+                                title="Unassign"
+                              >
+                                <X className="h-3 w-3 text-destructive" />
+                              </Button>
+                            </div>
                           </div>
                         ))}
                       </div>
                     ) : (
                       <p className="text-sm text-muted-foreground">No occupants yet.</p>
+                    )}
+
+                    {/* Add camper button / search */}
+                    {assigned.length < room.capacity && (
+                      addingCamperToRoom === room.id ? (
+                        <div className="space-y-1.5 pt-1">
+                          <div className="flex items-center gap-1">
+                            <Search className="h-3 w-3 text-muted-foreground" />
+                            <Input
+                              value={camperSearch}
+                              onChange={(e) => setCamperSearch(e.target.value)}
+                              placeholder="Search camper…"
+                              className="h-7 text-xs"
+                              autoFocus
+                            />
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { setAddingCamperToRoom(null); setCamperSearch(""); }}>
+                              <X className="h-3 w-3" />
+                            </Button>
+                          </div>
+                          <div className="max-h-32 overflow-y-auto space-y-0.5">
+                            {filteredCampers.slice(0, 10).map((r) => (
+                              <button
+                                key={r.id}
+                                className="w-full text-left text-xs p-1.5 rounded hover:bg-primary/10 transition-colors"
+                                onClick={() => handleManualAssign(r.id, room.id)}
+                              >
+                                {r.name} <span className="text-muted-foreground">· {r.campus_slug || "—"}</span>
+                              </button>
+                            ))}
+                            {filteredCampers.length === 0 && <p className="text-xs text-muted-foreground p-1">No unassigned campers.</p>}
+                          </div>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="outline" size="sm" className="w-full gap-1 text-xs h-7 mt-1"
+                          onClick={() => { setAddingCamperToRoom(room.id); setCamperSearch(""); }}
+                        >
+                          <Plus className="h-3 w-3" /> Add Camper
+                        </Button>
+                      )
                     )}
                   </CardContent>
                 </Card>
@@ -802,6 +1033,46 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               </Card>
             )}
           </div>
+
+          {/* Move camper dialog */}
+          <AlertDialog open={!!movingCamper} onOpenChange={(open) => !open && setMovingCamper(null)}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Move Camper</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Move <span className="font-semibold">{movingCamper ? getName(movingCamper.registrantId) : ""}</span> to a different room:
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <div className="grid grid-cols-2 gap-2 py-2 max-h-60 overflow-y-auto">
+                {movingCamper && dormRooms
+                  .filter((rm) => {
+                    const reg = registrants.find((r) => r.id === movingCamper.registrantId);
+                    return rm.id !== movingCamper.fromRoomId && rm.gender === reg?.gender &&
+                      dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity;
+                  })
+                  .map((rm) => (
+                    <Button
+                      key={rm.id}
+                      variant="outline"
+                      size="sm"
+                      className="justify-start text-xs h-auto py-2"
+                      onClick={() => handleMoveCamper(rm.id)}
+                    >
+                      <div>
+                        <div className="font-medium">{rm.name}</div>
+                        <div className="text-muted-foreground">
+                          {dormAssignments.filter((a) => a.room_id === rm.id).length}/{rm.capacity}
+                          {rm.is_reserved && rm.label ? ` · ${rm.label}` : ""}
+                        </div>
+                      </div>
+                    </Button>
+                  ))}
+              </div>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
         </div>
       </TabsContent>
 
