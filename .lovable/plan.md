@@ -1,23 +1,15 @@
 
 
-## Replace Anniversary Banner with Upcoming Camp Meeting Banner
+## Add Payment Account Details to Registration Form
 
-The Anniversary event (Jan 24-25, 2026) is now in the past. The top banner on the Events page (lines 148-173) still hardcodes the Anniversary promotion. It should instead feature the next upcoming event dynamically — currently that's the Camp Meeting.
+Add a styled info card showing the payment account details directly above the "Payment Receipt" upload section in `src/components/camp/CampRegistrationForm.tsx` (around line 207, before the receipt upload `<div>`).
 
-### Changes
+### Content to display
+- Registration Fee: ₦10,000
+- Account Number: 1032025673
+- Bank: VFD Microfinance
+- Account Name: Tmcsunday
 
-#### `src/pages/Events.tsx`
-
-**Replace the hardcoded Anniversary banner (lines 148-173)** with a dynamic "Featured Upcoming Event" banner:
-- Use the first item from `featuredEvents` (which already filters `upcomingEvents` where `is_featured === true`)
-- If no featured upcoming event exists, hide the banner entirely
-- Display the event title, date, and a "Learn More" link that uses the existing `getSpecialEventLink()` helper (falls back to `/events/${id}`)
-- Keep the same visual style (gradient bar, sparkles icon, rounded button)
-
-This means the Camp Meeting will automatically appear as the banner now, and when it passes, the next featured upcoming event will take its place — no more hardcoded content.
-
-**Also remove the Anniversary from the "Featured Events" section** — since `featuredEvents` already filters from `upcomingEvents` only (line 144), the Anniversary won't appear there. No change needed for that.
-
-#### No database changes needed
-The Anniversary event already has the correct past date and will naturally appear in the Past tab.
+### Implementation
+In `CampRegistrationForm.tsx`, insert a styled card/box (using `bg-primary/5 border border-primary/20 rounded-lg p-4`) with the account details, placed just before the "Payment Receipt" label and upload area. Use a clean layout with labels and values so users can easily copy the details before uploading their receipt.
 
