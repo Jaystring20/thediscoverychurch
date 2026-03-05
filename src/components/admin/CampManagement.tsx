@@ -174,6 +174,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         } as any);
         if (error) throw error;
         toast({ title: "Coordinator assigned! ✅" });
+        // Fire-and-forget email notification
+        supabase.functions.invoke('notify-camp-coordinator', {
+          body: { email: coordEmail.trim().toLowerCase(), isPending: false }
+        }).catch((e) => console.warn("Failed to send coordinator email:", e));
       } else {
         // Check if already pending
         const existing = pendingCoordinators.find((p) => p.email === coordEmail.trim().toLowerCase());
@@ -188,6 +192,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         } as any);
         if (error) throw error;
         toast({ title: "Invite saved! Role will be assigned when they sign up. 📨" });
+        // Fire-and-forget email notification
+        supabase.functions.invoke('notify-camp-coordinator', {
+          body: { email: coordEmail.trim().toLowerCase(), isPending: true }
+        }).catch((e) => console.warn("Failed to send coordinator email:", e));
       }
       setCoordEmail("");
       await fetchCoordinators();

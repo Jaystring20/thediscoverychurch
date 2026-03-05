@@ -17,3 +17,6 @@ verify_jwt = false
 
 [functions.auto-assign-camper]
 verify_jwt = false
+
+[functions.notify-camp-coordinator]
+verify_jwt = false
