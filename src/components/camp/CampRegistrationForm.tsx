@@ -303,6 +303,19 @@ export const CampRegistrationForm = () => {
             rows={3}
           />
         </div>
+        <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
+          <h4 className="text-sm font-semibold text-primary">Payment Details</h4>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+            <span className="text-muted-foreground">Registration Fee</span>
+            <span className="font-medium">₦10,000</span>
+            <span className="text-muted-foreground">Account Number</span>
+            <span className="font-medium">1032025673</span>
+            <span className="text-muted-foreground">Bank</span>
+            <span className="font-medium">VFD Microfinance</span>
+            <span className="text-muted-foreground">Account Name</span>
+            <span className="font-medium">Tmcsunday</span>
+          </div>
+        </div>
         <div>
           <label className="text-sm font-medium mb-1.5 block">
             Payment Receipt <span className="text-destructive">*</span>
