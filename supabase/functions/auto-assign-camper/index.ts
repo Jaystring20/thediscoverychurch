@@ -48,7 +48,8 @@ Deno.serve(async (req) => {
       supabase.from("camp_activity_assignments").select("registrant_id, team_id"),
     ]);
 
-    const rooms = roomsRes.data || [];
+    // Filter out reserved rooms from auto-assignment
+    const rooms = (roomsRes.data || []).filter((r: any) => !r.is_reserved);
     const dormAssignments = dormAssRes.data || [];
     const teams = teamsRes.data || [];
     const teamAssignments = teamAssRes.data || [];

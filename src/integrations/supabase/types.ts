@@ -197,6 +197,8 @@ export type Database = {
           created_at: string
           gender: string
           id: string
+          is_reserved: boolean
+          label: string | null
           name: string
         }
         Insert: {
@@ -204,6 +206,8 @@ export type Database = {
           created_at?: string
           gender: string
           id?: string
+          is_reserved?: boolean
+          label?: string | null
           name: string
         }
         Update: {
@@ -211,6 +215,8 @@ export type Database = {
           created_at?: string
           gender?: string
           id?: string
+          is_reserved?: boolean
+          label?: string | null
           name?: string
         }
         Relationships: []
