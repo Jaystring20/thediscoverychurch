@@ -26,8 +26,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
   Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
-  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield,
+  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown,
 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -54,6 +56,7 @@ interface DormRoom {
   capacity: number;
   is_reserved: boolean;
   label: string | null;
+  leader_id: string | null;
 }
 
 interface ActivityTeam {
@@ -314,7 +317,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   };
 
   // Unassign camper from room
-  const handleUnassign = async (assignmentId: string) => {
+  const handleUnassign = async (assignmentId: string, registrantId: string, roomId: string) => {
+    // If this camper is the room leader, clear leader_id
+    const room = dormRooms.find((r) => r.id === roomId);
+    if (room?.leader_id === registrantId) {
+      await supabase.from("camp_dorm_rooms" as any).update({ leader_id: null } as any).eq("id", roomId);
+    }
     const { error } = await supabase.from("camp_dorm_assignments" as any).delete().eq("id", assignmentId);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -327,6 +335,11 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   // Move camper to different room
   const handleMoveCamper = async (newRoomId: string) => {
     if (!movingCamper) return;
+    // If this camper is the leader of the old room, clear leader_id
+    const oldRoom = dormRooms.find((r) => r.id === movingCamper.fromRoomId);
+    if (oldRoom?.leader_id === movingCamper.registrantId) {
+      await supabase.from("camp_dorm_rooms" as any).update({ leader_id: null } as any).eq("id", movingCamper.fromRoomId);
+    }
     // Delete old, insert new
     await supabase.from("camp_dorm_assignments" as any).delete().eq("id", movingCamper.assignmentId);
     const { error } = await supabase.from("camp_dorm_assignments" as any).insert({ registrant_id: movingCamper.registrantId, room_id: newRoomId } as any);
@@ -337,6 +350,19 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
     setMovingCamper(null);
     fetchAll();
+  };
+
+  // Set room leader
+  const handleSetRoomLeader = async (roomId: string, registrantId: string) => {
+    const room = dormRooms.find((r) => r.id === roomId);
+    const newLeaderId = room?.leader_id === registrantId ? null : registrantId;
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ leader_id: newLeaderId } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      fetchAll();
+      toast({ title: newLeaderId ? "Room leader assigned! 👑" : "Room leader removed" });
+    }
   };
   const filtered = registrants.filter((r) => {
     if (filterGender !== "all" && r.gender !== filterGender) return false;
@@ -941,7 +967,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             );
           })()}
 
-          {/* Room cards */}
+          <TooltipProvider delayDuration={200}>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
             {dormRooms.map((room) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
@@ -950,12 +976,36 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               const filteredCampers = camperSearch
                 ? unassignedForGender.filter((r) => r.name.toLowerCase().includes(camperSearch.toLowerCase()))
                 : unassignedForGender;
+              const occupancyPercent = room.capacity > 0 ? Math.round((assigned.length / room.capacity) * 100) : 0;
+              const isMale = room.gender === "male";
+              const leader = room.leader_id ? registrants.find((r) => r.id === room.leader_id) : null;
+
+              // Sort assigned: leader first
+              const sortedAssigned = [...assigned].sort((a, b) => {
+                if (a.registrant_id === room.leader_id) return -1;
+                if (b.registrant_id === room.leader_id) return 1;
+                return 0;
+              });
 
               return (
-                <Card key={room.id} className={room.is_reserved ? "border-amber-500/50 bg-amber-500/5" : ""}>
+                <Card key={room.id} className={`overflow-hidden transition-all hover:shadow-md ${room.is_reserved ? "ring-1 ring-amber-500/40" : ""}`}>
+                  {/* Gradient Header */}
+                  <div className={`h-2 w-full ${
+                    room.is_reserved
+                      ? "bg-gradient-to-r from-amber-400 to-amber-600"
+                      : isMale
+                        ? "bg-gradient-to-r from-blue-400 to-blue-600"
+                        : "bg-gradient-to-r from-pink-400 to-pink-600"
+                  }`} />
+
                   <CardHeader className="pb-2 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
+                        <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
+                          isMale ? "bg-blue-500/10 text-blue-600" : "bg-pink-500/10 text-pink-600"
+                        }`}>
+                          <BedDouble className="h-5 w-5" />
+                        </div>
                         {editingRoomName === room.id ? (
                           <div className="flex items-center gap-1">
                             <Input
@@ -975,16 +1025,16 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                         ) : (
                           <button
                             onClick={() => { setEditingRoomName(room.id); setRoomNameValue(room.name); }}
-                            className="flex items-center gap-1 group/name"
+                            className="flex items-center gap-1 group/name min-w-0"
                           >
                             <CardTitle className="text-base truncate">{room.name}</CardTitle>
                             <Pencil className="h-3 w-3 text-muted-foreground opacity-0 group-hover/name:opacity-100 transition-opacity shrink-0" />
                           </button>
                         )}
-                        {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px] shrink-0">Reserved</Badge>}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <Badge variant={room.gender === "male" ? "default" : "secondary"} className="text-[10px]">{room.gender}</Badge>
+                        {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">Reserved</Badge>}
+                        <Badge variant={isMale ? "default" : "secondary"} className="text-[10px]">{room.gender}</Badge>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>
                           <Trash2 className="h-3.5 w-3.5 text-destructive" />
                         </Button>
@@ -1023,38 +1073,117 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       )}
                     </div>
 
-                    <p className="text-xs text-muted-foreground">{assigned.length} / {room.capacity} occupants</p>
+                    {/* Occupancy bar */}
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-muted-foreground">{assigned.length} / {room.capacity} occupants</span>
+                        <span className={`font-medium ${
+                          occupancyPercent >= 100 ? "text-red-500" : occupancyPercent >= 75 ? "text-amber-500" : "text-green-500"
+                        }`}>{occupancyPercent}%</span>
+                      </div>
+                      <Progress
+                        value={occupancyPercent}
+                        className={`h-2 ${
+                          occupancyPercent >= 100 ? "[&>div]:bg-red-500" : occupancyPercent >= 75 ? "[&>div]:bg-amber-500" : "[&>div]:bg-green-500"
+                        }`}
+                      />
+                    </div>
+
+                    {/* Leader info */}
+                    {leader && (
+                      <div className="flex items-center gap-2 p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                        <Crown className="h-4 w-4 text-amber-600 shrink-0" />
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold truncate">{leader.name}</p>
+                          <p className="text-[10px] text-muted-foreground">Room Leader · Keys & room condition</p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Occupant avatar row */}
+                    {assigned.length > 0 && (
+                      <div className="flex items-center gap-1 flex-wrap">
+                        {sortedAssigned.map((a) => {
+                          const reg = registrants.find((r) => r.id === a.registrant_id);
+                          const initial = reg?.name?.charAt(0)?.toUpperCase() || "?";
+                          const isLeader = a.registrant_id === room.leader_id;
+                          return (
+                            <Tooltip key={a.id}>
+                              <TooltipTrigger asChild>
+                                <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-medium cursor-default transition-all ${
+                                  isLeader
+                                    ? "bg-amber-500 text-white ring-2 ring-amber-300"
+                                    : isMale
+                                      ? "bg-blue-500/15 text-blue-700"
+                                      : "bg-pink-500/15 text-pink-700"
+                                }`}>
+                                  {isLeader ? <Crown className="h-3.5 w-3.5" /> : initial}
+                                </div>
+                              </TooltipTrigger>
+                              <TooltipContent side="bottom" className="text-xs">
+                                <p className="font-medium">{reg?.name || "Unknown"}</p>
+                                <p className="text-muted-foreground">{reg?.campus_slug || "—"}</p>
+                                {isLeader && <p className="text-amber-600 font-medium">👑 Room Leader</p>}
+                              </TooltipContent>
+                            </Tooltip>
+                          );
+                        })}
+                      </div>
+                    )}
                   </CardHeader>
+
                   <CardContent className="space-y-2">
                     {assigned.length > 0 ? (
                       <div className="space-y-1">
-                        {assigned.map((a) => (
-                          <div key={a.id} className="flex items-center justify-between text-sm p-1.5 rounded bg-muted/50 group">
-                            <div className="min-w-0">
-                              <span className="truncate block">{getName(a.registrant_id)}</span>
-                              <span className="text-[10px] text-muted-foreground">{getCampus(a.registrant_id)}</span>
+                        {sortedAssigned.map((a) => {
+                          const isLeader = a.registrant_id === room.leader_id;
+                          return (
+                            <div key={a.id} className={`flex items-center justify-between text-sm p-1.5 rounded group transition-colors ${
+                              isLeader ? "bg-amber-500/10 border border-amber-500/20" : "bg-muted/50"
+                            }`}>
+                              <div className="min-w-0 flex items-center gap-1.5">
+                                {isLeader && <Crown className="h-3.5 w-3.5 text-amber-600 shrink-0" />}
+                                <div className="min-w-0">
+                                  <span className="truncate block text-sm">{getName(a.registrant_id)}</span>
+                                  <span className="text-[10px] text-muted-foreground">{getCampus(a.registrant_id)}</span>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="ghost" size="icon" className={`h-6 w-6 ${isLeader ? "text-amber-600" : ""}`}
+                                      onClick={() => handleSetRoomLeader(room.id, a.registrant_id)}
+                                      title={isLeader ? "Remove as leader" : "Set as room leader"}
+                                    >
+                                      <Crown className="h-3 w-3" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="top" className="text-xs">
+                                    {isLeader ? "Remove as leader" : "Set as room leader"}
+                                  </TooltipContent>
+                                </Tooltip>
+                                <Button
+                                  variant="ghost" size="icon" className="h-6 w-6"
+                                  onClick={() => setMovingCamper({ assignmentId: a.id, registrantId: a.registrant_id, fromRoomId: room.id })}
+                                  title="Move to another room"
+                                >
+                                  <ArrowRightLeft className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  variant="ghost" size="icon" className="h-6 w-6"
+                                  onClick={() => handleUnassign(a.id, a.registrant_id, room.id)}
+                                  title="Unassign"
+                                >
+                                  <X className="h-3 w-3 text-destructive" />
+                                </Button>
+                              </div>
                             </div>
-                            <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
-                              <Button
-                                variant="ghost" size="icon" className="h-6 w-6"
-                                onClick={() => setMovingCamper({ assignmentId: a.id, registrantId: a.registrant_id, fromRoomId: room.id })}
-                                title="Move to another room"
-                              >
-                                <ArrowRightLeft className="h-3 w-3" />
-                              </Button>
-                              <Button
-                                variant="ghost" size="icon" className="h-6 w-6"
-                                onClick={() => handleUnassign(a.id)}
-                                title="Unassign"
-                              >
-                                <X className="h-3 w-3 text-destructive" />
-                              </Button>
-                            </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground">No occupants yet.</p>
+                      <p className="text-sm text-muted-foreground text-center py-3">No occupants yet.</p>
                     )}
 
                     {/* Add camper button / search */}
@@ -1108,6 +1237,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               </Card>
             )}
           </div>
+          </TooltipProvider>
 
           {/* Move camper dialog */}
           <AlertDialog open={!!movingCamper} onOpenChange={(open) => !open && setMovingCamper(null)}>

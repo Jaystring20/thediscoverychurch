@@ -1,49 +1,62 @@
 
 
-## Fun Room Card Design + Room Leader System
+## Room Reservation System & Manual Reassignment
 
-Two changes: make the dorm room cards visually engaging, and add a room leader assignment system for accountability.
+Three interconnected changes to give coordinators full control over room assignments.
 
-### 1. Database: Add `leader_id` to `camp_dorm_rooms`
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
 **Migration:**
 ```sql
-ALTER TABLE public.camp_dorm_rooms
-  ADD COLUMN leader_id uuid REFERENCES public.camp_registrants(id) ON DELETE SET NULL;
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
 ```
 
-This references a registrant already assigned to the room, serving as the contact person responsible for keys and room condition.
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-### 2. Visual Room Card Redesign in `CampManagement.tsx`
+### 2. Update auto-assign logic to skip reserved rooms
 
-Transform the current plain cards into a more visual, fun layout:
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
 
-- **Room icon header** with a colored gradient strip at the top (blue for male, pink for female, amber overlay for reserved)
-- **Occupancy progress bar** replacing the plain "X / Y occupants" text — a visual fill bar showing how full the room is (green when low, amber when near capacity, red when full)
-- **Door/bed icon** with the room number prominently displayed
-- **Occupant avatars** shown as small circular initials (first letter of name) in a row, with a tooltip showing full name + campus on hover
-- **Leader badge**: the assigned leader gets a crown/star icon next to their name and is listed first
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
 
-### 3. Room Leader Assignment UI
+### 3. Room card UI enhancements in CampManagement.tsx
 
-On each occupant row inside a room card:
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
 
-- Add a small **crown icon button** that appears on hover (alongside the existing Move and X buttons)
-- Clicking it sets that registrant as the room's `leader_id`
-- The current leader displays with a **gold crown badge** and "Room Leader" subtitle text
-- If the leader is unassigned/moved out of the room, `leader_id` is automatically cleared
-- Leader info visible at a glance: name, campus, and a subtle "Responsible for keys & room condition" note
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
 
-### 4. Handler Logic
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
 
-- `handleSetRoomLeader(roomId, registrantId)` — updates `camp_dorm_rooms.leader_id`
-- `handleUnassign` — if the unassigned camper is the leader, also clears `leader_id`
-- `handleMoveCamper` — same check when moving the leader out
+### 4. Update DormRoom interface
 
-### Summary
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
+```
 
-| Area | Change |
+### Summary of file changes
+
+| File | Change |
 |------|--------|
-| Migration | Add `leader_id` column to `camp_dorm_rooms` |
-| `CampManagement.tsx` | Visual card redesign with gradient headers, progress bars, initial avatars; leader assign/display UI; update unassign/move to clear leader |
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 
