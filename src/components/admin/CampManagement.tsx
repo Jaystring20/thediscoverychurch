@@ -26,8 +26,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
   Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
-  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield,
+  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown,
 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
