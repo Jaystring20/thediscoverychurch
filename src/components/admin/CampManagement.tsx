@@ -134,6 +134,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   // Room reservation & manual assignment
   const [editingRoomLabel, setEditingRoomLabel] = useState<string | null>(null);
   const [roomLabelValue, setRoomLabelValue] = useState("");
+  const [editingRoomName, setEditingRoomName] = useState<string | null>(null);
+  const [roomNameValue, setRoomNameValue] = useState("");
   const [addingCamperToRoom, setAddingCamperToRoom] = useState<string | null>(null);
   const [camperSearch, setCamperSearch] = useState("");
   const [movingCamper, setMovingCamper] = useState<{ assignmentId: string; registrantId: string; fromRoomId: string } | null>(null);
@@ -266,6 +268,23 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     } else {
       fetchAll();
       toast({ title: room.is_reserved ? "Room unreserved" : "Room reserved ✨" });
+    }
+  };
+
+  // Update room name
+  const handleSaveRoomName = async (roomId: string) => {
+    const trimmed = roomNameValue.trim();
+    if (!trimmed) {
+      toast({ title: "Error", description: "Room name cannot be empty", variant: "destructive" });
+      return;
+    }
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ name: trimmed } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      setEditingRoomName(null);
+      setRoomNameValue("");
+      fetchAll();
     }
   };
 
@@ -937,7 +956,31 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                   <CardHeader className="pb-2 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
-                        <CardTitle className="text-base truncate">{room.name}</CardTitle>
+                        {editingRoomName === room.id ? (
+                          <div className="flex items-center gap-1">
+                            <Input
+                              value={roomNameValue}
+                              onChange={(e) => setRoomNameValue(e.target.value)}
+                              className="h-7 text-sm w-32"
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") handleSaveRoomName(room.id);
+                                if (e.key === "Escape") setEditingRoomName(null);
+                              }}
+                              autoFocus
+                            />
+                            <Button size="icon" variant="ghost" className="h-7 w-7" onClick={() => handleSaveRoomName(room.id)}>
+                              <Check className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => { setEditingRoomName(room.id); setRoomNameValue(room.name); }}
+                            className="flex items-center gap-1 group/name"
+                          >
+                            <CardTitle className="text-base truncate">{room.name}</CardTitle>
+                            <Pencil className="h-3 w-3 text-muted-foreground opacity-0 group-hover/name:opacity-100 transition-opacity shrink-0" />
+                          </button>
+                        )}
                         {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px] shrink-0">Reserved</Badge>}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">

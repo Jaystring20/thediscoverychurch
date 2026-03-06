@@ -65,9 +65,22 @@ export default function Auth() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (user) {
-      navigate("/");
-    }
+    if (!user) return;
+    
+    const checkRoleAndRedirect = async () => {
+      const [adminRes, coordRes] = await Promise.all([
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' }),
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'camp_coordinator' as any }),
+      ]);
+      
+      if (adminRes.data || coordRes.data) {
+        navigate("/admin");
+      } else {
+        navigate("/");
+      }
+    };
+    
+    checkRoleAndRedirect();
   }, [user, navigate]);
 
   // Fetch branches for the dropdown using public view (excludes sensitive contact info)
