@@ -1,7 +1,9 @@
-import { useEffect } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Routes, Route, useLocation, useNavigate } from "react-router-dom";
 import { AnimatePresence } from "framer-motion";
 import { PageTransition } from "./PageTransition";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import Index from "@/pages/Index";
 import Auth from "@/pages/Auth";
 import ResetPassword from "@/pages/ResetPassword";
@@ -23,11 +25,35 @@ import NotFound from "@/pages/NotFound";
 
 export const AnimatedRoutes = () => {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, loading } = useAuth();
+  const [roleChecked, setRoleChecked] = useState(false);
 
   // Scroll to top on route change
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [location.pathname]);
+
+  // Auto-redirect coordinators/admins to /admin when they land on / or /auth
+  useEffect(() => {
+    if (loading || !user) {
+      setRoleChecked(false);
+      return;
+    }
+    if (location.pathname !== "/" && location.pathname !== "/auth") return;
+
+    const checkRole = async () => {
+      const [adminRes, coordRes] = await Promise.all([
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' }),
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'camp_coordinator' as any }),
+      ]);
+      if (adminRes.data || coordRes.data) {
+        navigate("/admin", { replace: true });
+      }
+      setRoleChecked(true);
+    };
+    checkRole();
+  }, [user, loading, location.pathname, navigate]);
 
   return (
     <AnimatePresence mode="wait" initial={false}>
