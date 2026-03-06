@@ -56,6 +56,7 @@ interface DormRoom {
   capacity: number;
   is_reserved: boolean;
   label: string | null;
+  leader_id: string | null;
 }
 
 interface ActivityTeam {
@@ -316,7 +317,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   };
 
   // Unassign camper from room
-  const handleUnassign = async (assignmentId: string) => {
+  const handleUnassign = async (assignmentId: string, registrantId: string, roomId: string) => {
+    // If this camper is the room leader, clear leader_id
+    const room = dormRooms.find((r) => r.id === roomId);
+    if (room?.leader_id === registrantId) {
+      await supabase.from("camp_dorm_rooms" as any).update({ leader_id: null } as any).eq("id", roomId);
+    }
     const { error } = await supabase.from("camp_dorm_assignments" as any).delete().eq("id", assignmentId);
     if (error) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -329,6 +335,11 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   // Move camper to different room
   const handleMoveCamper = async (newRoomId: string) => {
     if (!movingCamper) return;
+    // If this camper is the leader of the old room, clear leader_id
+    const oldRoom = dormRooms.find((r) => r.id === movingCamper.fromRoomId);
+    if (oldRoom?.leader_id === movingCamper.registrantId) {
+      await supabase.from("camp_dorm_rooms" as any).update({ leader_id: null } as any).eq("id", movingCamper.fromRoomId);
+    }
     // Delete old, insert new
     await supabase.from("camp_dorm_assignments" as any).delete().eq("id", movingCamper.assignmentId);
     const { error } = await supabase.from("camp_dorm_assignments" as any).insert({ registrant_id: movingCamper.registrantId, room_id: newRoomId } as any);
@@ -339,6 +350,19 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
     setMovingCamper(null);
     fetchAll();
+  };
+
+  // Set room leader
+  const handleSetRoomLeader = async (roomId: string, registrantId: string) => {
+    const room = dormRooms.find((r) => r.id === roomId);
+    const newLeaderId = room?.leader_id === registrantId ? null : registrantId;
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ leader_id: newLeaderId } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      fetchAll();
+      toast({ title: newLeaderId ? "Room leader assigned! 👑" : "Room leader removed" });
+    }
   };
   const filtered = registrants.filter((r) => {
     if (filterGender !== "all" && r.gender !== filterGender) return false;
