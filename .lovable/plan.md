@@ -1,24 +1,62 @@
 
 
-## Add Summary Stats Bar to Dorms Tab
+## Room Reservation System & Manual Reassignment
 
-A stats bar inserted between the room management card (line 832) and the unassigned campers section (line 834), showing key metrics at a glance.
+Three interconnected changes to give coordinators full control over room assignments.
 
-### Changes to `src/components/admin/CampManagement.tsx`
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
-Insert a new stats grid after the room management card (`</Card>` at line 832) and before the unassigned campers section:
+**Migration:**
+```sql
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
+```
 
-- **6 stat cards** in a responsive grid (`grid-cols-2 sm:grid-cols-3 lg:grid-cols-6`):
-  1. **Total Rooms** — `dormRooms.length`
-  2. **Reserved** — rooms where `is_reserved === true`
-  3. **Male Assigned** — male registrants with a dorm assignment
-  4. **Male Unassigned** — male registrants without assignment
-  5. **Female Assigned** — female registrants with a dorm assignment
-  6. **Female Unassigned** — female registrants without assignment
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-- Each card uses a small icon (from lucide), a count, and a label
-- Color-coded: reserved in amber, assigned in green, unassigned in red/orange
-- All data derived from existing `dormRooms`, `registrants`, and `dormAssignments` state — no new queries needed
+### 2. Update auto-assign logic to skip reserved rooms
 
-One file, no backend changes.
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+
+### 3. Room card UI enhancements in CampManagement.tsx
+
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
+
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+
+### 4. Update DormRoom interface
+
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
+```
+
+### Summary of file changes
+
+| File | Change |
+|------|--------|
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 
