@@ -1,62 +1,34 @@
 
 
-## Room Reservation System & Manual Reassignment
+## Editable Room Names + Auto-Redirect for Camp Coordinators
 
-Three interconnected changes to give coordinators full control over room assignments.
+### 1. Editable room names in `CampManagement.tsx`
 
-### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
+Make the room name (`CardTitle`) clickable to enter inline edit mode, similar to the existing label editing pattern:
 
-**Migration:**
-```sql
-ALTER TABLE public.camp_dorm_rooms 
-  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
-  ADD COLUMN label text;
-```
+- Add state: `editingRoomName: string | null` and `roomNameValue: string`
+- Replace the static `<CardTitle>{room.name}</CardTitle>` (line 940) with a click-to-edit pattern:
+  - Default: room name displayed as a clickable button with a small pencil icon on hover
+  - Editing: inline `<Input>` with a check button, Enter to save
+- Handler `handleSaveRoomName(roomId)` updates `camp_dorm_rooms` set `name = roomNameValue` where `id = roomId`, then refreshes data
 
-- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
-- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
+### 2. Auto-redirect coordinators to Camp Dashboard after sign-in
 
-### 2. Update auto-assign logic to skip reserved rooms
+In `src/pages/Auth.tsx`, update the `useEffect` that runs when `user` changes (line 67-71):
 
-**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+- After detecting `user` is set, check if they have the `camp_coordinator` role via `supabase.rpc('has_role', ...)`
+- If they are a coordinator (but not a full admin), redirect to `/admin` instead of `/`
+- Full admins also redirect to `/admin`
+- Regular users continue to `/` as before
 
-Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+This ensures that when a pending coordinator signs up and their role is auto-assigned, they land directly on the admin dashboard with the Camp tab.
 
-### 3. Room card UI enhancements in CampManagement.tsx
-
-**Reserve/Unreserve toggle on each room card:**
-- A small toggle or button on each room card header to mark it as reserved
-- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
-- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
-
-**Manual assign/reassign campers:**
-- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
-- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
-- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
-- When moving, the old assignment is deleted and a new one inserted in a single flow
-
-**Unassigned campers section:**
-- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
-- Each unassigned camper has a "quick-assign" dropdown to pick any available room
-
-### 4. Update DormRoom interface
-
-```typescript
-interface DormRoom {
-  id: string;
-  name: string;
-  gender: string;
-  capacity: number;
-  is_reserved: boolean;
-  label: string | null;
-}
-```
-
-### Summary of file changes
+### Files changed
 
 | File | Change |
 |------|--------|
-| Migration | Add `is_reserved` + `label` columns |
-| `auto-assign-camper/index.ts` | Filter out reserved rooms |
-| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
+| `CampManagement.tsx` | Add inline room name editing (state + UI + handler) |
+| `Auth.tsx` | Role check on login → redirect coordinators/admins to `/admin` |
+
+No backend changes needed.
 
