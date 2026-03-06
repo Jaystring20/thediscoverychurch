@@ -199,6 +199,7 @@ export type Database = {
           id: string
           is_reserved: boolean
           label: string | null
+          leader_id: string | null
           name: string
         }
         Insert: {
@@ -208,6 +209,7 @@ export type Database = {
           id?: string
           is_reserved?: boolean
           label?: string | null
+          leader_id?: string | null
           name: string
         }
         Update: {
@@ -217,9 +219,18 @@ export type Database = {
           id?: string
           is_reserved?: boolean
           label?: string | null
+          leader_id?: string | null
           name?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "camp_dorm_rooms_leader_id_fkey"
+            columns: ["leader_id"]
+            isOneToOne: false
+            referencedRelation: "camp_registrants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       camp_registrants: {
         Row: {
