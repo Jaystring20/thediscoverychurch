@@ -831,6 +831,38 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             </CardContent>
           </Card>
 
+          {/* Summary Stats Bar */}
+          {(() => {
+            const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
+            const totalRooms = dormRooms.length;
+            const reservedRooms = dormRooms.filter((r) => r.is_reserved).length;
+            const maleAssigned = registrants.filter((r) => r.gender === "male" && assignedIds.has(r.id)).length;
+            const maleUnassigned = registrants.filter((r) => r.gender === "male" && !assignedIds.has(r.id)).length;
+            const femaleAssigned = registrants.filter((r) => r.gender === "female" && assignedIds.has(r.id)).length;
+            const femaleUnassigned = registrants.filter((r) => r.gender === "female" && !assignedIds.has(r.id)).length;
+
+            const statCards = [
+              { icon: DoorOpen, label: "Total Rooms", value: totalRooms, color: "text-primary", bg: "bg-primary/10" },
+              { icon: Shield, label: "Reserved", value: reservedRooms, color: "text-amber-600", bg: "bg-amber-500/10" },
+              { icon: Users, label: "Male Assigned", value: maleAssigned, color: "text-green-600", bg: "bg-green-500/10" },
+              { icon: UserMinus, label: "Male Unassigned", value: maleUnassigned, color: "text-red-500", bg: "bg-red-500/10" },
+              { icon: Users, label: "Female Assigned", value: femaleAssigned, color: "text-green-600", bg: "bg-green-500/10" },
+              { icon: UserMinus, label: "Female Unassigned", value: femaleUnassigned, color: "text-orange-500", bg: "bg-orange-500/10" },
+            ];
+
+            return (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                {statCards.map((s) => (
+                  <div key={s.label} className={`rounded-xl border p-4 ${s.bg} flex flex-col items-center gap-1`}>
+                    <s.icon className={`h-5 w-5 ${s.color}`} />
+                    <span className="text-2xl font-bold">{s.value}</span>
+                    <span className="text-xs text-muted-foreground text-center">{s.label}</span>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
+
           {/* Unassigned Campers Section */}
           {(() => {
             const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
