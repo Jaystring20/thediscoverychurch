@@ -64,23 +64,11 @@ export default function Auth() {
   const { user, signIn, signUp, signInWithGoogle, resetPassword } = useAuth();
   const { toast } = useToast();
 
+  // Simple redirect: if already logged in, go home (role-based redirect handled globally in AnimatedRoutes)
   useEffect(() => {
-    if (!user) return;
-    
-    const checkRoleAndRedirect = async () => {
-      const [adminRes, coordRes] = await Promise.all([
-        supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' }),
-        supabase.rpc('has_role', { _user_id: user.id, _role: 'camp_coordinator' as any }),
-      ]);
-      
-      if (adminRes.data || coordRes.data) {
-        navigate("/admin");
-      } else {
-        navigate("/");
-      }
-    };
-    
-    checkRoleAndRedirect();
+    if (user) {
+      navigate("/");
+    }
   }, [user, navigate]);
 
   // Fetch branches for the dropdown using public view (excludes sensitive contact info)
