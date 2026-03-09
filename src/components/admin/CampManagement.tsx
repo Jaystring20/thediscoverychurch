@@ -26,7 +26,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
   Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
-  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown, Printer,
+  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown, Printer, ClipboardCheck,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -145,21 +145,33 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [movingCamper, setMovingCamper] = useState<{ assignmentId: string; registrantId: string; fromRoomId: string } | null>(null);
   const [unassignedOpen, setUnassignedOpen] = useState(true);
   const [rosterOpen, setRosterOpen] = useState(false);
+  const [roomChecklists, setRoomChecklists] = useState<Record<string, { checkIn: boolean; checkOut: boolean }>>({});
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    const [r, dr, at, da, aa] = await Promise.all([
+    const [r, dr, at, da, aa, cl] = await Promise.all([
       supabase.from("camp_registrants" as any).select("*").order("created_at", { ascending: false }),
       supabase.from("camp_dorm_rooms" as any).select("*").order("name"),
       supabase.from("camp_activity_teams" as any).select("*").order("name"),
       supabase.from("camp_dorm_assignments" as any).select("*"),
       supabase.from("camp_activity_assignments" as any).select("*"),
+      supabase.from("camp_room_checklists" as any).select("room_id, check_type"),
     ]);
     setRegistrants((r.data as any) || []);
     setDormRooms((dr.data as any) || []);
     setActivityTeams((at.data as any) || []);
     setDormAssignments((da.data as any) || []);
     setActivityAssignments((aa.data as any) || []);
+
+    // Build checklist status map
+    const clMap: Record<string, { checkIn: boolean; checkOut: boolean }> = {};
+    for (const c of (cl.data as any[]) || []) {
+      if (!clMap[c.room_id]) clMap[c.room_id] = { checkIn: false, checkOut: false };
+      if (c.check_type === "check_in") clMap[c.room_id].checkIn = true;
+      if (c.check_type === "check_out") clMap[c.room_id].checkOut = true;
+    }
+    setRoomChecklists(clMap);
+
     setLoading(false);
   }, []);
 
@@ -1040,6 +1052,27 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                         )}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
+                        {/* Checklist status indicator */}
+                        {roomChecklists[room.id] && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="flex items-center">
+                                <ClipboardCheck className={`h-4 w-4 ${
+                                  roomChecklists[room.id].checkIn && roomChecklists[room.id].checkOut
+                                    ? "text-green-500"
+                                    : "text-amber-500"
+                                }`} />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom" className="text-xs">
+                              {roomChecklists[room.id].checkIn && roomChecklists[room.id].checkOut
+                                ? "Check-in & check-out submitted"
+                                : roomChecklists[room.id].checkIn
+                                  ? "Check-in submitted, check-out pending"
+                                  : "Check-out submitted, check-in pending"}
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
                         {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">Reserved</Badge>}
                         <Badge variant={isMale ? "default" : "secondary"} className="text-[10px]">{room.gender}</Badge>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>

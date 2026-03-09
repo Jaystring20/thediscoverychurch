@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { RoomChecklistForm } from "./RoomChecklistForm";
 import { Search, Loader2, BedDouble, Users, Briefcase, UserPen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ interface LookupResult {
   dormRoom: { name: string; roommates: string[] } | null;
   activityTeam: { name: string; teammates: string[] } | null;
   industryPeers: string[];
+  leaderOfRoom: { id: string; name: string } | null;
 }
 
 export const CamperLookup = () => {
@@ -146,11 +148,22 @@ export const CamperLookup = () => {
         industryPeers = ((peers as any) || []).map((p: any) => p.name);
       }
 
+      // Check if registrant is a room leader
+      let leaderOfRoom: LookupResult["leaderOfRoom"] = null;
+      const { data: leaderRoom } = await supabase
+        .from("camp_dorm_rooms" as any)
+        .select("id, name")
+        .eq("leader_id", reg.id);
+      if ((leaderRoom as any)?.length) {
+        leaderOfRoom = { id: (leaderRoom as any)[0].id, name: (leaderRoom as any)[0].name };
+      }
+
       setResult({
         registrant: reg,
         dormRoom,
         activityTeam,
         industryPeers,
+        leaderOfRoom,
       });
     } catch (err: any) {
       toast({ title: "Error looking up profile", description: err.message, variant: "destructive" });
@@ -399,6 +412,14 @@ export const CamperLookup = () => {
                   )}
                 </CardContent>
               </Card>
+            )}
+            {/* Room Leader Checklist */}
+            {result.leaderOfRoom && (
+              <RoomChecklistForm
+                registrantId={result.registrant.id}
+                roomId={result.leaderOfRoom.id}
+                roomName={result.leaderOfRoom.name}
+              />
             )}
           </motion.div>
         )}

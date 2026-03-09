@@ -289,6 +289,66 @@ export type Database = {
           },
         ]
       }
+      camp_room_checklists: {
+        Row: {
+          bathroom_clean: boolean
+          beds_intact: boolean
+          check_type: string
+          created_at: string
+          fans_working: boolean
+          floor_clean: boolean
+          id: string
+          lights_working: boolean
+          notes: string | null
+          room_id: string
+          submitted_by: string
+          windows_ok: boolean
+        }
+        Insert: {
+          bathroom_clean?: boolean
+          beds_intact?: boolean
+          check_type: string
+          created_at?: string
+          fans_working?: boolean
+          floor_clean?: boolean
+          id?: string
+          lights_working?: boolean
+          notes?: string | null
+          room_id: string
+          submitted_by: string
+          windows_ok?: boolean
+        }
+        Update: {
+          bathroom_clean?: boolean
+          beds_intact?: boolean
+          check_type?: string
+          created_at?: string
+          fans_working?: boolean
+          floor_clean?: boolean
+          id?: string
+          lights_working?: boolean
+          notes?: string | null
+          room_id?: string
+          submitted_by?: string
+          windows_ok?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camp_room_checklists_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "camp_dorm_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "camp_room_checklists_submitted_by_fkey"
+            columns: ["submitted_by"]
+            isOneToOne: false
+            referencedRelation: "camp_registrants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       camp_team_members: {
         Row: {
           branch_id: string

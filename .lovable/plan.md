@@ -1,71 +1,62 @@
 
 
-## Room Condition Checklist
+## Room Reservation System & Manual Reassignment
 
-Add a checklist system where room leaders can document room condition at check-in and check-out, accessible via the CamperLookup flow (since room leaders are registrants, not authenticated users).
+Three interconnected changes to give coordinators full control over room assignments.
 
-### 1. Database: New `camp_room_checklists` table
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
 **Migration:**
 ```sql
-CREATE TABLE public.camp_room_checklists (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  room_id uuid NOT NULL REFERENCES public.camp_dorm_rooms(id) ON DELETE CASCADE,
-  submitted_by uuid NOT NULL REFERENCES public.camp_registrants(id) ON DELETE CASCADE,
-  check_type text NOT NULL, -- 'check_in' or 'check_out'
-  lights_working boolean NOT NULL DEFAULT false,
-  fans_working boolean NOT NULL DEFAULT false,
-  beds_intact boolean NOT NULL DEFAULT false,
-  bathroom_clean boolean NOT NULL DEFAULT false,
-  windows_ok boolean NOT NULL DEFAULT false,
-  floor_clean boolean NOT NULL DEFAULT false,
-  notes text,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-ALTER TABLE public.camp_room_checklists ENABLE ROW LEVEL SECURITY;
-
--- Anyone can insert (room leaders submitting via lookup)
-CREATE POLICY "Anyone can submit room checklist"
-  ON public.camp_room_checklists FOR INSERT
-  WITH CHECK (true);
-
--- Anyone can view (needed for lookup display + admin)
-CREATE POLICY "Anyone can view room checklists"
-  ON public.camp_room_checklists FOR SELECT
-  USING (true);
-
--- Admins can manage
-CREATE POLICY "Admins can manage room checklists"
-  ON public.camp_room_checklists FOR ALL
-  USING (has_role(auth.uid(), 'admin'::app_role));
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
 ```
 
-### 2. Update `CamperLookup.tsx` — Room Leader Checklist UI
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-When the lookup result shows the camper is the **room leader** (check `camp_dorm_rooms.leader_id` matches their registrant ID):
+### 2. Update auto-assign logic to skip reserved rooms
 
-- Display a "Room Condition Checklist" card below their assignments
-- Two tabs/buttons: "Check-In" and "Check-Out"
-- 6 toggle items: Lights Working, Fans Working, Beds Intact, Bathroom Clean, Windows OK, Floor Clean
-- Optional notes textarea
-- Submit button that inserts into `camp_room_checklists`
-- Show previously submitted checklists if they exist (with timestamps)
-- Non-leaders see nothing extra
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
 
-### 3. Update `CampManagement.tsx` — Admin View
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
 
-In the dorm room cards, add a small clipboard icon that shows checklist status:
-- Green check if both check-in and check-out submitted
-- Yellow dot if only check-in submitted
-- No icon if nothing submitted yet
-- Clicking opens a popover/dialog showing the checklist details
+### 3. Room card UI enhancements in CampManagement.tsx
 
-### Files changed
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
+
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+
+### 4. Update DormRoom interface
+
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
+```
+
+### Summary of file changes
 
 | File | Change |
 |------|--------|
-| Migration | New `camp_room_checklists` table |
-| `src/components/camp/CamperLookup.tsx` | Room leader checklist form + display |
-| `src/components/admin/CampManagement.tsx` | Checklist status indicator on room cards |
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 
