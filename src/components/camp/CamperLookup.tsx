@@ -148,11 +148,22 @@ export const CamperLookup = () => {
         industryPeers = ((peers as any) || []).map((p: any) => p.name);
       }
 
+      // Check if registrant is a room leader
+      let leaderOfRoom: LookupResult["leaderOfRoom"] = null;
+      const { data: leaderRoom } = await supabase
+        .from("camp_dorm_rooms" as any)
+        .select("id, name")
+        .eq("leader_id", reg.id);
+      if ((leaderRoom as any)?.length) {
+        leaderOfRoom = { id: (leaderRoom as any)[0].id, name: (leaderRoom as any)[0].name };
+      }
+
       setResult({
         registrant: reg,
         dormRoom,
         activityTeam,
         industryPeers,
+        leaderOfRoom,
       });
     } catch (err: any) {
       toast({ title: "Error looking up profile", description: err.message, variant: "destructive" });
