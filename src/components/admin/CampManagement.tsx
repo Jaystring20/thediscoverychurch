@@ -26,7 +26,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
   Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
-  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown,
+  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown, Printer,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -35,6 +35,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CampDashboardTour } from "./CampDashboardTour";
+import { PrintableRoomRoster } from "./PrintableRoomRoster";
 
 // Types
 interface Registrant {
@@ -143,6 +144,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [camperSearch, setCamperSearch] = useState("");
   const [movingCamper, setMovingCamper] = useState<{ assignmentId: string; registrantId: string; fromRoomId: string } | null>(null);
   const [unassignedOpen, setUnassignedOpen] = useState(true);
+  const [rosterOpen, setRosterOpen] = useState(false);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -784,7 +786,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Dorm Room Management</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle>Dorm Room Management</CardTitle>
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
+                  <Printer className="h-4 w-4" /> Print Roster
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Bulk add rooms */}
@@ -1440,6 +1447,13 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         </AlertDialogContent>
       </AlertDialog>
 
+      <PrintableRoomRoster
+        open={rosterOpen}
+        onOpenChange={setRosterOpen}
+        dormRooms={dormRooms}
+        dormAssignments={dormAssignments}
+        registrants={registrants}
+      />
     </div>
   );
 };

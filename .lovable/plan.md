@@ -1,37 +1,62 @@
 
 
-## Printable Room Roster for Camp Check-In
+## Room Reservation System & Manual Reassignment
 
-Add a "Print Roster" button to the Dorms tab that opens a print-optimized view of all rooms with their details.
+Three interconnected changes to give coordinators full control over room assignments.
 
-### Approach
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
-Create a new component `src/components/admin/PrintableRoomRoster.tsx` that renders a print-friendly layout, and add a button in `CampManagement.tsx` to trigger it.
+**Migration:**
+```sql
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
+```
 
-### New file: `src/components/admin/PrintableRoomRoster.tsx`
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-A dialog/modal component that:
-- Receives `dormRooms`, `dormAssignments`, `registrants` as props
-- Renders each room as a card/table row showing:
-  - Room name + gender
-  - Leader name (highlighted with crown icon) + phone + campus
-  - All occupants listed with: name, campus, phone, industry
-  - Empty slots shown as blank rows (capacity - assigned count)
-- Uses `@media print` CSS to hide the dialog chrome and show only the roster
-- Groups rooms by gender (Male rooms first, then Female)
-- A "Print" button that calls `window.print()`
+### 2. Update auto-assign logic to skip reserved rooms
 
-### Changes to `CampManagement.tsx`
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
 
-- Import `PrintableRoomRoster`
-- Add a `Printer` icon button next to existing controls in the Dorms tab header
-- Pass current state data as props
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
 
-### Print styling
+### 3. Room card UI enhancements in CampManagement.tsx
 
-Add print-specific CSS in the component using Tailwind's `print:` utilities:
-- Hide non-roster elements
-- Clean black-and-white layout
-- Page breaks between gender groups
-- Compact table format optimized for A4
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
+
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+
+### 4. Update DormRoom interface
+
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
+```
+
+### Summary of file changes
+
+| File | Change |
+|------|--------|
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 
