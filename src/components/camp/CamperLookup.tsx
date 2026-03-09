@@ -413,6 +413,14 @@ export const CamperLookup = () => {
                 </CardContent>
               </Card>
             )}
+            {/* Room Leader Checklist */}
+            {result.leaderOfRoom && (
+              <RoomChecklistForm
+                registrantId={result.registrant.id}
+                roomId={result.leaderOfRoom.id}
+                roomName={result.leaderOfRoom.name}
+              />
+            )}
           </motion.div>
         )}
       </AnimatePresence>
