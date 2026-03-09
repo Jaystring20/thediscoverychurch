@@ -786,7 +786,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle>Dorm Room Management</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle>Dorm Room Management</CardTitle>
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
+                  <Printer className="h-4 w-4" /> Print Roster
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Bulk add rooms */}
