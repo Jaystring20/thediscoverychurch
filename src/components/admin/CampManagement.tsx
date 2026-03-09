@@ -1052,6 +1052,27 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                         )}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
+                        {/* Checklist status indicator */}
+                        {roomChecklists[room.id] && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <div className="flex items-center">
+                                <ClipboardCheck className={`h-4 w-4 ${
+                                  roomChecklists[room.id].checkIn && roomChecklists[room.id].checkOut
+                                    ? "text-green-500"
+                                    : "text-amber-500"
+                                }`} />
+                              </div>
+                            </TooltipTrigger>
+                            <TooltipContent side="bottom" className="text-xs">
+                              {roomChecklists[room.id].checkIn && roomChecklists[room.id].checkOut
+                                ? "Check-in & check-out submitted"
+                                : roomChecklists[room.id].checkIn
+                                  ? "Check-in submitted, check-out pending"
+                                  : "Check-out submitted, check-in pending"}
+                            </TooltipContent>
+                          </Tooltip>
+                        )}
                         {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">Reserved</Badge>}
                         <Badge variant={isMale ? "default" : "secondary"} className="text-[10px]">{room.gender}</Badge>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>
