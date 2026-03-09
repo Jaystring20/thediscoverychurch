@@ -25,6 +25,7 @@ interface LookupResult {
   dormRoom: { name: string; roommates: string[] } | null;
   activityTeam: { name: string; teammates: string[] } | null;
   industryPeers: string[];
+  leaderOfRoom: { id: string; name: string } | null;
 }
 
 export const CamperLookup = () => {
