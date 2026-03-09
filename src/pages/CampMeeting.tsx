@@ -706,7 +706,7 @@ const CampMeeting = () => {
       </section>
 
       {/* REGISTRATION */}
-      <section className="py-20 relative overflow-hidden" id="register">
+      <section className="py-20 relative z-10" id="register">
         <div className="container mx-auto px-4">
           <motion.div
             className="text-center mb-10"
