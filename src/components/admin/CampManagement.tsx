@@ -35,6 +35,7 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { CampDashboardTour } from "./CampDashboardTour";
+import { PrintableRoomRoster } from "./PrintableRoomRoster";
 
 // Types
 interface Registrant {
