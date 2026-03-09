@@ -1447,6 +1447,13 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         </AlertDialogContent>
       </AlertDialog>
 
+      <PrintableRoomRoster
+        open={rosterOpen}
+        onOpenChange={setRosterOpen}
+        dormRooms={dormRooms}
+        dormAssignments={dormAssignments}
+        registrants={registrants}
+      />
     </div>
   );
 };
