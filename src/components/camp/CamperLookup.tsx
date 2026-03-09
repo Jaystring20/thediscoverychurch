@@ -1,14 +1,27 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Loader2, BedDouble, Users, Briefcase } from "lucide-react";
+import { Search, Loader2, BedDouble, Users, Briefcase, UserPen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 
+const INDUSTRIES = [
+  "Technology", "Finance & Banking", "Education", "Healthcare",
+  "Creative Arts & Media", "Law", "Engineering", "Agriculture",
+  "Ministry & Non-Profit", "Real Estate", "Consulting", "Other",
+];
+
 interface LookupResult {
-  registrant: { name: string; gender: string; campus_slug: string; industry: string | null };
+  registrant: { id: string; name: string; gender: string; campus_slug: string; industry: string | null; phone: string | null };
   dormRoom: { name: string; roommates: string[] } | null;
   activityTeam: { name: string; teammates: string[] } | null;
   industryPeers: string[];
@@ -20,6 +33,12 @@ export const CamperLookup = () => {
   const [result, setResult] = useState<LookupResult | null>(null);
   const [searched, setSearched] = useState(false);
 
+  // Profile completion state
+  const [isCompleting, setIsCompleting] = useState(false);
+  const [completionIndustry, setCompletionIndustry] = useState("");
+  const [completionPhone, setCompletionPhone] = useState("");
+  const [isSubmittingCompletion, setIsSubmittingCompletion] = useState(false);
+
   const handleLookup = async () => {
     if (!email.trim()) {
       toast({ title: "Please enter your email", variant: "destructive" });
@@ -29,9 +48,9 @@ export const CamperLookup = () => {
     setIsSearching(true);
     setResult(null);
     setSearched(true);
+    setIsCompleting(false);
 
     try {
-      // Find registrant
       const { data: registrants } = await supabase
         .from("camp_registrants" as any)
         .select("*")
@@ -59,7 +78,6 @@ export const CamperLookup = () => {
           .eq("id", roomId)
           .single();
 
-        // Get roommates
         const { data: roommateAssigns } = await supabase
           .from("camp_dorm_assignments" as any)
           .select("registrant_id")
@@ -138,6 +156,49 @@ export const CamperLookup = () => {
       toast({ title: "Error looking up profile", description: err.message, variant: "destructive" });
     } finally {
       setIsSearching(false);
+    }
+  };
+
+  const needsCompletion = result && (!result.registrant.industry || !result.registrant.phone);
+
+  const handleCompleteProfile = async () => {
+    if (!result) return;
+
+    const updates: Record<string, any> = {};
+    if (!result.registrant.industry && completionIndustry) updates.industry = completionIndustry;
+    if (!result.registrant.phone && completionPhone.trim()) updates.phone = completionPhone.trim();
+
+    if (Object.keys(updates).length === 0) {
+      toast({ title: "Please fill in the missing fields", variant: "destructive" });
+      return;
+    }
+
+    setIsSubmittingCompletion(true);
+    try {
+      const { error } = await supabase
+        .from("camp_registrants" as any)
+        .update(updates as any)
+        .eq("id", result.registrant.id);
+
+      if (error) throw error;
+
+      // Re-run auto-assign to ensure assignments are up to date
+      try {
+        await supabase.functions.invoke("auto-assign-camper", {
+          body: { registrant_id: result.registrant.id },
+        });
+      } catch {
+        // Assignment sync failed silently
+      }
+
+      toast({ title: "Profile updated! 🎉" });
+      setIsCompleting(false);
+      // Refresh lookup
+      await handleLookup();
+    } catch (err: any) {
+      toast({ title: "Error updating profile", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSubmittingCompletion(false);
     }
   };
 
@@ -267,6 +328,78 @@ export const CamperLookup = () => {
                 )}
               </CardContent>
             </Card>
+
+            {/* Profile Completion */}
+            {needsCompletion && (
+              <Card className="bg-card/60 backdrop-blur-md border-accent/30">
+                <CardContent className="p-4">
+                  <div className="flex items-center gap-2 mb-3">
+                    <UserPen className="h-5 w-5 text-accent-foreground" />
+                    <h4 className="font-semibold">Complete Your Profile</h4>
+                  </div>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Some details are missing from your profile. Fill them in to get matched with your industry peers!
+                  </p>
+
+                  {!isCompleting ? (
+                    <Button variant="outline" className="w-full gap-2" onClick={() => {
+                      setIsCompleting(true);
+                      setCompletionIndustry("");
+                      setCompletionPhone(result.registrant.phone || "");
+                    }}>
+                      <UserPen className="h-4 w-4" />
+                      Update Missing Info
+                    </Button>
+                  ) : (
+                    <div className="space-y-3">
+                      {!result.registrant.industry && (
+                        <div>
+                          <label className="text-sm font-medium mb-1.5 block">Industry / Niche</label>
+                          <Select value={completionIndustry} onValueChange={setCompletionIndustry}>
+                            <SelectTrigger><SelectValue placeholder="Select your industry" /></SelectTrigger>
+                            <SelectContent>
+                              {INDUSTRIES.map((ind) => (
+                                <SelectItem key={ind} value={ind}>{ind}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+                      {!result.registrant.phone && (
+                        <div>
+                          <label className="text-sm font-medium mb-1.5 block">Phone Number</label>
+                          <Input
+                            type="tel"
+                            placeholder="+234..."
+                            value={completionPhone}
+                            onChange={(e) => setCompletionPhone(e.target.value)}
+                            maxLength={20}
+                          />
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          variant="outline"
+                          className="flex-1"
+                          onClick={() => setIsCompleting(false)}
+                          disabled={isSubmittingCompletion}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          className="flex-1 gap-2"
+                          onClick={handleCompleteProfile}
+                          disabled={isSubmittingCompletion}
+                        >
+                          {isSubmittingCompletion ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                          Save
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
