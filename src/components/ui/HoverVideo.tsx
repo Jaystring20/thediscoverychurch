@@ -12,7 +12,7 @@ interface HoverVideoProps {
 const HoverVideo: React.FC<HoverVideoProps> = ({ src, poster, className, loopDelay = 3000 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const loopTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const loopTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
