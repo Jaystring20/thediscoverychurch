@@ -911,7 +911,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               </div>
 
               <div className="flex gap-2">
-                <Button onClick={autoAssignDorms} disabled={isAssigningDorms} className="gap-2">
+                <Button onClick={() => setShowAutoAssignConfirm(true)} disabled={isAssigningDorms} className="gap-2">
                   {isAssigningDorms ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
                   Auto-Assign Rooms
                 </Button>
