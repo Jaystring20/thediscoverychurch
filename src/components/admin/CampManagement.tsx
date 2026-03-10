@@ -121,6 +121,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [newRoomCapacity, setNewRoomCapacity] = useState("4");
   const [isAssigningDorms, setIsAssigningDorms] = useState(false);
   const [isAssigningTeams, setIsAssigningTeams] = useState(false);
+  const [showAutoAssignConfirm, setShowAutoAssignConfirm] = useState(false);
   // Bulk add rooms
   const [bulkCount, setBulkCount] = useState("18");
   const [bulkGender, setBulkGender] = useState("male");
@@ -488,12 +489,30 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
     setIsAssigningDorms(true);
     try {
-      // Clear existing assignments
-      await supabase.from("camp_dorm_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      // Get reserved room IDs to protect their assignments
+      const reservedRoomIds = dormRooms.filter((r) => r.is_reserved).map((r) => r.id);
+
+      // Only clear assignments for NON-reserved rooms
+      if (reservedRoomIds.length > 0) {
+        // Delete assignments where room_id is not in reserved rooms
+        const nonReservedRoomIds = dormRooms.filter((r) => !r.is_reserved).map((r) => r.id);
+        for (const roomId of nonReservedRoomIds) {
+          await supabase.from("camp_dorm_assignments" as any).delete().eq("room_id", roomId);
+        }
+      } else {
+        await supabase.from("camp_dorm_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      }
+
+      // Get registrants already assigned to reserved rooms (to exclude from auto-assign)
+      const reservedAssignedIds = new Set(
+        dormAssignments
+          .filter((a) => reservedRoomIds.includes(a.room_id))
+          .map((a) => a.registrant_id)
+      );
 
       for (const gender of ["male", "female"] as const) {
         const genderRooms = dormRooms.filter((r) => r.gender === gender && !r.is_reserved);
-        const genderRegs = registrants.filter((r) => r.gender === gender);
+        const genderRegs = registrants.filter((r) => r.gender === gender && !reservedAssignedIds.has(r.id));
 
         if (genderRooms.length === 0 || genderRegs.length === 0) continue;
 
@@ -892,7 +911,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               </div>
 
               <div className="flex gap-2">
-                <Button onClick={autoAssignDorms} disabled={isAssigningDorms} className="gap-2">
+                <Button onClick={() => setShowAutoAssignConfirm(true)} disabled={isAssigningDorms} className="gap-2">
                   {isAssigningDorms ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
                   Auto-Assign Rooms
                 </Button>
@@ -1512,6 +1531,25 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               onClick={() => { if (deletingPending) { handleCancelPending(deletingPending.id); setDeletingPending(null); } }}
             >
               Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Confirmation dialog for auto-assign */}
+      <AlertDialog open={showAutoAssignConfirm} onOpenChange={setShowAutoAssignConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Auto-Assign Rooms</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will reassign all campers in <span className="font-semibold">non-reserved rooms</span>. 
+              Campers manually placed in reserved rooms will be preserved and untouched. Continue?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setShowAutoAssignConfirm(false); autoAssignDorms(); }}>
+              Continue
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
