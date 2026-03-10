@@ -320,6 +320,18 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
   };
 
+  // Update room notes
+  const handleSaveNotes = async (roomId: string) => {
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ notes: roomNotesValue.trim() || null } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      setEditingRoomNotes(null);
+      setRoomNotesValue("");
+      fetchAll();
+    }
+  };
+
   // Manual assign camper to room
   const handleManualAssign = async (registrantId: string, roomId: string) => {
     const { error } = await supabase.from("camp_dorm_assignments" as any).insert({ registrant_id: registrantId, room_id: roomId } as any);
