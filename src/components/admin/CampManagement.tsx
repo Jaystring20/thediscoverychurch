@@ -489,12 +489,30 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
     setIsAssigningDorms(true);
     try {
-      // Clear existing assignments
-      await supabase.from("camp_dorm_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      // Get reserved room IDs to protect their assignments
+      const reservedRoomIds = dormRooms.filter((r) => r.is_reserved).map((r) => r.id);
+
+      // Only clear assignments for NON-reserved rooms
+      if (reservedRoomIds.length > 0) {
+        // Delete assignments where room_id is not in reserved rooms
+        const nonReservedRoomIds = dormRooms.filter((r) => !r.is_reserved).map((r) => r.id);
+        for (const roomId of nonReservedRoomIds) {
+          await supabase.from("camp_dorm_assignments" as any).delete().eq("room_id", roomId);
+        }
+      } else {
+        await supabase.from("camp_dorm_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      }
+
+      // Get registrants already assigned to reserved rooms (to exclude from auto-assign)
+      const reservedAssignedIds = new Set(
+        dormAssignments
+          .filter((a) => reservedRoomIds.includes(a.room_id))
+          .map((a) => a.registrant_id)
+      );
 
       for (const gender of ["male", "female"] as const) {
         const genderRooms = dormRooms.filter((r) => r.gender === gender && !r.is_reserved);
-        const genderRegs = registrants.filter((r) => r.gender === gender);
+        const genderRegs = registrants.filter((r) => r.gender === gender && !reservedAssignedIds.has(r.id));
 
         if (genderRooms.length === 0 || genderRegs.length === 0) continue;
 
