@@ -1,62 +1,41 @@
 
 
-## Room Reservation System & Manual Reassignment
+## Protect Reserved Room Assignments During Auto-Assign
 
-Three interconnected changes to give coordinators full control over room assignments.
+### Problem
+The current `autoAssignDorms` function (line 492) **deletes ALL dorm assignments** before re-assigning. This means if you manually place people into reserved rooms first, running auto-assign will wipe those placements.
 
-### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
+### Fix
 
-**Migration:**
-```sql
-ALTER TABLE public.camp_dorm_rooms 
-  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
-  ADD COLUMN label text;
-```
+**File:** `src/components/admin/CampManagement.tsx`
 
-- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
-- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
+**1. Preserve reserved room assignments during auto-assign (line 492)**
 
-### 2. Update auto-assign logic to skip reserved rooms
+Instead of deleting all assignments, only delete assignments for **non-reserved rooms**:
+- Get the IDs of all reserved rooms
+- Delete only assignments where `room_id` is NOT in the reserved room set
+- This keeps anyone manually placed into reserved rooms untouched
 
-**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+**2. Exclude already-assigned registrants from the auto-assign pool**
 
-Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+After preserving reserved-room assignments, filter out registrants who are already assigned to reserved rooms so they don't get double-assigned to a non-reserved room.
 
-### 3. Room card UI enhancements in CampManagement.tsx
+**3. Add a confirmation dialog before auto-assign**
 
-**Reserve/Unreserve toggle on each room card:**
-- A small toggle or button on each room card header to mark it as reserved
-- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
-- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+Since auto-assign is destructive (clears non-reserved assignments), show an AlertDialog confirming: "This will reassign all campers in non-reserved rooms. Reserved room assignments will be preserved. Continue?"
 
-**Manual assign/reassign campers:**
-- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
-- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
-- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
-- When moving, the old assignment is deleted and a new one inserted in a single flow
+### No other changes needed
 
-**Unassigned campers section:**
-- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
-- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+- Reserved rooms are already skipped in the assignment loop (line 495: `!r.is_reserved`)
+- Moving campers into reserved rooms already works via the Move dialog (it shows all rooms including reserved)
+- The edge function `auto-assign-camper` already filters reserved rooms
+- Notes, labels, and all room card details are already in place
 
-### 4. Update DormRoom interface
+### Summary
 
-```typescript
-interface DormRoom {
-  id: string;
-  name: string;
-  gender: string;
-  capacity: number;
-  is_reserved: boolean;
-  label: string | null;
-}
-```
-
-### Summary of file changes
-
-| File | Change |
+| Area | Change |
 |------|--------|
-| Migration | Add `is_reserved` + `label` columns |
-| `auto-assign-camper/index.ts` | Filter out reserved rooms |
-| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
+| `CampManagement.tsx` | Change auto-assign delete to skip reserved-room assignments |
+| `CampManagement.tsx` | Filter out reserved-room occupants from auto-assign pool |
+| `CampManagement.tsx` | Add confirmation dialog before running auto-assign |
 
