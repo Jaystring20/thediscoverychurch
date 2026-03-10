@@ -1118,6 +1118,38 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       )}
                     </div>
 
+                    {/* Notes for reserved rooms */}
+                    {room.is_reserved && (
+                      editingRoomNotes === room.id ? (
+                        <div className="space-y-1">
+                          <textarea
+                            value={roomNotesValue}
+                            onChange={(e) => setRoomNotesValue(e.target.value)}
+                            placeholder="Add notes about this reservation..."
+                            className="w-full text-xs rounded-md border border-input bg-background px-2 py-1.5 min-h-[48px] resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            onBlur={() => handleSaveNotes(room.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSaveNotes(room.id); }
+                              if (e.key === "Escape") { setEditingRoomNotes(null); setRoomNotesValue(""); }
+                            }}
+                            autoFocus
+                          />
+                          <p className="text-[10px] text-muted-foreground">Shift+Enter for newline · Esc to cancel</p>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => { setEditingRoomNotes(room.id); setRoomNotesValue(room.notes || ""); }}
+                          className="text-xs text-muted-foreground hover:text-foreground w-full text-left"
+                        >
+                          {room.notes ? (
+                            <p className="whitespace-pre-wrap line-clamp-3 bg-muted/40 rounded px-2 py-1 border border-border/50">{room.notes}</p>
+                          ) : (
+                            <span className="italic opacity-60">Add notes…</span>
+                          )}
+                        </button>
+                      )
+                    )}
+
                     {/* Occupancy bar */}
                     <div className="space-y-1">
                       <div className="flex items-center justify-between text-xs">

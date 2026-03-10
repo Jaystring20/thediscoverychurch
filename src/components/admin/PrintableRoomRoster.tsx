@@ -20,6 +20,7 @@ interface DormRoom {
   is_reserved: boolean;
   label: string | null;
   leader_id: string | null;
+  notes: string | null;
 }
 
 interface DormAssignment {
