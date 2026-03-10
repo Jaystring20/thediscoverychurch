@@ -201,6 +201,7 @@ export type Database = {
           label: string | null
           leader_id: string | null
           name: string
+          notes: string | null
         }
         Insert: {
           capacity?: number
@@ -211,6 +212,7 @@ export type Database = {
           label?: string | null
           leader_id?: string | null
           name: string
+          notes?: string | null
         }
         Update: {
           capacity?: number
@@ -221,6 +223,7 @@ export type Database = {
           label?: string | null
           leader_id?: string | null
           name?: string
+          notes?: string | null
         }
         Relationships: [
           {
