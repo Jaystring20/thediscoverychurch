@@ -147,6 +147,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [unassignedOpen, setUnassignedOpen] = useState(true);
   const [rosterOpen, setRosterOpen] = useState(false);
   const [roomChecklists, setRoomChecklists] = useState<Record<string, { checkIn: boolean; checkOut: boolean }>>({});
+  const [editingRoomNotes, setEditingRoomNotes] = useState<string | null>(null);
+  const [roomNotesValue, setRoomNotesValue] = useState("");
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
