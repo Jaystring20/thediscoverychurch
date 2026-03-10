@@ -1536,6 +1536,25 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* Confirmation dialog for auto-assign */}
+      <AlertDialog open={showAutoAssignConfirm} onOpenChange={setShowAutoAssignConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Auto-Assign Rooms</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will reassign all campers in <span className="font-semibold">non-reserved rooms</span>. 
+              Campers manually placed in reserved rooms will be preserved and untouched. Continue?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { setShowAutoAssignConfirm(false); autoAssignDorms(); }}>
+              Continue
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       <PrintableRoomRoster
         open={rosterOpen}
         onOpenChange={setRosterOpen}
