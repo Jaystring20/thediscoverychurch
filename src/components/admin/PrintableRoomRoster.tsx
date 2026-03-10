@@ -89,6 +89,11 @@ export const PrintableRoomRoster = ({
                 {occupants.length}/{room.capacity}
               </span>
             </div>
+            {room.is_reserved && room.notes && (
+              <div className="px-2 py-1 text-[11px] text-muted-foreground italic border-x border-border print:border-gray-400 bg-muted/20 print:bg-white">
+                {room.notes}
+              </div>
+            )}
             <table className="w-full text-xs border border-border print:border-gray-400">
               <thead>
                 <tr className="bg-muted/30 print:bg-gray-50">
