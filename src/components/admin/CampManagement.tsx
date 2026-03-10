@@ -121,6 +121,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [newRoomCapacity, setNewRoomCapacity] = useState("4");
   const [isAssigningDorms, setIsAssigningDorms] = useState(false);
   const [isAssigningTeams, setIsAssigningTeams] = useState(false);
+  const [showAutoAssignConfirm, setShowAutoAssignConfirm] = useState(false);
   // Bulk add rooms
   const [bulkCount, setBulkCount] = useState("18");
   const [bulkGender, setBulkGender] = useState("male");
