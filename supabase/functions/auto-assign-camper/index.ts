@@ -86,8 +86,11 @@ Deno.serve(async (req) => {
           return r && r.campus_slug === registrant.campus_slug;
         }).length;
 
-        // Score: same-campus count * 1000 + total occupants (lower is better)
-        const score = sameCampusCount * 1000 + occupants.length;
+        // Hard rule: no two campers from the same campus in one room
+        if (sameCampusCount > 0) continue;
+
+        // Score: total occupants (lower is better, spread evenly)
+        const score = occupants.length;
         if (score < bestScore) {
           bestScore = score;
           bestRoom = room;

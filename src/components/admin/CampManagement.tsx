@@ -519,17 +519,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             filled++;
           }
 
-          // If room still has capacity, fill with anyone remaining (relaxed constraint)
-          if (filled < room.capacity) {
-            const remaining = genderRegs.filter(
-              (r) => !assignments.some((a) => a.registrant_id === r.id)
-            );
-            for (const r of remaining) {
-              if (filled >= room.capacity) break;
-              assignments.push({ registrant_id: r.id, room_id: room.id });
-              filled++;
-            }
-          }
+          // No relaxed fallback — strict no-same-campus rule enforced
         }
 
         if (assignments.length > 0) {
