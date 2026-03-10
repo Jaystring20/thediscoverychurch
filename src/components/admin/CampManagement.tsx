@@ -58,6 +58,7 @@ interface DormRoom {
   is_reserved: boolean;
   label: string | null;
   leader_id: string | null;
+  notes: string | null;
 }
 
 interface ActivityTeam {
@@ -146,6 +147,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [unassignedOpen, setUnassignedOpen] = useState(true);
   const [rosterOpen, setRosterOpen] = useState(false);
   const [roomChecklists, setRoomChecklists] = useState<Record<string, { checkIn: boolean; checkOut: boolean }>>({});
+  const [editingRoomNotes, setEditingRoomNotes] = useState<string | null>(null);
+  const [roomNotesValue, setRoomNotesValue] = useState("");
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -313,6 +316,18 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     } else {
       setEditingRoomLabel(null);
       setRoomLabelValue("");
+      fetchAll();
+    }
+  };
+
+  // Update room notes
+  const handleSaveNotes = async (roomId: string) => {
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ notes: roomNotesValue.trim() || null } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      setEditingRoomNotes(null);
+      setRoomNotesValue("");
       fetchAll();
     }
   };
@@ -1102,6 +1117,38 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                         )
                       )}
                     </div>
+
+                    {/* Notes for reserved rooms */}
+                    {room.is_reserved && (
+                      editingRoomNotes === room.id ? (
+                        <div className="space-y-1">
+                          <textarea
+                            value={roomNotesValue}
+                            onChange={(e) => setRoomNotesValue(e.target.value)}
+                            placeholder="Add notes about this reservation..."
+                            className="w-full text-xs rounded-md border border-input bg-background px-2 py-1.5 min-h-[48px] resize-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                            onBlur={() => handleSaveNotes(room.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSaveNotes(room.id); }
+                              if (e.key === "Escape") { setEditingRoomNotes(null); setRoomNotesValue(""); }
+                            }}
+                            autoFocus
+                          />
+                          <p className="text-[10px] text-muted-foreground">Shift+Enter for newline · Esc to cancel</p>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => { setEditingRoomNotes(room.id); setRoomNotesValue(room.notes || ""); }}
+                          className="text-xs text-muted-foreground hover:text-foreground w-full text-left"
+                        >
+                          {room.notes ? (
+                            <p className="whitespace-pre-wrap line-clamp-3 bg-muted/40 rounded px-2 py-1 border border-border/50">{room.notes}</p>
+                          ) : (
+                            <span className="italic opacity-60">Add notes…</span>
+                          )}
+                        </button>
+                      )
+                    )}
 
                     {/* Occupancy bar */}
                     <div className="space-y-1">

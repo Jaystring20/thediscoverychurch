@@ -1,0 +1,1 @@
+ALTER TABLE public.camp_dorm_rooms ADD COLUMN notes text;
