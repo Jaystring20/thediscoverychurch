@@ -1236,7 +1236,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                             </TooltipContent>
                           </Tooltip>
                         )}
-                        {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">Reserved</Badge>}
+                        {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">{room.label || "Reserved"}</Badge>}
                         <Badge variant={isFamily ? "outline" : isMale ? "default" : "secondary"} className={`text-[10px] ${isFamily ? "border-purple-500/30 text-purple-700 bg-purple-500/10" : ""}`}>{isFamily ? "Family" : room.gender}</Badge>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>
                           <Trash2 className="h-3.5 w-3.5 text-destructive" />
