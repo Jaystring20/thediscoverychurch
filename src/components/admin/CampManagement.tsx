@@ -36,6 +36,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { CampDashboardTour } from "./CampDashboardTour";
 import { PrintableRoomRoster } from "./PrintableRoomRoster";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 // Types
 interface Registrant {
