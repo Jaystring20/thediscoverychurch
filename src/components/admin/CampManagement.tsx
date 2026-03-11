@@ -1157,6 +1157,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 : unassignedForGender;
               const occupancyPercent = room.capacity > 0 ? Math.round((assigned.length / room.capacity) * 100) : 0;
               const isMale = room.gender === "male";
+              const isFamily = room.gender === "family";
               const leader = room.leader_id ? registrants.find((r) => r.id === room.leader_id) : null;
 
               // Sort assigned: leader first
