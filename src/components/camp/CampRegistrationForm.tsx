@@ -169,14 +169,9 @@ export const CampRegistrationForm = () => {
       return;
     }
 
-    if (!receiptFile) {
-      toast({ title: "Please upload your payment receipt", variant: "destructive" });
-      return;
-    }
-
     setIsSubmitting(true);
     try {
-      // Check for duplicate registration
+      // Check for duplicate registration BEFORE receipt check
       const { data: existing } = await supabase
         .from("camp_registrants" as any)
         .select("id")
@@ -185,6 +180,12 @@ export const CampRegistrationForm = () => {
 
       if (existing) {
         toast({ title: "You have already registered for camp!", description: "Check your assignments using the lookup tool below.", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
+
+      if (!receiptFile) {
+        toast({ title: "Please upload your payment receipt", variant: "destructive" });
         setIsSubmitting(false);
         return;
       }
