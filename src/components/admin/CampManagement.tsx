@@ -1133,7 +1133,20 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
           <TooltipProvider delayDuration={200}>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {dormRooms.map((room) => {
+            {dormRooms.filter((room) => {
+              if (!dormSearch.trim()) return true;
+              const q = dormSearch.toLowerCase();
+              const roomAssigned = dormAssignments.filter((a) => a.room_id === room.id);
+              const occupantNames = roomAssigned.map((a) => {
+                const reg = registrants.find((r) => r.id === a.registrant_id);
+                return reg ? reg.name.toLowerCase() : "";
+              });
+              return (
+                room.name.toLowerCase().includes(q) ||
+                (room.label || "").toLowerCase().includes(q) ||
+                occupantNames.some((n) => n.includes(q))
+              );
+            }).map((room) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
               const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
               const unassignedForGender = registrants.filter((r) => r.gender === room.gender && !assignedIds.has(r.id));
