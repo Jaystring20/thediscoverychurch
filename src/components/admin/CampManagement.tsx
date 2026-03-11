@@ -975,6 +975,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       <SelectContent>
                         <SelectItem value="male">Male</SelectItem>
                         <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="family">Family</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
