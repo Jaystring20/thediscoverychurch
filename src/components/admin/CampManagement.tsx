@@ -153,6 +153,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [roomChecklists, setRoomChecklists] = useState<Record<string, { checkIn: boolean; checkOut: boolean }>>({});
   const [editingRoomNotes, setEditingRoomNotes] = useState<string | null>(null);
   const [roomNotesValue, setRoomNotesValue] = useState("");
+  // Delete & Edit registrant
+  const [deletingRegistrant, setDeletingRegistrant] = useState<{ id: string; name: string } | null>(null);
+  const [editingRegistrant, setEditingRegistrant] = useState<Registrant | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", gender: "", campus_slug: "", industry: "", expectations: "" });
+  const [isDeletingReg, setIsDeletingReg] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
