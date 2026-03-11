@@ -838,6 +838,15 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               </Button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
+              <div className="relative w-60">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search by name, email, phone..."
+                  value={registrantSearch}
+                  onChange={(e) => setRegistrantSearch(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
               <Select value={filterGender} onValueChange={setFilterGender}>
                 <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
