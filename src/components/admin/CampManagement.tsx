@@ -1171,11 +1171,13 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 <Card key={room.id} className={`overflow-hidden transition-all hover:shadow-md ${room.is_reserved ? "ring-1 ring-amber-500/40" : ""}`}>
                   {/* Gradient Header */}
                   <div className={`h-2 w-full ${
-                    room.is_reserved
-                      ? "bg-gradient-to-r from-amber-400 to-amber-600"
-                      : isMale
-                        ? "bg-gradient-to-r from-blue-400 to-blue-600"
-                        : "bg-gradient-to-r from-pink-400 to-pink-600"
+                    isFamily
+                      ? "bg-gradient-to-r from-purple-400 to-purple-600"
+                      : room.is_reserved
+                        ? "bg-gradient-to-r from-amber-400 to-amber-600"
+                        : isMale
+                          ? "bg-gradient-to-r from-blue-400 to-blue-600"
+                          : "bg-gradient-to-r from-pink-400 to-pink-600"
                   }`} />
 
                   <CardHeader className="pb-2 space-y-2">
