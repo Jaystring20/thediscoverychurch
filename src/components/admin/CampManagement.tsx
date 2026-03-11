@@ -1105,7 +1105,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                             <h5 className="text-xs font-semibold text-muted-foreground mb-2">{label} ({list.length})</h5>
                             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-1.5">
                               {list.map((r) => {
-                                const availableRooms = dormRooms.filter((rm) => rm.gender === gender && dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity);
+                                const availableRooms = dormRooms.filter((rm) => (rm.gender === gender || rm.gender === "family") && dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity);
                                 return (
                                   <div key={r.id} className="flex items-center gap-2 text-sm p-2 rounded-md bg-background border">
                                     <span className="truncate flex-1">{r.name}</span>
