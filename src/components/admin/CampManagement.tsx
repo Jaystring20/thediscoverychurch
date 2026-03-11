@@ -118,6 +118,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [filterGender, setFilterGender] = useState("all");
   const [filterCampus, setFilterCampus] = useState("all");
   const [filterIndustry, setFilterIndustry] = useState("all");
+  const [registrantSearch, setRegistrantSearch] = useState("");
   // Dorm room form
   const [newRoomName, setNewRoomName] = useState("");
   const [newRoomGender, setNewRoomGender] = useState("male");
