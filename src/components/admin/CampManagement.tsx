@@ -932,11 +932,22 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <CardTitle>Dorm Room Management</CardTitle>
-                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
-                  <Printer className="h-4 w-4" /> Print Roster
-                </Button>
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search rooms or campers…"
+                      value={dormSearch}
+                      onChange={(e) => setDormSearch(e.target.value)}
+                      className="pl-8 w-56 h-9"
+                    />
+                  </div>
+                  <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
+                    <Printer className="h-4 w-4" /> Print Roster
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
