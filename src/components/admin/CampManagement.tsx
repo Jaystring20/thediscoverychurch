@@ -148,6 +148,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [roomNameValue, setRoomNameValue] = useState("");
   const [addingCamperToRoom, setAddingCamperToRoom] = useState<string | null>(null);
   const [camperSearch, setCamperSearch] = useState("");
+  const [dormSearch, setDormSearch] = useState("");
   const [movingCamper, setMovingCamper] = useState<{ assignmentId: string; registrantId: string; fromRoomId: string } | null>(null);
   const [unassignedOpen, setUnassignedOpen] = useState(true);
   const [rosterOpen, setRosterOpen] = useState(false);
