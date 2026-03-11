@@ -483,6 +483,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     if (filterGender !== "all" && r.gender !== filterGender) return false;
     if (filterCampus !== "all" && r.campus_slug !== filterCampus) return false;
     if (filterIndustry !== "all" && r.industry !== filterIndustry) return false;
+    if (registrantSearch.trim()) {
+      const q = registrantSearch.toLowerCase();
+      if (!r.name.toLowerCase().includes(q) && !r.email.toLowerCase().includes(q) && !(r.phone || "").toLowerCase().includes(q)) return false;
+    }
     return true;
   });
 
