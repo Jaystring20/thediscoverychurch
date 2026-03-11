@@ -148,6 +148,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [roomNameValue, setRoomNameValue] = useState("");
   const [addingCamperToRoom, setAddingCamperToRoom] = useState<string | null>(null);
   const [camperSearch, setCamperSearch] = useState("");
+  const [dormSearch, setDormSearch] = useState("");
   const [movingCamper, setMovingCamper] = useState<{ assignmentId: string; registrantId: string; fromRoomId: string } | null>(null);
   const [unassignedOpen, setUnassignedOpen] = useState(true);
   const [rosterOpen, setRosterOpen] = useState(false);
@@ -931,11 +932,22 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         <div className="space-y-4">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                 <CardTitle>Dorm Room Management</CardTitle>
-                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
-                  <Printer className="h-4 w-4" /> Print Roster
-                </Button>
+                <div className="flex items-center gap-2">
+                  <div className="relative">
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search rooms or campers…"
+                      value={dormSearch}
+                      onChange={(e) => setDormSearch(e.target.value)}
+                      className="pl-8 w-56 h-9"
+                    />
+                  </div>
+                  <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
+                    <Printer className="h-4 w-4" /> Print Roster
+                  </Button>
+                </div>
               </div>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -1121,7 +1133,20 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
           <TooltipProvider delayDuration={200}>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {dormRooms.map((room) => {
+            {dormRooms.filter((room) => {
+              if (!dormSearch.trim()) return true;
+              const q = dormSearch.toLowerCase();
+              const roomAssigned = dormAssignments.filter((a) => a.room_id === room.id);
+              const occupantNames = roomAssigned.map((a) => {
+                const reg = registrants.find((r) => r.id === a.registrant_id);
+                return reg ? reg.name.toLowerCase() : "";
+              });
+              return (
+                room.name.toLowerCase().includes(q) ||
+                (room.label || "").toLowerCase().includes(q) ||
+                occupantNames.some((n) => n.includes(q))
+              );
+            }).map((room) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
               const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
               const unassignedForGender = registrants.filter((r) => r.gender === room.gender && !assignedIds.has(r.id));
