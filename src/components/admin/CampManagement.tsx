@@ -403,6 +403,81 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
       toast({ title: newLeaderId ? "Room leader assigned! 👑" : "Room leader removed" });
     }
   };
+  // Delete registrant with cascading removal
+  const handleDeleteRegistrant = async (id: string) => {
+    setIsDeletingReg(true);
+    try {
+      await supabase.from("camp_dorm_assignments" as any).delete().eq("registrant_id", id);
+      await supabase.from("camp_activity_assignments" as any).delete().eq("registrant_id", id);
+      // Clear leader_id on any room where this registrant was leader
+      const leaderRooms = dormRooms.filter((r) => r.leader_id === id);
+      for (const room of leaderRooms) {
+        await supabase.from("camp_dorm_rooms" as any).update({ leader_id: null } as any).eq("id", room.id);
+      }
+      const { error } = await supabase.from("camp_registrants" as any).delete().eq("id", id);
+      if (error) throw error;
+      await fetchAll();
+      toast({ title: "Registrant deleted ✅" });
+    } catch (err: any) {
+      toast({ title: "Error deleting", description: err.message, variant: "destructive" });
+    } finally {
+      setIsDeletingReg(false);
+      setDeletingRegistrant(null);
+    }
+  };
+
+  // Edit registrant
+  const openEditDialog = (r: Registrant) => {
+    setEditingRegistrant(r);
+    setEditForm({
+      name: r.name,
+      email: r.email,
+      phone: r.phone || "",
+      gender: r.gender,
+      campus_slug: r.campus_slug || "",
+      industry: r.industry || "",
+      expectations: "",
+    });
+    // Fetch expectations
+    supabase.from("camp_registrants" as any).select("expectations").eq("id", r.id).single().then(({ data }) => {
+      if (data) setEditForm((prev) => ({ ...prev, expectations: (data as any).expectations || "" }));
+    });
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingRegistrant) return;
+    setIsSavingEdit(true);
+    try {
+      const updates: any = {
+        name: editForm.name.trim(),
+        email: editForm.email.trim(),
+        phone: editForm.phone.trim() || null,
+        gender: editForm.gender,
+        campus_slug: editForm.campus_slug || null,
+        industry: editForm.industry.trim() || null,
+        expectations: editForm.expectations.trim() || null,
+      };
+      const { error } = await supabase.from("camp_registrants" as any).update(updates).eq("id", editingRegistrant.id);
+      if (error) throw error;
+
+      // Warn if gender changed and has dorm assignment
+      if (editForm.gender !== editingRegistrant.gender) {
+        const hasDorm = dormAssignments.some((a) => a.registrant_id === editingRegistrant.id);
+        if (hasDorm) {
+          toast({ title: "⚠️ Gender changed", description: "This camper may need to be moved to a different room." });
+        }
+      }
+
+      await fetchAll();
+      toast({ title: "Registrant updated ✅" });
+      setEditingRegistrant(null);
+    } catch (err: any) {
+      toast({ title: "Error saving", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
   const filtered = registrants.filter((r) => {
     if (filterGender !== "all" && r.gender !== filterGender) return false;
     if (filterCampus !== "all" && r.campus_slug !== filterCampus) return false;
