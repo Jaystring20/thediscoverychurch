@@ -176,6 +176,19 @@ export const CampRegistrationForm = () => {
 
     setIsSubmitting(true);
     try {
+      // Check for duplicate registration
+      const { data: existing } = await supabase
+        .from("camp_registrants" as any)
+        .select("id")
+        .eq("email", email.trim().toLowerCase())
+        .maybeSingle();
+
+      if (existing) {
+        toast({ title: "You have already registered for camp!", description: "Check your assignments using the lookup tool below.", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
+
       // 1. Upload receipt to storage
       const sanitizedName = receiptFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
       const filePath = `receipts/${Date.now()}_${sanitizedName}`;

@@ -138,6 +138,19 @@ export const CamperProfileForm = () => {
 
     setIsSubmitting(true);
     try {
+      // Check for duplicate registration
+      const { data: existing } = await supabase
+        .from("camp_registrants" as any)
+        .select("id")
+        .eq("email", email.trim().toLowerCase())
+        .maybeSingle();
+
+      if (existing) {
+        toast({ title: "You have already registered for camp!", description: "Check your assignments using the lookup tool below.", variant: "destructive" });
+        setIsSubmitting(false);
+        return;
+      }
+
       const branch = allBranches.find((b) => b.slug === campus);
 
       const { data: insertedData, error } = await supabase.from("camp_registrants" as any).insert({
