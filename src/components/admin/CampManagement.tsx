@@ -1184,7 +1184,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
-                          isMale ? "bg-blue-500/10 text-blue-600" : "bg-pink-500/10 text-pink-600"
+                          isFamily ? "bg-purple-500/10 text-purple-600" : isMale ? "bg-blue-500/10 text-blue-600" : "bg-pink-500/10 text-pink-600"
                         }`}>
                           <BedDouble className="h-5 w-5" />
                         </div>
