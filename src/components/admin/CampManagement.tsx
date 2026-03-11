@@ -522,7 +522,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     setIsBulkAdding(true);
     try {
       // Find highest existing number for this gender to avoid name collisions
-      const prefix = bulkGender === "male" ? "Male Room" : "Female Room";
+      const prefix = bulkGender === "male" ? "Male Room" : bulkGender === "female" ? "Female Room" : "Family Room";
       const existing = dormRooms
         .filter((r) => r.gender === bulkGender && r.name.startsWith(prefix))
         .map((r) => parseInt(r.name.replace(prefix, "").trim()) || 0);
@@ -975,6 +975,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       <SelectContent>
                         <SelectItem value="male">Male</SelectItem>
                         <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="family">Family</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1013,6 +1014,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                     <SelectContent>
                       <SelectItem value="male">Male</SelectItem>
                       <SelectItem value="female">Female</SelectItem>
+                      <SelectItem value="family">Family</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -1103,7 +1105,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                             <h5 className="text-xs font-semibold text-muted-foreground mb-2">{label} ({list.length})</h5>
                             <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-1.5">
                               {list.map((r) => {
-                                const availableRooms = dormRooms.filter((rm) => rm.gender === gender && dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity);
+                                const availableRooms = dormRooms.filter((rm) => (rm.gender === gender || rm.gender === "family") && dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity);
                                 return (
                                   <div key={r.id} className="flex items-center gap-2 text-sm p-2 rounded-md bg-background border">
                                     <span className="truncate flex-1">{r.name}</span>
@@ -1149,12 +1151,13 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             }).map((room) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
               const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
-              const unassignedForGender = registrants.filter((r) => r.gender === room.gender && !assignedIds.has(r.id));
+              const unassignedForGender = registrants.filter((r) => (room.gender === "family" || r.gender === room.gender) && !assignedIds.has(r.id));
               const filteredCampers = camperSearch
                 ? unassignedForGender.filter((r) => r.name.toLowerCase().includes(camperSearch.toLowerCase()))
                 : unassignedForGender;
               const occupancyPercent = room.capacity > 0 ? Math.round((assigned.length / room.capacity) * 100) : 0;
               const isMale = room.gender === "male";
+              const isFamily = room.gender === "family";
               const leader = room.leader_id ? registrants.find((r) => r.id === room.leader_id) : null;
 
               // Sort assigned: leader first
@@ -1168,18 +1171,20 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 <Card key={room.id} className={`overflow-hidden transition-all hover:shadow-md ${room.is_reserved ? "ring-1 ring-amber-500/40" : ""}`}>
                   {/* Gradient Header */}
                   <div className={`h-2 w-full ${
-                    room.is_reserved
-                      ? "bg-gradient-to-r from-amber-400 to-amber-600"
-                      : isMale
-                        ? "bg-gradient-to-r from-blue-400 to-blue-600"
-                        : "bg-gradient-to-r from-pink-400 to-pink-600"
+                    isFamily
+                      ? "bg-gradient-to-r from-purple-400 to-purple-600"
+                      : room.is_reserved
+                        ? "bg-gradient-to-r from-amber-400 to-amber-600"
+                        : isMale
+                          ? "bg-gradient-to-r from-blue-400 to-blue-600"
+                          : "bg-gradient-to-r from-pink-400 to-pink-600"
                   }`} />
 
                   <CardHeader className="pb-2 space-y-2">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${
-                          isMale ? "bg-blue-500/10 text-blue-600" : "bg-pink-500/10 text-pink-600"
+                          isFamily ? "bg-purple-500/10 text-purple-600" : isMale ? "bg-blue-500/10 text-blue-600" : "bg-pink-500/10 text-pink-600"
                         }`}>
                           <BedDouble className="h-5 w-5" />
                         </div>
@@ -1232,7 +1237,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                           </Tooltip>
                         )}
                         {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">Reserved</Badge>}
-                        <Badge variant={isMale ? "default" : "secondary"} className="text-[10px]">{room.gender}</Badge>
+                        <Badge variant={isFamily ? "outline" : isMale ? "default" : "secondary"} className={`text-[10px] ${isFamily ? "border-purple-500/30 text-purple-700 bg-purple-500/10" : ""}`}>{isFamily ? "Family" : room.gender}</Badge>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>
                           <Trash2 className="h-3.5 w-3.5 text-destructive" />
                         </Button>
@@ -1482,7 +1487,9 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 {movingCamper && dormRooms
                   .filter((rm) => {
                     const reg = registrants.find((r) => r.id === movingCamper.registrantId);
-                    return rm.id !== movingCamper.fromRoomId && rm.gender === reg?.gender &&
+                    const fromRoom = dormRooms.find((r) => r.id === movingCamper.fromRoomId);
+                    const genderMatch = rm.gender === "family" || rm.gender === reg?.gender || (fromRoom?.gender === "family" && rm.gender === reg?.gender);
+                    return rm.id !== movingCamper.fromRoomId && genderMatch &&
                       dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity;
                   })
                   .map((rm) => (

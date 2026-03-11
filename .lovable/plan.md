@@ -1,50 +1,62 @@
 
 
-## Allow Mixed-Gender (Family) Rooms & Assign Campers to Reserved Rooms
+## Room Reservation System & Manual Reassignment
 
-### Problem
-Currently, rooms are strictly gendered ("male"/"female"), and the "Add Camper" UI on room cards only shows unassigned campers matching the room's gender. This prevents assigning a pastor and their spouse together in a reserved family room.
+Three interconnected changes to give coordinators full control over room assignments.
 
-### Changes
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
-**1. Add "family" as a gender option for rooms**
-
-In `CampManagement.tsx`, everywhere room gender is selectable (single room creation, bulk creation), add a third option: `"family"`. This is only meaningful for reserved rooms but available generally.
-
-**2. Update "Add Camper" filtering for family rooms**
-
-When `room.gender === "family"`, show ALL unassigned campers (both male and female) instead of filtering by gender. The existing code at line ~1152:
+**Migration:**
+```sql
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
 ```
-const unassignedForGender = registrants.filter((r) => r.gender === room.gender && !assignedIds.has(r.id));
+
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
+
+### 2. Update auto-assign logic to skip reserved rooms
+
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+
+### 3. Room card UI enhancements in CampManagement.tsx
+
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
+
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+
+### 4. Update DormRoom interface
+
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
 ```
-becomes: if room gender is "family", skip the gender filter.
 
-**3. Update "Move Camper" dialog filtering**
+### Summary of file changes
 
-The move dialog (line ~1485) filters target rooms by `rm.gender === reg?.gender`. For family rooms, also allow them as targets regardless of camper gender. And if moving FROM a family room, show all rooms matching the camper's gender plus other family rooms.
-
-**4. Update unassigned campers quick-assign dropdown**
-
-The unassigned section (line ~1106) filters available rooms by `rm.gender === gender`. Also include family rooms with capacity in that list.
-
-**5. Update room card visuals**
-
-Family rooms get a distinct gradient header (e.g., purple gradient) and a "Family" badge instead of "male"/"female". The `isMale` variable logic needs a third branch.
-
-**6. Update auto-assign to skip family rooms**
-
-Auto-assign already skips reserved rooms, so family rooms (which should be reserved) are naturally excluded. No change needed if family rooms are always reserved. Add a note in the UI that family rooms should be reserved.
-
-### Summary
-
-| Area | Change |
+| File | Change |
 |------|--------|
-| Room gender select inputs | Add "family" option |
-| Add Camper filter | Show all genders for family rooms |
-| Move Camper dialog filter | Include family rooms for any camper |
-| Unassigned quick-assign | Include family rooms in available list |
-| Room card visuals | Purple gradient + "Family" badge for family rooms |
-| Auto-assign | No change needed (family rooms = reserved = already skipped) |
-
-No database migration needed -- the `gender` column is `text`, not an enum.
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 
