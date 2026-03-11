@@ -1657,6 +1657,87 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         dormAssignments={dormAssignments}
         registrants={registrants}
       />
+
+      {/* Delete Registrant Confirmation */}
+      <AlertDialog open={!!deletingRegistrant} onOpenChange={(open) => !open && setDeletingRegistrant(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Registrant</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete <span className="font-semibold">{deletingRegistrant?.name}</span>? This will remove them from their assigned room and activity team. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeletingReg}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={isDeletingReg}
+              onClick={() => { if (deletingRegistrant) handleDeleteRegistrant(deletingRegistrant.id); }}
+            >
+              {isDeletingReg ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Registrant Dialog */}
+      <Dialog open={!!editingRegistrant} onOpenChange={(open) => !open && setEditingRegistrant(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Registrant</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="edit-name">Name</Label>
+              <Input id="edit-name" value={editForm.name} onChange={(e) => setEditForm((p) => ({ ...p, name: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="edit-email">Email</Label>
+              <Input id="edit-email" type="email" value={editForm.email} onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="edit-phone">Phone</Label>
+              <Input id="edit-phone" value={editForm.phone} onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))} />
+            </div>
+            <div>
+              <Label>Gender</Label>
+              <Select value={editForm.gender} onValueChange={(v) => setEditForm((p) => ({ ...p, gender: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Male</SelectItem>
+                  <SelectItem value="female">Female</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Campus</Label>
+              <Select value={editForm.campus_slug || "none"} onValueChange={(v) => setEditForm((p) => ({ ...p, campus_slug: v === "none" ? "" : v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— None —</SelectItem>
+                  {uniqueCampuses.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="edit-industry">Industry</Label>
+              <Input id="edit-industry" value={editForm.industry} onChange={(e) => setEditForm((p) => ({ ...p, industry: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="edit-expectations">Expectations</Label>
+              <Textarea id="edit-expectations" value={editForm.expectations} onChange={(e) => setEditForm((p) => ({ ...p, expectations: e.target.value }))} rows={3} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingRegistrant(null)}>Cancel</Button>
+            <Button onClick={handleSaveEdit} disabled={isSavingEdit || !editForm.name.trim() || !editForm.email.trim()}>
+              {isSavingEdit ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
