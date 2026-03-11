@@ -1487,7 +1487,9 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 {movingCamper && dormRooms
                   .filter((rm) => {
                     const reg = registrants.find((r) => r.id === movingCamper.registrantId);
-                    return rm.id !== movingCamper.fromRoomId && rm.gender === reg?.gender &&
+                    const fromRoom = dormRooms.find((r) => r.id === movingCamper.fromRoomId);
+                    const genderMatch = rm.gender === "family" || rm.gender === reg?.gender || (fromRoom?.gender === "family" && rm.gender === reg?.gender);
+                    return rm.id !== movingCamper.fromRoomId && genderMatch &&
                       dormAssignments.filter((a) => a.room_id === rm.id).length < rm.capacity;
                   })
                   .map((rm) => (
