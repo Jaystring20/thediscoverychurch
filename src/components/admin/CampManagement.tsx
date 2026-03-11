@@ -36,6 +36,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { CampDashboardTour } from "./CampDashboardTour";
 import { PrintableRoomRoster } from "./PrintableRoomRoster";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 
 // Types
 interface Registrant {
@@ -150,6 +153,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [roomChecklists, setRoomChecklists] = useState<Record<string, { checkIn: boolean; checkOut: boolean }>>({});
   const [editingRoomNotes, setEditingRoomNotes] = useState<string | null>(null);
   const [roomNotesValue, setRoomNotesValue] = useState("");
+  // Delete & Edit registrant
+  const [deletingRegistrant, setDeletingRegistrant] = useState<{ id: string; name: string } | null>(null);
+  const [editingRegistrant, setEditingRegistrant] = useState<Registrant | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", gender: "", campus_slug: "", industry: "", expectations: "" });
+  const [isDeletingReg, setIsDeletingReg] = useState(false);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -394,6 +403,81 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
       toast({ title: newLeaderId ? "Room leader assigned! 👑" : "Room leader removed" });
     }
   };
+  // Delete registrant with cascading removal
+  const handleDeleteRegistrant = async (id: string) => {
+    setIsDeletingReg(true);
+    try {
+      await supabase.from("camp_dorm_assignments" as any).delete().eq("registrant_id", id);
+      await supabase.from("camp_activity_assignments" as any).delete().eq("registrant_id", id);
+      // Clear leader_id on any room where this registrant was leader
+      const leaderRooms = dormRooms.filter((r) => r.leader_id === id);
+      for (const room of leaderRooms) {
+        await supabase.from("camp_dorm_rooms" as any).update({ leader_id: null } as any).eq("id", room.id);
+      }
+      const { error } = await supabase.from("camp_registrants" as any).delete().eq("id", id);
+      if (error) throw error;
+      await fetchAll();
+      toast({ title: "Registrant deleted ✅" });
+    } catch (err: any) {
+      toast({ title: "Error deleting", description: err.message, variant: "destructive" });
+    } finally {
+      setIsDeletingReg(false);
+      setDeletingRegistrant(null);
+    }
+  };
+
+  // Edit registrant
+  const openEditDialog = (r: Registrant) => {
+    setEditingRegistrant(r);
+    setEditForm({
+      name: r.name,
+      email: r.email,
+      phone: r.phone || "",
+      gender: r.gender,
+      campus_slug: r.campus_slug || "",
+      industry: r.industry || "",
+      expectations: "",
+    });
+    // Fetch expectations
+    supabase.from("camp_registrants" as any).select("expectations").eq("id", r.id).single().then(({ data }) => {
+      if (data) setEditForm((prev) => ({ ...prev, expectations: (data as any).expectations || "" }));
+    });
+  };
+
+  const handleSaveEdit = async () => {
+    if (!editingRegistrant) return;
+    setIsSavingEdit(true);
+    try {
+      const updates: any = {
+        name: editForm.name.trim(),
+        email: editForm.email.trim(),
+        phone: editForm.phone.trim() || null,
+        gender: editForm.gender,
+        campus_slug: editForm.campus_slug || null,
+        industry: editForm.industry.trim() || null,
+        expectations: editForm.expectations.trim() || null,
+      };
+      const { error } = await supabase.from("camp_registrants" as any).update(updates).eq("id", editingRegistrant.id);
+      if (error) throw error;
+
+      // Warn if gender changed and has dorm assignment
+      if (editForm.gender !== editingRegistrant.gender) {
+        const hasDorm = dormAssignments.some((a) => a.registrant_id === editingRegistrant.id);
+        if (hasDorm) {
+          toast({ title: "⚠️ Gender changed", description: "This camper may need to be moved to a different room." });
+        }
+      }
+
+      await fetchAll();
+      toast({ title: "Registrant updated ✅" });
+      setEditingRegistrant(null);
+    } catch (err: any) {
+      toast({ title: "Error saving", description: err.message, variant: "destructive" });
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
   const filtered = registrants.filter((r) => {
     if (filterGender !== "all" && r.gender !== filterGender) return false;
     if (filterCampus !== "all" && r.campus_slug !== filterCampus) return false;
@@ -784,6 +868,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                     <TableHead>Campus</TableHead>
                     <TableHead>Industry</TableHead>
                     <TableHead>Date</TableHead>
+                    <TableHead className="w-20">Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -801,11 +886,21 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       <TableCell className="text-muted-foreground text-sm">
                         {new Date(r.created_at).toLocaleDateString()}
                       </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1">
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditDialog(r)}>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDeletingRegistrant({ id: r.id, name: r.name })}>
+                            <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                          </Button>
+                        </div>
+                      </TableCell>
                     </TableRow>
                   ))}
                   {filtered.length === 0 && (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                      <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                         No registrants found.
                       </TableCell>
                     </TableRow>
@@ -1562,6 +1657,87 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         dormAssignments={dormAssignments}
         registrants={registrants}
       />
+
+      {/* Delete Registrant Confirmation */}
+      <AlertDialog open={!!deletingRegistrant} onOpenChange={(open) => !open && setDeletingRegistrant(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Registrant</AlertDialogTitle>
+            <AlertDialogDescription>
+              Delete <span className="font-semibold">{deletingRegistrant?.name}</span>? This will remove them from their assigned room and activity team. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeletingReg}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={isDeletingReg}
+              onClick={() => { if (deletingRegistrant) handleDeleteRegistrant(deletingRegistrant.id); }}
+            >
+              {isDeletingReg ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Registrant Dialog */}
+      <Dialog open={!!editingRegistrant} onOpenChange={(open) => !open && setEditingRegistrant(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Edit Registrant</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label htmlFor="edit-name">Name</Label>
+              <Input id="edit-name" value={editForm.name} onChange={(e) => setEditForm((p) => ({ ...p, name: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="edit-email">Email</Label>
+              <Input id="edit-email" type="email" value={editForm.email} onChange={(e) => setEditForm((p) => ({ ...p, email: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="edit-phone">Phone</Label>
+              <Input id="edit-phone" value={editForm.phone} onChange={(e) => setEditForm((p) => ({ ...p, phone: e.target.value }))} />
+            </div>
+            <div>
+              <Label>Gender</Label>
+              <Select value={editForm.gender} onValueChange={(v) => setEditForm((p) => ({ ...p, gender: v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="male">Male</SelectItem>
+                  <SelectItem value="female">Female</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>Campus</Label>
+              <Select value={editForm.campus_slug || "none"} onValueChange={(v) => setEditForm((p) => ({ ...p, campus_slug: v === "none" ? "" : v }))}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="none">— None —</SelectItem>
+                  {uniqueCampuses.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="edit-industry">Industry</Label>
+              <Input id="edit-industry" value={editForm.industry} onChange={(e) => setEditForm((p) => ({ ...p, industry: e.target.value }))} />
+            </div>
+            <div>
+              <Label htmlFor="edit-expectations">Expectations</Label>
+              <Textarea id="edit-expectations" value={editForm.expectations} onChange={(e) => setEditForm((p) => ({ ...p, expectations: e.target.value }))} rows={3} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingRegistrant(null)}>Cancel</Button>
+            <Button onClick={handleSaveEdit} disabled={isSavingEdit || !editForm.name.trim() || !editForm.email.trim()}>
+              {isSavingEdit ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : null}
+              Save Changes
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
