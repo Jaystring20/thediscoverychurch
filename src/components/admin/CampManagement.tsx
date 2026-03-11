@@ -522,7 +522,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     setIsBulkAdding(true);
     try {
       // Find highest existing number for this gender to avoid name collisions
-      const prefix = bulkGender === "male" ? "Male Room" : "Female Room";
+      const prefix = bulkGender === "male" ? "Male Room" : bulkGender === "female" ? "Female Room" : "Family Room";
       const existing = dormRooms
         .filter((r) => r.gender === bulkGender && r.name.startsWith(prefix))
         .map((r) => parseInt(r.name.replace(prefix, "").trim()) || 0);
