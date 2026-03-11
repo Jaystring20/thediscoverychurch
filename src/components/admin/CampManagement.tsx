@@ -1151,7 +1151,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             }).map((room) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
               const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
-              const unassignedForGender = registrants.filter((r) => r.gender === room.gender && !assignedIds.has(r.id));
+              const unassignedForGender = registrants.filter((r) => (room.gender === "family" || r.gender === room.gender) && !assignedIds.has(r.id));
               const filteredCampers = camperSearch
                 ? unassignedForGender.filter((r) => r.name.toLowerCase().includes(camperSearch.toLowerCase()))
                 : unassignedForGender;
