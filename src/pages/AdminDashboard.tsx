@@ -13,6 +13,7 @@ import { NewsletterSubscribersManagement } from "@/components/admin/NewsletterSu
 import { ContentManagement } from "@/components/admin/ContentManagement";
 import { SermonsManagement } from "@/components/admin/SermonsManagement";
 import { CampManagement } from "@/components/admin/CampManagement";
+import { CommunitiesManagement } from "@/components/admin/CommunitiesManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
