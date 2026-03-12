@@ -119,6 +119,10 @@ export default function AdminDashboard() {
                 <Mail className="h-4 w-4" />
                 <span className="hidden sm:inline">Newsletter</span>
               </TabsTrigger>
+              <TabsTrigger value="communities" className="gap-2">
+                <UsersRound className="h-4 w-4" />
+                <span className="hidden sm:inline">Communities</span>
+              </TabsTrigger>
               <TabsTrigger value="camp" className="gap-2">
                 <Tent className="h-4 w-4" />
                 <span className="hidden sm:inline">Camp</span>
