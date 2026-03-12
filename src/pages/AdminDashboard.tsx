@@ -94,7 +94,7 @@ export default function AdminDashboard() {
 
         <Tabs defaultValue={isCampCoordinator ? "camp" : "users"} className="space-y-6">
           {!isCampCoordinator && (
-            <TabsList className="grid w-full max-w-5xl grid-cols-7">
+            <TabsList className="grid w-full max-w-5xl grid-cols-8">
               <TabsTrigger value="users" className="gap-2">
                 <Users className="h-4 w-4" />
                 <span className="hidden sm:inline">Users</span>
