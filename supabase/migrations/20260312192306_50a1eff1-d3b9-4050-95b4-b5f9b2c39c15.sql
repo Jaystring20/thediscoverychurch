@@ -1,0 +1,1 @@
+ALTER TABLE public.missional_communities ADD COLUMN whatsapp_link text;
