@@ -1265,6 +1265,22 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                               <Check className="h-3 w-3" />
                             </Button>
                           </div>
+                          <div className="flex gap-1 flex-wrap mt-1">
+                            {["Pastorate", "Guest Suite", "Family Room"].map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => { setRoomLabelValue(preset); }}
+                                className={`text-[10px] px-1.5 py-0.5 rounded border transition-colors ${
+                                  roomLabelValue === preset
+                                    ? "bg-amber-500/20 border-amber-500/50 text-amber-800"
+                                    : "bg-muted/50 border-border text-muted-foreground hover:bg-muted"
+                                }`}
+                              >
+                                {preset}
+                              </button>
+                            ))}
+                          </div>
                         ) : (
                           <button
                             onClick={() => { setEditingRoomLabel(room.id); setRoomLabelValue(room.label || ""); }}
