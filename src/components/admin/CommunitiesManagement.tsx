@@ -7,7 +7,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, ExternalLink } from "lucide-react";
+import { Plus, Pencil, Trash2, ExternalLink, MessageCircle } from "lucide-react";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -56,6 +56,14 @@ interface Branch {
   name: string;
 }
 
+interface WhatsAppGroup {
+  id: string;
+  community_id: string;
+  name: string;
+  whatsapp_link: string;
+  sort_order: number;
+}
+
 const emptyForm = {
   name: "",
   description: "",
@@ -80,6 +88,14 @@ export function CommunitiesManagement() {
   const [editId, setEditId] = useState<string | null>(null);
   const [form, setForm] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+
+  // WhatsApp Groups state
+  const [groupsDialogOpen, setGroupsDialogOpen] = useState(false);
+  const [groupsCommunity, setGroupsCommunity] = useState<Community | null>(null);
+  const [groups, setGroups] = useState<WhatsAppGroup[]>([]);
+  const [groupForm, setGroupForm] = useState({ name: "", whatsapp_link: "" });
+  const [editingGroupId, setEditingGroupId] = useState<string | null>(null);
+  const [groupsLoading, setGroupsLoading] = useState(false);
 
   useEffect(() => {
     fetchAll();
@@ -112,7 +128,7 @@ export function CommunitiesManagement() {
       meeting_time: c.meeting_time || "",
       location: c.location || "",
       max_members: c.max_members || 12,
-      whatsapp_link: (c as any).whatsapp_link || "",
+      whatsapp_link: c.whatsapp_link || "",
       image_url: c.image_url || "",
       is_active: c.is_active !== false,
     });
@@ -169,6 +185,72 @@ export function CommunitiesManagement() {
     setDeleteId(null);
   };
 
+  // ── WhatsApp Groups Management ──
+  const openGroupsDialog = async (c: Community) => {
+    setGroupsCommunity(c);
+    setGroupsDialogOpen(true);
+    setGroupForm({ name: "", whatsapp_link: "" });
+    setEditingGroupId(null);
+    await fetchGroups(c.id);
+  };
+
+  const fetchGroups = async (communityId: string) => {
+    setGroupsLoading(true);
+    const { data } = await supabase
+      .from("community_whatsapp_groups")
+      .select("*")
+      .eq("community_id", communityId)
+      .order("sort_order");
+    if (data) setGroups(data);
+    setGroupsLoading(false);
+  };
+
+  const handleSaveGroup = async () => {
+    if (!groupsCommunity || !groupForm.name || !groupForm.whatsapp_link) {
+      toast({ title: "Name and link are required", variant: "destructive" });
+      return;
+    }
+
+    let error;
+    if (editingGroupId) {
+      ({ error } = await supabase
+        .from("community_whatsapp_groups")
+        .update({ name: groupForm.name, whatsapp_link: groupForm.whatsapp_link })
+        .eq("id", editingGroupId));
+    } else {
+      ({ error } = await supabase.from("community_whatsapp_groups").insert({
+        community_id: groupsCommunity.id,
+        name: groupForm.name,
+        whatsapp_link: groupForm.whatsapp_link,
+        sort_order: groups.length,
+      }));
+    }
+
+    if (error) {
+      toast({ title: "Error saving group", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: editingGroupId ? "Group updated" : "Group added" });
+      setGroupForm({ name: "", whatsapp_link: "" });
+      setEditingGroupId(null);
+      await fetchGroups(groupsCommunity.id);
+    }
+  };
+
+  const handleDeleteGroup = async (groupId: string) => {
+    if (!groupsCommunity) return;
+    const { error } = await supabase.from("community_whatsapp_groups").delete().eq("id", groupId);
+    if (error) {
+      toast({ title: "Error deleting group", description: error.message, variant: "destructive" });
+    } else {
+      await fetchGroups(groupsCommunity.id);
+    }
+  };
+
+  const startEditGroup = (g: WhatsAppGroup) => {
+    setEditingGroupId(g.id);
+    setGroupForm({ name: g.name, whatsapp_link: g.whatsapp_link });
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -198,9 +280,9 @@ export function CommunitiesManagement() {
               </TableCell>
               <TableCell>{c.branches?.name}</TableCell>
               <TableCell>
-                {(c as any).whatsapp_link ? (
-                  <a href={(c as any).whatsapp_link} target="_blank" rel="noopener noreferrer" className="text-[#25D366] hover:underline inline-flex items-center gap-1">
-                    <ExternalLink className="h-3 w-3" /> Link
+                {c.whatsapp_link ? (
+                  <a href={c.whatsapp_link} target="_blank" rel="noopener noreferrer" className="text-[#25D366] hover:underline inline-flex items-center gap-1">
+                    <ExternalLink className="h-3 w-3" /> Community
                   </a>
                 ) : (
                   <span className="text-muted-foreground text-xs">—</span>
@@ -211,7 +293,10 @@ export function CommunitiesManagement() {
                   {c.is_active ? "Active" : "Inactive"}
                 </Badge>
               </TableCell>
-              <TableCell className="text-right space-x-2">
+              <TableCell className="text-right space-x-1">
+                <Button variant="ghost" size="icon" onClick={() => openGroupsDialog(c)} title="Manage WhatsApp Groups">
+                  <MessageCircle className="h-4 w-4 text-[#25D366]" />
+                </Button>
                 <Button variant="ghost" size="icon" onClick={() => openEdit(c)}><Pencil className="h-4 w-4" /></Button>
                 <Button variant="ghost" size="icon" onClick={() => setDeleteId(c.id)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
               </TableCell>
@@ -281,6 +366,7 @@ export function CommunitiesManagement() {
             <div>
               <Label>WhatsApp Community Link</Label>
               <Input value={form.whatsapp_link} onChange={(e) => setForm({ ...form, whatsapp_link: e.target.value })} placeholder="https://chat.whatsapp.com/..." />
+              <p className="text-xs text-muted-foreground mt-1">Main community link. Use "Manage Groups" to add individual group links.</p>
             </div>
             <div>
               <Label>Image URL</Label>
@@ -294,6 +380,83 @@ export function CommunitiesManagement() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
             <Button onClick={handleSave} disabled={saving}>{saving ? "Saving..." : "Save"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* WhatsApp Groups Dialog */}
+      <Dialog open={groupsDialogOpen} onOpenChange={setGroupsDialogOpen}>
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>WhatsApp Groups — {groupsCommunity?.name}</DialogTitle>
+          </DialogHeader>
+
+          {/* Add/Edit group form */}
+          <div className="space-y-3 border rounded-lg p-4 bg-muted/30">
+            <p className="text-sm font-medium">{editingGroupId ? "Edit Group" : "Add New Group"}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>Group Name *</Label>
+                <Input
+                  value={groupForm.name}
+                  onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })}
+                  placeholder="e.g. Lagos Group"
+                />
+              </div>
+              <div>
+                <Label>WhatsApp Link *</Label>
+                <Input
+                  value={groupForm.whatsapp_link}
+                  onChange={(e) => setGroupForm({ ...groupForm, whatsapp_link: e.target.value })}
+                  placeholder="https://chat.whatsapp.com/..."
+                />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={handleSaveGroup}>
+                {editingGroupId ? "Update" : "Add Group"}
+              </Button>
+              {editingGroupId && (
+                <Button size="sm" variant="outline" onClick={() => {
+                  setEditingGroupId(null);
+                  setGroupForm({ name: "", whatsapp_link: "" });
+                }}>
+                  Cancel
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* Groups list */}
+          <div className="space-y-2">
+            {groupsLoading ? (
+              <p className="text-sm text-muted-foreground">Loading...</p>
+            ) : groups.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No groups added yet.</p>
+            ) : (
+              groups.map((g) => (
+                <div key={g.id} className="flex items-center justify-between border rounded-lg p-3">
+                  <div className="flex-1 min-w-0">
+                    <p className="font-medium text-sm truncate">{g.name}</p>
+                    <a href={g.whatsapp_link} target="_blank" rel="noopener noreferrer" className="text-xs text-[#25D366] hover:underline truncate block">
+                      {g.whatsapp_link}
+                    </a>
+                  </div>
+                  <div className="flex gap-1 ml-2">
+                    <Button variant="ghost" size="icon" onClick={() => startEditGroup(g)}>
+                      <Pencil className="h-3 w-3" />
+                    </Button>
+                    <Button variant="ghost" size="icon" onClick={() => handleDeleteGroup(g.id)}>
+                      <Trash2 className="h-3 w-3 text-destructive" />
+                    </Button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setGroupsDialogOpen(false)}>Close</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
