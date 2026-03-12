@@ -150,6 +150,9 @@ export default function AdminDashboard() {
               <TabsContent value="newsletter">
                 <NewsletterSubscribersManagement />
               </TabsContent>
+              <TabsContent value="communities">
+                <CommunitiesManagement />
+              </TabsContent>
             </>
           )}
 
