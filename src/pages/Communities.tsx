@@ -326,24 +326,36 @@ const Communities = () => {
                         </p>
                       </div>
 
-                      {isMember ? (
-                        <Button
-                          variant="outline"
-                          className="w-full rounded-xl"
-                          onClick={() => handleLeave(community.id)}
-                        >
-                          Leave Community
-                        </Button>
-                      ) : (
-                        <Button
-                          className={`w-full rounded-xl ${memberCount >= (community.max_members || 12) ? '' : 'glow-lime'}`}
-                          onClick={() => handleJoin(community.id)}
-                          disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
-                        >
-                          <UserPlus className="h-4 w-4 mr-2" />
-                          {memberCount >= (community.max_members || 12) ? "Full" : "Join Community"}
-                        </Button>
-                      )}
+                      <div className="space-y-2">
+                        {isMember ? (
+                          <Button
+                            variant="outline"
+                            className="w-full rounded-xl"
+                            onClick={() => handleLeave(community.id)}
+                          >
+                            Leave Community
+                          </Button>
+                        ) : (
+                          <Button
+                            className={`w-full rounded-xl ${memberCount >= (community.max_members || 12) ? '' : 'glow-lime'}`}
+                            onClick={() => handleJoin(community.id)}
+                            disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
+                          >
+                            <UserPlus className="h-4 w-4 mr-2" />
+                            {memberCount >= (community.max_members || 12) ? "Full" : "Join Community"}
+                          </Button>
+                        )}
+
+                        {(community as any).whatsapp_link && (
+                          <Button
+                            className="w-full rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white"
+                            onClick={() => window.open((community as any).whatsapp_link, '_blank')}
+                          >
+                            <MessageCircle className="h-4 w-4 mr-2" />
+                            Join on WhatsApp
+                          </Button>
+                        )}
+                      </div>
                     </div>
                   </motion.div>
                 );
