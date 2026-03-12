@@ -1,67 +1,62 @@
 
 
-## Add WhatsApp Community + Group Links to Communities
+## Room Reservation System & Manual Reassignment
 
-### Current State
-Each community has a single `whatsapp_link` field. The user needs a hierarchical structure: one **WhatsApp Community link** (parent) plus multiple **WhatsApp Group links** underneath.
+Three interconnected changes to give coordinators full control over room assignments.
 
-### Plan
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
-#### 1. Database: New `community_whatsapp_groups` table
-Create a new table to store multiple WhatsApp group links per community:
-
+**Migration:**
 ```sql
-CREATE TABLE public.community_whatsapp_groups (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  community_id uuid NOT NULL REFERENCES public.missional_communities(id) ON DELETE CASCADE,
-  name text NOT NULL,
-  whatsapp_link text NOT NULL,
-  sort_order integer DEFAULT 0,
-  created_at timestamptz DEFAULT now()
-);
-
-ALTER TABLE public.community_whatsapp_groups ENABLE ROW LEVEL SECURITY;
-
--- Public read
-CREATE POLICY "Anyone can view whatsapp groups" ON public.community_whatsapp_groups
-  FOR SELECT TO public USING (true);
-
--- Admin CRUD
-CREATE POLICY "Admins can manage whatsapp groups" ON public.community_whatsapp_groups
-  FOR ALL TO authenticated USING (has_role(auth.uid(), 'admin')) WITH CHECK (has_role(auth.uid(), 'admin'));
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
 ```
 
-The existing `whatsapp_link` column on `missional_communities` will serve as the **main Community link**.
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-#### 2. Admin Communities Tab — Add Group Management
-In `CommunitiesManagement.tsx`:
-- Keep the existing "WhatsApp Community Link" field in the create/edit dialog (this is the parent community link)
-- After saving a community, show a **"Manage Groups"** button per row
-- Clicking it opens a sub-dialog listing WhatsApp groups for that community with add/edit/delete (name + link fields)
+### 2. Update auto-assign logic to skip reserved rooms
 
-#### 3. Communities Page — Display Both Links
-In `Communities.tsx`, update each community card:
-- Show the green **"Join WhatsApp Community"** button (existing `whatsapp_link`)
-- Below it, list individual group links as smaller buttons/chips (fetched from `community_whatsapp_groups`), e.g. "Lagos Group", "Abuja Group"
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
 
-```text
-┌─────────────────────────────┐
-│  Community Card             │
-│  ...details...              │
-│                             │
-│  [Join Community]           │  ← in-app join
-│  [Join WhatsApp Community]  │  ← main community link (green)
-│  ┌─ WhatsApp Groups ──────┐│
-│  │ 🔗 Lagos  🔗 Abuja     ││  ← individual group links
-│  │ 🔗 Diaspora            ││
-│  └─────────────────────────┘│
-└─────────────────────────────┘
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+
+### 3. Room card UI enhancements in CampManagement.tsx
+
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
+
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+
+### 4. Update DormRoom interface
+
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
 ```
 
-### Files Changed
+### Summary of file changes
+
 | File | Change |
 |------|--------|
-| Database migration | New `community_whatsapp_groups` table |
-| `CommunitiesManagement.tsx` | Add group management sub-dialog |
-| `Communities.tsx` | Fetch and display group links below community link |
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 

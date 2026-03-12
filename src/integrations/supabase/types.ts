@@ -465,6 +465,41 @@ export type Database = {
           },
         ]
       }
+      community_whatsapp_groups: {
+        Row: {
+          community_id: string
+          created_at: string | null
+          id: string
+          name: string
+          sort_order: number | null
+          whatsapp_link: string
+        }
+        Insert: {
+          community_id: string
+          created_at?: string | null
+          id?: string
+          name: string
+          sort_order?: number | null
+          whatsapp_link: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string | null
+          id?: string
+          name?: string
+          sort_order?: number | null
+          whatsapp_link?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_whatsapp_groups_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "missional_communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_registrations: {
         Row: {
           age_range: string | null

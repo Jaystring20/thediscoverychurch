@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle } from "lucide-react";
+import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranch } from "@/contexts/BranchContext";
@@ -24,6 +24,14 @@ type Community = Tables<"missional_communities"> & {
   community_members?: { count: number }[];
 };
 
+interface WhatsAppGroup {
+  id: string;
+  community_id: string;
+  name: string;
+  whatsapp_link: string;
+  sort_order: number;
+}
+
 const COMMUNITY_CATEGORIES = [
   { value: "all", label: "All Categories" },
   { value: "business", label: "Business & Entrepreneurs" },
@@ -45,9 +53,11 @@ const Communities = () => {
   const [joiningId, setJoiningId] = useState<string | null>(null);
   const [userCommunities, setUserCommunities] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [whatsappGroups, setWhatsappGroups] = useState<Record<string, WhatsAppGroup[]>>({});
 
   useEffect(() => {
     fetchCommunities();
+    fetchAllWhatsAppGroups();
     if (user) fetchUserCommunities();
   }, [user]);
 
@@ -64,6 +74,22 @@ const Communities = () => {
 
     if (data) setCommunities(data);
     setLoading(false);
+  };
+
+  const fetchAllWhatsAppGroups = async () => {
+    const { data } = await supabase
+      .from("community_whatsapp_groups")
+      .select("*")
+      .order("sort_order");
+
+    if (data) {
+      const grouped: Record<string, WhatsAppGroup[]> = {};
+      data.forEach((g) => {
+        if (!grouped[g.community_id]) grouped[g.community_id] = [];
+        grouped[g.community_id].push(g);
+      });
+      setWhatsappGroups(grouped);
+    }
   };
 
   const fetchUserCommunities = async () => {
@@ -140,7 +166,6 @@ const Communities = () => {
         c.location?.toLowerCase().includes(searchQuery.toLowerCase())
     )
     .filter((c) => categoryFilter === "all" || c.category === categoryFilter)
-    // Sort user's branch communities first
     .sort((a, b) => {
       if (userBranch) {
         const aIsUserBranch = a.branch_id === userBranch.id;
@@ -165,7 +190,6 @@ const Communities = () => {
             <div className="absolute inset-0 bg-gradient-to-b from-background/90 via-background/70 to-background" />
           </div>
 
-          {/* Animated Orbs */}
           <motion.div
             className="absolute top-20 right-20 w-64 h-64 rounded-full bg-secondary/20 blur-[80px]"
             animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
@@ -259,6 +283,7 @@ const Communities = () => {
               {filteredCommunities.map((community, index) => {
                 const memberCount = community.community_members?.[0]?.count || 0;
                 const isMember = userCommunities.includes(community.id);
+                const communityGroups = whatsappGroups[community.id] || [];
 
                 return (
                   <motion.div
@@ -346,14 +371,35 @@ const Communities = () => {
                           </Button>
                         )}
 
-                        {(community as any).whatsapp_link && (
+                        {community.whatsapp_link && (
                           <Button
                             className="w-full rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white"
-                            onClick={() => window.open((community as any).whatsapp_link, '_blank')}
+                            onClick={() => window.open(community.whatsapp_link!, '_blank')}
                           >
                             <MessageCircle className="h-4 w-4 mr-2" />
-                            Join on WhatsApp
+                            Join WhatsApp Community
                           </Button>
+                        )}
+
+                        {/* WhatsApp Group Links */}
+                        {communityGroups.length > 0 && (
+                          <div className="pt-1">
+                            <p className="text-xs font-medium text-muted-foreground mb-1.5">WhatsApp Groups</p>
+                            <div className="flex flex-wrap gap-1.5">
+                              {communityGroups.map((g) => (
+                                <a
+                                  key={g.id}
+                                  href={g.whatsapp_link}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 transition-colors"
+                                >
+                                  <ExternalLink className="h-3 w-3" />
+                                  {g.name}
+                                </a>
+                              ))}
+                            </div>
+                          </div>
                         )}
                       </div>
                     </div>
