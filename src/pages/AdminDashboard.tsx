@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
@@ -13,6 +13,7 @@ import { NewsletterSubscribersManagement } from "@/components/admin/NewsletterSu
 import { ContentManagement } from "@/components/admin/ContentManagement";
 import { SermonsManagement } from "@/components/admin/SermonsManagement";
 import { CampManagement } from "@/components/admin/CampManagement";
+import { CommunitiesManagement } from "@/components/admin/CommunitiesManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -93,7 +94,7 @@ export default function AdminDashboard() {
 
         <Tabs defaultValue={isCampCoordinator ? "camp" : "users"} className="space-y-6">
           {!isCampCoordinator && (
-            <TabsList className="grid w-full max-w-5xl grid-cols-7">
+            <TabsList className="grid w-full max-w-5xl grid-cols-8">
               <TabsTrigger value="users" className="gap-2">
                 <Users className="h-4 w-4" />
                 <span className="hidden sm:inline">Users</span>
@@ -117,6 +118,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="newsletter" className="gap-2">
                 <Mail className="h-4 w-4" />
                 <span className="hidden sm:inline">Newsletter</span>
+              </TabsTrigger>
+              <TabsTrigger value="communities" className="gap-2">
+                <UsersRound className="h-4 w-4" />
+                <span className="hidden sm:inline">Communities</span>
               </TabsTrigger>
               <TabsTrigger value="camp" className="gap-2">
                 <Tent className="h-4 w-4" />
@@ -144,6 +149,9 @@ export default function AdminDashboard() {
               </TabsContent>
               <TabsContent value="newsletter">
                 <NewsletterSubscribersManagement />
+              </TabsContent>
+              <TabsContent value="communities">
+                <CommunitiesManagement />
               </TabsContent>
             </>
           )}

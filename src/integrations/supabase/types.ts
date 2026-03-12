@@ -684,6 +684,7 @@ export type Database = {
           meeting_time: string | null
           name: string
           updated_at: string | null
+          whatsapp_link: string | null
         }
         Insert: {
           branch_id: string
@@ -700,6 +701,7 @@ export type Database = {
           meeting_time?: string | null
           name: string
           updated_at?: string | null
+          whatsapp_link?: string | null
         }
         Update: {
           branch_id?: string
@@ -716,6 +718,7 @@ export type Database = {
           meeting_time?: string | null
           name?: string
           updated_at?: string | null
+          whatsapp_link?: string | null
         }
         Relationships: [
           {
