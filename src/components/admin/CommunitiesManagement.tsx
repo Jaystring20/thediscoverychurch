@@ -142,6 +142,8 @@ export function CommunitiesManagement() {
     }
     setSaving(true);
 
+    const { data: { user } } = await supabase.auth.getUser();
+
     const payload: any = {
       name: form.name,
       description: form.description || null,
@@ -154,6 +156,7 @@ export function CommunitiesManagement() {
       whatsapp_link: form.whatsapp_link || null,
       image_url: form.image_url || null,
       is_active: form.is_active,
+      ...(!editId && { leader_id: user?.id }),
     };
 
     let error;
