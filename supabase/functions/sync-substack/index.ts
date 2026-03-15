@@ -127,23 +127,46 @@ Deno.serve(async (req) => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get existing newsletter links to avoid duplicates
+    // Get existing newsletter links and their content_body status
     const { data: existingResources } = await supabase
       .from("resources")
-      .select("external_link")
+      .select("id, external_link, content_body")
       .eq("content_type", "newsletter");
 
-    const existingLinks = new Set(
-      existingResources?.map((r) => r.external_link) || []
+    const existingMap = new Map(
+      existingResources?.map((r) => [r.external_link, r]) || []
     );
 
-    // Filter out duplicates
-    const newItems = items.filter((item) => !existingLinks.has(item.link));
+    // Separate new items from items needing content backfill
+    const newItems = items.filter((item) => !existingMap.has(item.link));
+    const backfillItems = items.filter((item) => {
+      const existing = existingMap.get(item.link);
+      return existing && !existing.content_body && item.fullContent;
+    });
+    
     console.log("New items to import:", newItems.length);
+    console.log("Items to backfill content:", backfillItems.length);
+
+    // Backfill existing newsletters with full content
+    for (const item of backfillItems) {
+      const existing = existingMap.get(item.link);
+      if (existing) {
+        await supabase
+          .from("resources")
+          .update({ content_body: item.fullContent })
+          .eq("id", existing.id);
+      }
+    }
 
     if (newItems.length === 0) {
       return new Response(
-        JSON.stringify({ imported: 0, message: "All items already exist" }),
+        JSON.stringify({ 
+          imported: 0, 
+          backfilled: backfillItems.length,
+          message: backfillItems.length > 0 
+            ? `Backfilled ${backfillItems.length} newsletters with full content` 
+            : "All items already exist" 
+        }),
         { headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
