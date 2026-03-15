@@ -1,32 +1,15 @@
 
 
-## Seed WhatsApp Community Groups & Clean Up Test Data
+## Update WhatsApp Buttons: Text & Deep Linking
 
-### What will happen
+### Changes
 
-**1. Delete test data** — Remove the "Lagos Marketplace Community" and its 2 test WhatsApp groups (Lagos Island Group, Abuja Group).
+**1. Button text** — Change "Join WhatsApp Community" to **"Join WhatsApp Group"** across both pages (`Communities.tsx` and `OnboardingCommunities.tsx`).
 
-**2. Create 7 real communities** — One for each WhatsApp group category, all assigned to the Lagos branch, each with the correct WhatsApp link:
-
-| Community Name | Category | WhatsApp Link |
-|---|---|---|
-| The Diaspora | diaspora | `https://chat.whatsapp.com/BAh4ws0nqmOFRyHJEApWNx` |
-| Tech & Creatives | tech | `https://chat.whatsapp.com/KcSy3zVdPtLAeCKypcGrLX` |
-| Governance, Politics & Nation Building | governance | `https://chat.whatsapp.com/DNsFat32GAU754GsiWpcmZ` |
-| Family, Health & Lifestyle | family | `https://chat.whatsapp.com/GoE0daeT0qX2lAomekG2Ta` |
-| Education | education | `https://chat.whatsapp.com/Do7o1WLCN0L38klxtavskt` |
-| Corporate Professionals | corporate | `https://chat.whatsapp.com/EWFWZrwgzy5E7ONKLnjnZ7` |
-| Business & Entrepreneurs | business | `https://chat.whatsapp.com/Lvh2K423zouAZfwhPH78t1` |
-
-All communities will be set as active, assigned to the Lagos branch (`cc0392f7-112d-48c1-9d56-3c0816b4d828`), with the WhatsApp links stored on the `whatsapp_link` column.
-
-### Technical details
-
-- Use the data insert tool (not migrations) to DELETE the test community + groups and INSERT the 7 real communities
-- The `?mode=gi_t` / `?mode=hqctcli` query params in the WhatsApp links will be preserved as-is since they're part of the valid invite URL
-- No schema changes needed — uses existing `missional_communities` table structure
-- No code changes needed — the Communities page already renders communities with WhatsApp links from the database
+**2. Use WhatsApp deep links** — Replace `window.open(url, '_blank')` with direct navigation via `window.location.href` using the WhatsApp API deep link format. WhatsApp invite links (`https://chat.whatsapp.com/...`) already natively trigger the WhatsApp mobile app when opened on a device that has WhatsApp installed. By using `window.location.href` instead of `window.open(..., '_blank')`, we avoid a blank tab and let the OS handle the intent directly — launching the WhatsApp app on mobile or the WhatsApp desktop/web app on desktop.
 
 ### Files changed
-No code files changed. Data-only operations on existing tables.
+
+- **`src/pages/Communities.tsx`** — Change button text from "Join WhatsApp Community" to "Join WhatsApp Group"; change `window.open(url, '_blank')` to `window.location.href = url`
+- **`src/pages/OnboardingCommunities.tsx`** — Same text and link changes for the WhatsApp button and sub-group links
 
