@@ -346,7 +346,7 @@ const Communities = () => {
                                 )}
                                 <span className="flex items-center gap-1">
                                   <Users className="h-3 w-3 text-primary" />
-                                  {memberCount}/{community.max_members || 12}
+                                  {memberCount}/{community.max_members || 1024}
                                 </span>
                               </div>
                             </div>

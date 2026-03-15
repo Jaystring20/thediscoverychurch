@@ -364,7 +364,7 @@ export function CommunitiesManagement() {
             </div>
             <div>
               <Label>Max Members</Label>
-              <Input type="number" value={form.max_members} onChange={(e) => setForm({ ...form, max_members: parseInt(e.target.value) || 12 })} />
+              <Input type="number" value={form.max_members} onChange={(e) => setForm({ ...form, max_members: parseInt(e.target.value) || 1024 })} />
             </div>
             <div>
               <Label>WhatsApp Community Link</Label>
