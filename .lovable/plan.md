@@ -1,62 +1,32 @@
 
 
-## Room Reservation System & Manual Reassignment
+## Seed WhatsApp Community Groups & Clean Up Test Data
 
-Three interconnected changes to give coordinators full control over room assignments.
+### What will happen
 
-### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
+**1. Delete test data** — Remove the "Lagos Marketplace Community" and its 2 test WhatsApp groups (Lagos Island Group, Abuja Group).
 
-**Migration:**
-```sql
-ALTER TABLE public.camp_dorm_rooms 
-  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
-  ADD COLUMN label text;
-```
+**2. Create 7 real communities** — One for each WhatsApp group category, all assigned to the Lagos branch, each with the correct WhatsApp link:
 
-- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
-- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
+| Community Name | Category | WhatsApp Link |
+|---|---|---|
+| The Diaspora | diaspora | `https://chat.whatsapp.com/BAh4ws0nqmOFRyHJEApWNx` |
+| Tech & Creatives | tech | `https://chat.whatsapp.com/KcSy3zVdPtLAeCKypcGrLX` |
+| Governance, Politics & Nation Building | governance | `https://chat.whatsapp.com/DNsFat32GAU754GsiWpcmZ` |
+| Family, Health & Lifestyle | family | `https://chat.whatsapp.com/GoE0daeT0qX2lAomekG2Ta` |
+| Education | education | `https://chat.whatsapp.com/Do7o1WLCN0L38klxtavskt` |
+| Corporate Professionals | corporate | `https://chat.whatsapp.com/EWFWZrwgzy5E7ONKLnjnZ7` |
+| Business & Entrepreneurs | business | `https://chat.whatsapp.com/Lvh2K423zouAZfwhPH78t1` |
 
-### 2. Update auto-assign logic to skip reserved rooms
+All communities will be set as active, assigned to the Lagos branch (`cc0392f7-112d-48c1-9d56-3c0816b4d828`), with the WhatsApp links stored on the `whatsapp_link` column.
 
-**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+### Technical details
 
-Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+- Use the data insert tool (not migrations) to DELETE the test community + groups and INSERT the 7 real communities
+- The `?mode=gi_t` / `?mode=hqctcli` query params in the WhatsApp links will be preserved as-is since they're part of the valid invite URL
+- No schema changes needed — uses existing `missional_communities` table structure
+- No code changes needed — the Communities page already renders communities with WhatsApp links from the database
 
-### 3. Room card UI enhancements in CampManagement.tsx
-
-**Reserve/Unreserve toggle on each room card:**
-- A small toggle or button on each room card header to mark it as reserved
-- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
-- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
-
-**Manual assign/reassign campers:**
-- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
-- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
-- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
-- When moving, the old assignment is deleted and a new one inserted in a single flow
-
-**Unassigned campers section:**
-- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
-- Each unassigned camper has a "quick-assign" dropdown to pick any available room
-
-### 4. Update DormRoom interface
-
-```typescript
-interface DormRoom {
-  id: string;
-  name: string;
-  gender: string;
-  capacity: number;
-  is_reserved: boolean;
-  label: string | null;
-}
-```
-
-### Summary of file changes
-
-| File | Change |
-|------|--------|
-| Migration | Add `is_reserved` + `label` columns |
-| `auto-assign-camper/index.ts` | Filter out reserved rooms |
-| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
+### Files changed
+No code files changed. Data-only operations on existing tables.
 
