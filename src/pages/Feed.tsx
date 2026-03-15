@@ -589,6 +589,47 @@ const Feed = () => {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-grow">
+                      {/* Post Type Chips */}
+                      <div className="flex flex-wrap gap-1.5 mb-3">
+                        {POST_TYPES.map((pt) => {
+                          const Icon = pt.icon;
+                          const isActive = newPostType === pt.value;
+                          return (
+                            <button
+                              key={pt.value}
+                              onClick={() => setNewPostType(pt.value)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                                isActive
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-muted text-muted-foreground hover:bg-muted/80"
+                              }`}
+                            >
+                              <Icon className="h-3 w-3" />
+                              {pt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Community Selector */}
+                      {userCommunities.length > 0 && (
+                        <div className="mb-3">
+                          <Select value={newPostCommunityId} onValueChange={setNewPostCommunityId}>
+                            <SelectTrigger className="h-8 rounded-xl text-xs bg-muted/50 border-border/30 w-auto max-w-[250px]">
+                              <SelectValue placeholder="Post to a community (optional)" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">No community</SelectItem>
+                              {userCommunities.map((c) => (
+                                <SelectItem key={c.id} value={c.id}>
+                                  {c.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
                       <Textarea
                         placeholder="Share something with the community..."
                         value={newPost}
