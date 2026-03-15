@@ -1,62 +1,42 @@
 
 
-## Room Reservation System & Manual Reassignment
+## Set Up Automatic Substack Newsletter Sync
 
-Three interconnected changes to give coordinators full control over room assignments.
+### Current State
 
-### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
+- The `sync-substack` edge function exists and works — it fetches the RSS feed, parses items, and inserts new newsletters into the `resources` table.
+- It's currently only triggered **manually** from the admin Content Management page.
+- There is **no cron job** for automatic syncing — the last synced newsletter is from January 2026 (nearly 2 months stale).
+- The Feed page already has a "Newsletters" tab that displays resources with `content_type = 'newsletter'`.
 
-**Migration:**
+### Plan
+
+**1. Create a cron job to auto-sync Substack every 6 hours**
+
+Use `pg_cron` + `pg_net` (already enabled for reminders) to schedule a call to `sync-substack` every 6 hours. This ensures new Substack posts appear on the platform within hours of publishing.
+
 ```sql
-ALTER TABLE public.camp_dorm_rooms 
-  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
-  ADD COLUMN label text;
+SELECT cron.schedule(
+  'sync-substack-feed',
+  '0 */6 * * *',
+  $$
+  SELECT net.http_post(
+    url := 'https://abehjejayhpilxdukcst.supabase.co/functions/v1/sync-substack',
+    headers := '{"Content-Type": "application/json", "Authorization": "Bearer <anon_key>"}'::jsonb,
+    body := '{"substackUrl": "https://thediscoverymarylandlagos.substack.com/feed"}'::jsonb
+  ) AS request_id;
+  $$
+);
 ```
 
-- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
-- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
+**2. Run a manual sync now to catch up**
 
-### 2. Update auto-assign logic to skip reserved rooms
+Invoke the edge function immediately to pull any newsletters published since the last sync in January.
 
-**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+**3. Add the cron job to the admin Cron Job History widget**
 
-Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+The existing `CronJobHistoryWidget` already queries cron jobs, so the new `sync-substack-feed` job will automatically appear there for monitoring.
 
-### 3. Room card UI enhancements in CampManagement.tsx
-
-**Reserve/Unreserve toggle on each room card:**
-- A small toggle or button on each room card header to mark it as reserved
-- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
-- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
-
-**Manual assign/reassign campers:**
-- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
-- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
-- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
-- When moving, the old assignment is deleted and a new one inserted in a single flow
-
-**Unassigned campers section:**
-- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
-- Each unassigned camper has a "quick-assign" dropdown to pick any available room
-
-### 4. Update DormRoom interface
-
-```typescript
-interface DormRoom {
-  id: string;
-  name: string;
-  gender: string;
-  capacity: number;
-  is_reserved: boolean;
-  label: string | null;
-}
-```
-
-### Summary of file changes
-
-| File | Change |
-|------|--------|
-| Migration | Add `is_reserved` + `label` columns |
-| `auto-assign-camper/index.ts` | Filter out reserved rooms |
-| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
+### No code changes needed
+This is purely a backend scheduling task — the Feed page and admin UI already handle newsletter display and manual sync correctly.
 
