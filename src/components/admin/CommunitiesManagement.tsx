@@ -127,7 +127,7 @@ export function CommunitiesManagement() {
       meeting_day: c.meeting_day || "",
       meeting_time: c.meeting_time || "",
       location: c.location || "",
-      max_members: c.max_members || 12,
+      max_members: c.max_members || 1024,
       whatsapp_link: c.whatsapp_link || "",
       image_url: c.image_url || "",
       is_active: c.is_active !== false,
