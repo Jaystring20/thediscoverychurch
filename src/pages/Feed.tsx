@@ -309,9 +309,18 @@ const Feed = () => {
     }
   };
 
-  // Filter posts by branch and sort user's branch first
+  // Filter posts by branch, community tab, and community URL param
   const filteredPosts = posts
-    .filter((p) => branchFilter === "all" || p.branch_id === branchFilter)
+    .filter((p) => {
+      // Community tab: show only posts from user's joined communities
+      if (activeTab === "community") {
+        if (communityFilterParam) {
+          return (p as any).community_id === communityFilterParam;
+        }
+        return (p as any).community_id && userCommunityIds.includes((p as any).community_id);
+      }
+      return branchFilter === "all" || p.branch_id === branchFilter;
+    })
     .sort((a, b) => {
       if (userBranch) {
         const aIsUserBranch = a.branch_id === userBranch.id;
