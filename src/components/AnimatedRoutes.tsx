@@ -21,6 +21,7 @@ import EnthronementSunday from "@/pages/EnthronementSunday";
 import ProgramAgenda from "@/pages/ProgramAgenda";
 import CampMeeting from "@/pages/CampMeeting";
 import AdminDashboard from "@/pages/AdminDashboard";
+import OnboardingCommunities from "@/pages/OnboardingCommunities";
 import NotFound from "@/pages/NotFound";
 
 export const AnimatedRoutes = () => {
@@ -191,6 +192,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <CampMeeting />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/onboarding/communities"
+          element={
+            <PageTransition>
+              <OnboardingCommunities />
             </PageTransition>
           }
         />

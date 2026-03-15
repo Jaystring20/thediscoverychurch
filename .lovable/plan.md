@@ -1,74 +1,62 @@
 
 
-## Option A + B: Community Hierarchy Redesign + Post-Registration Onboarding
+## Room Reservation System & Manual Reassignment
 
-### Overview
-Two changes: (A) Restructure the Communities page to visually show WhatsApp Community → Groups hierarchy with expandable/collapsible cards, and (B) Add a post-signup onboarding step that recommends communities based on the user's branch.
+Three interconnected changes to give coordinators full control over room assignments.
 
----
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
-### Option B: Post-Registration Community Recommendations
-
-**File: `src/pages/Auth.tsx`**
-
-After successful signup (line 182, before `navigate("/")`), redirect to a new route `/onboarding/communities` instead of `/`.
-
-**New file: `src/pages/OnboardingCommunities.tsx`**
-
-A dedicated onboarding page shown once after signup:
-- Fetches communities filtered by the user's `branch_id` from their profile
-- Also fetches `community_whatsapp_groups` for each
-- Shows a friendly "Welcome! Here are communities near you" header
-- Displays community cards with WhatsApp Community + Group links
-- "Join" buttons for in-app membership + WhatsApp invite links
-- A "Skip" / "Continue to App" button at the bottom that navigates to `/`
-
-**File: `src/App.tsx`** — Add route `/onboarding/communities` pointing to the new page.
-
----
-
-### Option A: Communities Page Hierarchy Redesign
-
-**File: `src/pages/Communities.tsx`**
-
-Replace the flat card grid with an expandable hierarchy layout:
-
-1. Each community becomes an **expandable card** using `Collapsible` from Radix (already in project)
-2. The collapsed state shows: community name, category badge, member count, meeting info, and the main "Join WhatsApp Community" button
-3. Clicking the card or a chevron expands it to reveal:
-   - The sub-group links as chips (from `community_whatsapp_groups`)
-   - Join/Leave community button
-   - Full description
-4. Visual hierarchy: the main WhatsApp Community link is prominent (green button), sub-groups are nested below with indent and smaller styling
-
-```text
-┌──────────────────────────────────┐
-│ ▼ Business & Entrepreneurs       │  ← clickable header
-│   📍 Lagos  📅 Wednesdays        │
-│   [Join WhatsApp Community]      │  ← main link always visible
-│                                  │
-│   ┌─ Groups ───────────────────┐ │  ← expanded section
-│   │ 🔗 Lagos Island            │ │
-│   │ 🔗 Abuja Chapter           │ │
-│   │ 🔗 Diaspora                │ │
-│   └────────────────────────────┘ │
-│   [Join Community] [Leave]       │
-└──────────────────────────────────┘
+**Migration:**
+```sql
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
 ```
 
----
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-### Files Changed
+### 2. Update auto-assign logic to skip reserved rooms
+
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+
+### 3. Room card UI enhancements in CampManagement.tsx
+
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
+
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+
+### 4. Update DormRoom interface
+
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
+```
+
+### Summary of file changes
 
 | File | Change |
 |------|--------|
-| `src/pages/Communities.tsx` | Refactor cards to use Collapsible with hierarchy layout |
-| `src/pages/OnboardingCommunities.tsx` | New post-signup community recommendation page |
-| `src/pages/Auth.tsx` | Redirect to onboarding after signup |
-| `src/App.tsx` | Add `/onboarding/communities` route |
-
-### Technical Notes
-- No database changes needed — uses existing `missional_communities`, `community_whatsapp_groups`, and `community_members` tables
-- The Collapsible component from `@radix-ui/react-collapsible` is already installed and exported from `src/components/ui/collapsible.tsx`
-- The onboarding page uses the user's `branch_id` from their profile to filter relevant communities
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 
