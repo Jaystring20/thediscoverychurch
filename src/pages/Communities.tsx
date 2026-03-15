@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle, ExternalLink } from "lucide-react";
+import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle, ExternalLink, ChevronDown } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranch } from "@/contexts/BranchContext";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { MainLayout } from "@/components/layout/MainLayout";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import type { Tables } from "@/integrations/supabase/types";
 import communityFellowship from "@/assets/community-fellowship.jpg";
 import {
@@ -54,6 +55,7 @@ const Communities = () => {
   const [userCommunities, setUserCommunities] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [whatsappGroups, setWhatsappGroups] = useState<Record<string, WhatsAppGroup[]>>({});
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     fetchCommunities();
@@ -156,6 +158,15 @@ const Communities = () => {
       });
       setUserCommunities(userCommunities.filter((id) => id !== communityId));
     }
+  };
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const filteredCommunities = communities
@@ -268,141 +279,163 @@ const Communities = () => {
             </Select>
           </motion.div>
 
-          {/* Communities Grid */}
+          {/* Communities List */}
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div
-                  key={i}
-                  className="h-80 rounded-3xl glass-card animate-pulse"
-                />
+            <div className="max-w-3xl mx-auto space-y-4">
+              {[1, 2, 3, 4].map((i) => (
+                <div key={i} className="h-32 rounded-2xl glass-card animate-pulse" />
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="max-w-3xl mx-auto space-y-4">
               {filteredCommunities.map((community, index) => {
                 const memberCount = community.community_members?.[0]?.count || 0;
                 const isMember = userCommunities.includes(community.id);
                 const communityGroups = whatsappGroups[community.id] || [];
+                const isExpanded = expandedIds.has(community.id);
+                const categoryLabel = COMMUNITY_CATEGORIES.find(cat => cat.value === community.category)?.label || community.branches?.name;
 
                 return (
                   <motion.div
                     key={community.id}
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    className="glass-card-strong rounded-3xl overflow-hidden hover-lift glow-border"
+                    transition={{ delay: index * 0.04 }}
                   >
-                    {community.image_url ? (
-                      <div className="relative h-48 overflow-hidden">
-                        <img
-                          src={community.image_url}
-                          alt={community.name}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
-                      </div>
-                    ) : (
-                      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-primary/20 via-secondary/10 to-accent/20">
-                        <motion.div
-                          className="absolute inset-0 flex items-center justify-center"
-                          animate={{ scale: [1, 1.1, 1] }}
-                          transition={{ duration: 4, repeat: Infinity }}
-                        >
-                          <div className="w-32 h-32 rounded-full bg-primary/20 blur-3xl" />
-                        </motion.div>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <Users className="h-16 w-16 text-primary/50" />
-                        </div>
-                      </div>
-                    )}
-
-                    <div className="p-5">
-                      <div className="flex items-start justify-between mb-2">
-                        <h3 className="font-display font-bold text-lg">
-                          {community.name}
-                        </h3>
-                        <Badge variant="outline" className="text-xs rounded-full">
-                          {COMMUNITY_CATEGORIES.find(cat => cat.value === community.category)?.label || community.branches?.name}
-                        </Badge>
-                      </div>
-
-                      <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-                        {community.description || "Join us for fellowship and community life"}
-                      </p>
-
-                      <div className="space-y-2 text-sm text-muted-foreground mb-4">
-                        {community.meeting_day && (
-                          <p className="flex items-center gap-2">
-                            <Calendar className="h-4 w-4 text-primary" />
-                            {community.meeting_day}
-                            {community.meeting_time && ` at ${community.meeting_time}`}
-                          </p>
-                        )}
-                        {community.location && (
-                          <p className="flex items-center gap-2">
-                            <MapPin className="h-4 w-4 text-primary" />
-                            {community.location}
-                          </p>
-                        )}
-                        <p className="flex items-center gap-2">
-                          <Users className="h-4 w-4 text-primary" />
-                          {memberCount} / {community.max_members || 12} members
-                        </p>
-                      </div>
-
-                      <div className="space-y-2">
-                        {isMember ? (
-                          <Button
-                            variant="outline"
-                            className="w-full rounded-xl"
-                            onClick={() => handleLeave(community.id)}
-                          >
-                            Leave Community
-                          </Button>
-                        ) : (
-                          <Button
-                            className={`w-full rounded-xl ${memberCount >= (community.max_members || 12) ? '' : 'glow-lime'}`}
-                            onClick={() => handleJoin(community.id)}
-                            disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
-                          >
-                            <UserPlus className="h-4 w-4 mr-2" />
-                            {memberCount >= (community.max_members || 12) ? "Full" : "Join Community"}
-                          </Button>
-                        )}
-
-                        {community.whatsapp_link && (
-                          <Button
-                            className="w-full rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white"
-                            onClick={() => window.open(community.whatsapp_link!, '_blank')}
-                          >
-                            <MessageCircle className="h-4 w-4 mr-2" />
-                            Join WhatsApp Community
-                          </Button>
-                        )}
-
-                        {/* WhatsApp Group Links */}
-                        {communityGroups.length > 0 && (
-                          <div className="pt-1">
-                            <p className="text-xs font-medium text-muted-foreground mb-1.5">WhatsApp Groups</p>
-                            <div className="flex flex-wrap gap-1.5">
-                              {communityGroups.map((g) => (
-                                <a
-                                  key={g.id}
-                                  href={g.whatsapp_link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 transition-colors"
-                                >
-                                  <ExternalLink className="h-3 w-3" />
-                                  {g.name}
-                                </a>
-                              ))}
+                    <Collapsible open={isExpanded} onOpenChange={() => toggleExpanded(community.id)}>
+                      <div className="glass-card-strong rounded-2xl overflow-hidden glow-border">
+                        {/* Header — always visible */}
+                        <CollapsibleTrigger asChild>
+                          <button className="w-full text-left p-5 flex items-start gap-4 hover:bg-muted/30 transition-colors">
+                            {/* Icon / Image */}
+                            <div className="shrink-0 w-14 h-14 rounded-xl overflow-hidden bg-gradient-to-br from-primary/20 to-secondary/20 flex items-center justify-center">
+                              {community.image_url ? (
+                                <img src={community.image_url} alt={community.name} className="w-full h-full object-cover" />
+                              ) : (
+                                <Users className="h-7 w-7 text-primary/60" />
+                              )}
                             </div>
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap mb-1">
+                                <h3 className="font-display font-bold text-lg leading-tight">{community.name}</h3>
+                                {categoryLabel && (
+                                  <Badge variant="outline" className="text-[10px] rounded-full shrink-0">
+                                    {categoryLabel}
+                                  </Badge>
+                                )}
+                                {isMember && (
+                                  <Badge className="text-[10px] rounded-full bg-primary/10 text-primary border-primary/20 shrink-0">
+                                    Joined
+                                  </Badge>
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
+                                {community.location && (
+                                  <span className="flex items-center gap-1">
+                                    <MapPin className="h-3 w-3 text-primary" />
+                                    {community.location}
+                                  </span>
+                                )}
+                                {community.meeting_day && (
+                                  <span className="flex items-center gap-1">
+                                    <Calendar className="h-3 w-3 text-primary" />
+                                    {community.meeting_day}{community.meeting_time && ` · ${community.meeting_time}`}
+                                  </span>
+                                )}
+                                <span className="flex items-center gap-1">
+                                  <Users className="h-3 w-3 text-primary" />
+                                  {memberCount}/{community.max_members || 12}
+                                </span>
+                              </div>
+                            </div>
+
+                            <ChevronDown className={`h-5 w-5 text-muted-foreground shrink-0 mt-1 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
+                          </button>
+                        </CollapsibleTrigger>
+
+                        {/* Always-visible WhatsApp Community button */}
+                        {community.whatsapp_link && (
+                          <div className="px-5 pb-3">
+                            <Button
+                              size="sm"
+                              className="rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                window.open(community.whatsapp_link!, '_blank');
+                              }}
+                            >
+                              <MessageCircle className="h-4 w-4 mr-1.5" />
+                              Join WhatsApp Community
+                            </Button>
                           </div>
                         )}
+
+                        {/* Expanded content */}
+                        <CollapsibleContent>
+                          <div className="px-5 pb-5 space-y-4 border-t border-border/50 pt-4">
+                            {/* Description */}
+                            {community.description && (
+                              <p className="text-sm text-muted-foreground">
+                                {community.description}
+                              </p>
+                            )}
+
+                            {/* WhatsApp Sub-Groups */}
+                            {communityGroups.length > 0 && (
+                              <div className="rounded-xl bg-muted/40 p-4">
+                                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                                  <MessageCircle className="h-3.5 w-3.5" />
+                                  WhatsApp Groups
+                                </p>
+                                <div className="space-y-2">
+                                  {communityGroups.map((g) => (
+                                    <a
+                                      key={g.id}
+                                      href={g.whatsapp_link}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex items-center gap-2 px-3 py-2 rounded-lg bg-background/60 hover:bg-[#25D366]/10 transition-colors text-sm group"
+                                    >
+                                      <div className="w-8 h-8 rounded-full bg-[#25D366]/10 flex items-center justify-center shrink-0">
+                                        <MessageCircle className="h-4 w-4 text-[#25D366]" />
+                                      </div>
+                                      <span className="font-medium flex-1">{g.name}</span>
+                                      <ExternalLink className="h-3.5 w-3.5 text-muted-foreground group-hover:text-[#25D366] transition-colors" />
+                                    </a>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Join / Leave */}
+                            <div className="flex gap-2">
+                              {isMember ? (
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="rounded-xl"
+                                  onClick={() => handleLeave(community.id)}
+                                >
+                                  Leave Community
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  className={`rounded-xl ${memberCount >= (community.max_members || 12) ? '' : 'glow-lime'}`}
+                                  onClick={() => handleJoin(community.id)}
+                                  disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
+                                >
+                                  <UserPlus className="h-4 w-4 mr-1.5" />
+                                  {memberCount >= (community.max_members || 12) ? "Full" : "Join Community"}
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        </CollapsibleContent>
                       </div>
-                    </div>
+                    </Collapsible>
                   </motion.div>
                 );
               })}
@@ -411,7 +444,7 @@ const Communities = () => {
 
           {filteredCommunities.length === 0 && !loading && (
             <motion.div 
-              className="text-center py-16 glass-card rounded-3xl"
+              className="text-center py-16 glass-card rounded-3xl max-w-3xl mx-auto"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
             >

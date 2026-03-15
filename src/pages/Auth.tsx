@@ -180,7 +180,7 @@ export default function Auth() {
         title: "Welcome to The Discovery!",
         description: "Your account has been created successfully.",
       });
-      navigate("/");
+      navigate("/onboarding/communities");
     }
   };
 
