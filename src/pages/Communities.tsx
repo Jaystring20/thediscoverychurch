@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle, ExternalLink, ChevronDown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle, ExternalLink, ChevronDown, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranch } from "@/contexts/BranchContext";
