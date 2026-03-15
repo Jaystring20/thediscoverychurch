@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle, ExternalLink, ChevronDown } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { Users, MapPin, Clock, Calendar, Search, UserPlus, Heart, Filter, MessageCircle, ExternalLink, ChevronDown, FileText } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranch } from "@/contexts/BranchContext";
@@ -45,6 +46,7 @@ const COMMUNITY_CATEGORIES = [
 ] as const;
 
 const Communities = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
@@ -346,7 +348,7 @@ const Communities = () => {
                                 )}
                                 <span className="flex items-center gap-1">
                                   <Users className="h-3 w-3 text-primary" />
-                                  {memberCount}/{community.max_members || 12}
+                                  {memberCount}/{community.max_members || 1024}
                                 </span>
                               </div>
                             </div>
@@ -407,8 +409,17 @@ const Communities = () => {
                               </div>
                             )}
 
-                            {/* Join / Leave */}
-                            <div className="flex gap-2">
+                            {/* Join / Leave + View Posts */}
+                            <div className="flex gap-2 flex-wrap">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="rounded-xl text-primary"
+                                onClick={() => navigate(`/feed?community=${community.id}`)}
+                              >
+                                <FileText className="h-4 w-4 mr-1.5" />
+                                View Posts
+                              </Button>
                               {isMember ? (
                                 <Button
                                   variant="outline"
@@ -421,12 +432,12 @@ const Communities = () => {
                               ) : (
                                 <Button
                                   size="sm"
-                                  className={`rounded-xl ${memberCount >= (community.max_members || 12) ? '' : 'glow-lime'}`}
+                                  className={`rounded-xl ${memberCount >= (community.max_members || 1024) ? '' : 'glow-lime'}`}
                                   onClick={() => handleJoin(community.id)}
-                                  disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
+                                  disabled={joiningId === community.id || memberCount >= (community.max_members || 1024)}
                                 >
                                   <UserPlus className="h-4 w-4 mr-1.5" />
-                                  {memberCount >= (community.max_members || 12) ? "Full" : "Join Community"}
+                                  {memberCount >= (community.max_members || 1024) ? "Full" : "Join Community"}
                                 </Button>
                               )}
                             </div>

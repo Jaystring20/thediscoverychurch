@@ -72,7 +72,7 @@ const emptyForm = {
   meeting_day: "",
   meeting_time: "",
   location: "",
-  max_members: 12,
+  max_members: 1024,
   whatsapp_link: "",
   image_url: "",
   is_active: true,
@@ -127,7 +127,7 @@ export function CommunitiesManagement() {
       meeting_day: c.meeting_day || "",
       meeting_time: c.meeting_time || "",
       location: c.location || "",
-      max_members: c.max_members || 12,
+      max_members: c.max_members || 1024,
       whatsapp_link: c.whatsapp_link || "",
       image_url: c.image_url || "",
       is_active: c.is_active !== false,
@@ -364,7 +364,7 @@ export function CommunitiesManagement() {
             </div>
             <div>
               <Label>Max Members</Label>
-              <Input type="number" value={form.max_members} onChange={(e) => setForm({ ...form, max_members: parseInt(e.target.value) || 12 })} />
+              <Input type="number" value={form.max_members} onChange={(e) => setForm({ ...form, max_members: parseInt(e.target.value) || 1024 })} />
             </div>
             <div>
               <Label>WhatsApp Community Link</Label>

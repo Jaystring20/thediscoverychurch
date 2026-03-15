@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import {
@@ -23,6 +23,9 @@ import {
   Play,
   Clock,
   Eye,
+  Megaphone,
+  HandHeart,
+  MessageSquareHeart,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -46,6 +49,7 @@ import {
 
 type Post = Tables<"posts"> & {
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
+  community_name?: string | null;
 };
 
 interface Resource {
@@ -67,6 +71,18 @@ interface Resource {
   comments_count: number | null;
 }
 
+interface UserCommunity {
+  id: string;
+  name: string;
+}
+
+const POST_TYPES = [
+  { value: "general", label: "General", icon: MessageCircle },
+  { value: "testimony", label: "Testimony", icon: HandHeart },
+  { value: "prayer", label: "Prayer", icon: MessageSquareHeart },
+  { value: "announcement", label: "Announcement", icon: Megaphone },
+];
+
 const CONTENT_TABS = [
   { value: "all", label: "All", icon: Sparkles },
   { value: "article", label: "Articles", icon: FileText },
@@ -78,22 +94,31 @@ const CONTENT_TABS = [
 
 const Feed = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const communityFilterParam = searchParams.get("community");
   const { user } = useAuth();
   const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
   const [posts, setPosts] = useState<Post[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [newPost, setNewPost] = useState("");
+  const [newPostType, setNewPostType] = useState("general");
+  const [newPostCommunityId, setNewPostCommunityId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
   const [branchFilter, setBranchFilter] = useState<string>("all");
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState(communityFilterParam ? "community" : "all");
+  const [userCommunities, setUserCommunities] = useState<UserCommunity[]>([]);
+  const [userCommunityIds, setUserCommunityIds] = useState<string[]>([]);
 
   useEffect(() => {
     fetchPosts();
     fetchResources();
-    if (user) fetchUserLikes();
+    if (user) {
+      fetchUserLikes();
+      fetchUserCommunities();
+    }
   }, [user]);
 
   const fetchResources = async () => {
@@ -111,19 +136,20 @@ const Feed = () => {
   const fetchPosts = async () => {
     const { data: postsData } = await supabase
       .from("posts")
-      .select("*")
+      .select("*, missional_communities(name)")
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false });
 
     if (postsData) {
       const postsWithProfiles = await Promise.all(
-        postsData.map(async (post) => {
+        postsData.map(async (post: any) => {
           const { data: profileData } = await supabase
             .rpc("get_public_profile", { profile_id: post.author_id });
           
           const profile = profileData?.[0] || null;
           return {
             ...post,
+            community_name: post.missional_communities?.name || null,
             profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null,
           };
         })
@@ -131,6 +157,22 @@ const Feed = () => {
       setPosts(postsWithProfiles);
     }
     setLoading(false);
+  };
+
+  const fetchUserCommunities = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("community_members")
+      .select("community_id, missional_communities(id, name)")
+      .eq("user_id", user.id);
+
+    if (data) {
+      const communities = data
+        .map((m: any) => m.missional_communities)
+        .filter(Boolean) as UserCommunity[];
+      setUserCommunities(communities);
+      setUserCommunityIds(communities.map((c) => c.id));
+    }
   };
 
   const fetchUserLikes = async () => {
@@ -147,13 +189,19 @@ const Feed = () => {
     if (!user || !newPost.trim()) return;
 
     setPosting(true);
+    const insertPayload: any = {
+      content: newPost,
+      author_id: user.id,
+      post_type: newPostType,
+    };
+    if (newPostCommunityId && newPostCommunityId !== "none") {
+      insertPayload.community_id = newPostCommunityId;
+    }
+
     const { data, error } = await supabase
       .from("posts")
-      .insert({
-        content: newPost,
-        author_id: user.id,
-      })
-      .select("*")
+      .insert(insertPayload)
+      .select("*, missional_communities(name)")
       .single();
 
     if (error) {
@@ -169,10 +217,13 @@ const Feed = () => {
       const profile = profileData?.[0] || null;
       const postWithProfile = {
         ...data,
+        community_name: (data as any).missional_communities?.name || null,
         profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null,
       };
       setPosts([postWithProfile, ...posts]);
       setNewPost("");
+      setNewPostType("general");
+      setNewPostCommunityId("");
       toast({ title: "Posted!" });
     }
     setPosting(false);
@@ -258,9 +309,18 @@ const Feed = () => {
     }
   };
 
-  // Filter posts by branch and sort user's branch first
+  // Filter posts by branch, community tab, and community URL param
   const filteredPosts = posts
-    .filter((p) => branchFilter === "all" || p.branch_id === branchFilter)
+    .filter((p) => {
+      // Community tab: show only posts from user's joined communities
+      if (activeTab === "community") {
+        if (communityFilterParam) {
+          return (p as any).community_id === communityFilterParam;
+        }
+        return (p as any).community_id && userCommunityIds.includes((p as any).community_id);
+      }
+      return branchFilter === "all" || p.branch_id === branchFilter;
+    })
     .sort((a, b) => {
       if (userBranch) {
         const aIsUserBranch = a.branch_id === userBranch.id;
@@ -529,6 +589,47 @@ const Feed = () => {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-grow">
+                      {/* Post Type Chips */}
+                      <div className="flex flex-wrap gap-1.5 mb-3">
+                        {POST_TYPES.map((pt) => {
+                          const Icon = pt.icon;
+                          const isActive = newPostType === pt.value;
+                          return (
+                            <button
+                              key={pt.value}
+                              onClick={() => setNewPostType(pt.value)}
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium transition-colors ${
+                                isActive
+                                  ? "bg-primary text-primary-foreground"
+                                  : "bg-muted text-muted-foreground hover:bg-muted/80"
+                              }`}
+                            >
+                              <Icon className="h-3 w-3" />
+                              {pt.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      {/* Community Selector */}
+                      {userCommunities.length > 0 && (
+                        <div className="mb-3">
+                          <Select value={newPostCommunityId} onValueChange={setNewPostCommunityId}>
+                            <SelectTrigger className="h-8 rounded-xl text-xs bg-muted/50 border-border/30 w-auto max-w-[250px]">
+                              <SelectValue placeholder="Post to a community (optional)" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="none">No community</SelectItem>
+                              {userCommunities.map((c) => (
+                                <SelectItem key={c.id} value={c.id}>
+                                  {c.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      )}
+
                       <Textarea
                         placeholder="Share something with the community..."
                         value={newPost}
@@ -650,11 +751,19 @@ const Feed = () => {
                                     <Pin className="h-3 w-3 text-primary" />
                                   )}
                                 </div>
-                                <span className="text-sm text-muted-foreground">
-                                  {formatDistanceToNow(parseISO(post.created_at!), {
-                                    addSuffix: true,
-                                  })}
-                                </span>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-sm text-muted-foreground">
+                                    {formatDistanceToNow(parseISO(post.created_at!), {
+                                      addSuffix: true,
+                                    })}
+                                  </span>
+                                  {post.community_name && (
+                                    <Badge variant="outline" className="text-[10px] rounded-full bg-secondary/10 text-secondary-foreground border-secondary/20">
+                                      <Users className="h-2.5 w-2.5 mr-1" />
+                                      {post.community_name}
+                                    </Badge>
+                                  )}
+                                </div>
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
