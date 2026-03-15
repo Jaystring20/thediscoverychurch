@@ -153,6 +153,7 @@ Deno.serve(async (req) => {
       title: item.title,
       description: item.description,
       content_type: "newsletter",
+      content_body: item.fullContent || null,
       external_link: item.link,
       thumbnail_url: item.thumbnail || null,
       published_at: item.pubDate ? new Date(item.pubDate).toISOString() : new Date().toISOString(),
