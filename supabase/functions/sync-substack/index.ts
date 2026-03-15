@@ -31,13 +31,17 @@ function parseRSSItem(itemText: string): RSSItem | null {
     const pubDate = getTagContent("pubDate", itemText);
     const creator = getTagContent("dc:creator", itemText) || getTagContent("author", itemText);
 
+    // Get full article content from content:encoded (Substack includes this)
+    const fullContent = getTagContent("content:encoded", itemText);
+
     // Try to extract thumbnail from content or enclosure
     let thumbnail = "";
     const enclosureMatch = itemText.match(/<enclosure[^>]*url="([^"]+)"[^>]*type="image/);
     if (enclosureMatch) {
       thumbnail = enclosureMatch[1];
     } else {
-      const imgMatch = description.match(/<img[^>]*src="([^"]+)"/);
+      const contentToSearch = fullContent || description;
+      const imgMatch = contentToSearch.match(/<img[^>]*src="([^"]+)"/);
       if (imgMatch) {
         thumbnail = imgMatch[1];
       }
@@ -49,11 +53,12 @@ function parseRSSItem(itemText: string): RSSItem | null {
 
     return {
       title,
-      description: description.replace(/<[^>]*>/g, "").substring(0, 500), // Strip HTML, limit length
+      description: description.replace(/<[^>]*>/g, "").substring(0, 500),
       link,
       pubDate,
       creator,
       thumbnail,
+      fullContent: fullContent || "",
     };
   } catch (error) {
     console.error("Error parsing RSS item:", error);
