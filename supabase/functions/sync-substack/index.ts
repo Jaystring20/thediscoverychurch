@@ -12,6 +12,7 @@ interface RSSItem {
   pubDate: string;
   creator?: string;
   thumbnail?: string;
+  fullContent?: string;
 }
 
 function parseRSSItem(itemText: string): RSSItem | null {
