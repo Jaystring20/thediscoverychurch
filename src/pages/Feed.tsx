@@ -134,15 +134,15 @@ const Feed = () => {
   };
 
   const fetchPosts = async () => {
-    const { data: postsData } = await supabase
+    const { data: postsData } = await (supabase
       .from("posts")
-      .select("*, missional_communities(name)")
+      .select("*, missional_communities(name)") as any)
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false });
 
     if (postsData) {
       const postsWithProfiles = await Promise.all(
-        postsData.map(async (post: any) => {
+        (postsData as any[]).map(async (post: any) => {
           const { data: profileData } = await supabase
             .rpc("get_public_profile", { profile_id: post.author_id });
           
@@ -198,9 +198,9 @@ const Feed = () => {
       insertPayload.community_id = newPostCommunityId;
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await (supabase
       .from("posts")
-      .insert(insertPayload)
+      .insert(insertPayload) as any)
       .select("*, missional_communities(name)")
       .single();
 
