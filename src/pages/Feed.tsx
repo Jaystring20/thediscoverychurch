@@ -136,19 +136,20 @@ const Feed = () => {
   const fetchPosts = async () => {
     const { data: postsData } = await supabase
       .from("posts")
-      .select("*")
+      .select("*, missional_communities(name)")
       .order("is_pinned", { ascending: false })
       .order("created_at", { ascending: false });
 
     if (postsData) {
       const postsWithProfiles = await Promise.all(
-        postsData.map(async (post) => {
+        postsData.map(async (post: any) => {
           const { data: profileData } = await supabase
             .rpc("get_public_profile", { profile_id: post.author_id });
           
           const profile = profileData?.[0] || null;
           return {
             ...post,
+            community_name: post.missional_communities?.name || null,
             profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null,
           };
         })
@@ -156,6 +157,22 @@ const Feed = () => {
       setPosts(postsWithProfiles);
     }
     setLoading(false);
+  };
+
+  const fetchUserCommunities = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("community_members")
+      .select("community_id, missional_communities(id, name)")
+      .eq("user_id", user.id);
+
+    if (data) {
+      const communities = data
+        .map((m: any) => m.missional_communities)
+        .filter(Boolean) as UserCommunity[];
+      setUserCommunities(communities);
+      setUserCommunityIds(communities.map((c) => c.id));
+    }
   };
 
   const fetchUserLikes = async () => {
