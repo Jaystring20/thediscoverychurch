@@ -192,10 +192,10 @@ export default function OnboardingCommunities() {
                           <Button
                             size="sm"
                             className="rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs h-8"
-                            onClick={() => window.open(community.whatsapp_link!, '_blank')}
+                            onClick={() => { window.location.href = community.whatsapp_link!; }}
                           >
                             <MessageCircle className="h-3.5 w-3.5 mr-1" />
-                            WhatsApp Community
+                            Join WhatsApp Group
                           </Button>
                         )}
 
