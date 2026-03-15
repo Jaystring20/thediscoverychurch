@@ -620,18 +620,20 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
         let campusIdx = 0;
 
         for (const room of genderRooms) {
-          const roomAssigned: Set<string> = new Set();
+          const roomCampusCount: Record<string, number> = {};
           let filled = 0;
           let attempts = 0;
-          const maxAttempts = genderRegs.length + campusKeys.length;
+          const maxAttempts = genderRegs.length + campusKeys.length * 2;
 
           while (filled < room.capacity && attempts < maxAttempts) {
             const campus = campusKeys[campusIdx % campusKeys.length];
             campusIdx++;
             attempts++;
 
-            // Skip if this campus already has someone in this room
-            if (roomAssigned.has(campus)) continue;
+            // Ring Road: allow max 2 per room; all others: max 1
+            const maxPerRoom = campus === "ring-road" ? 2 : 1;
+            const currentCount = roomCampusCount[campus] || 0;
+            if (currentCount >= maxPerRoom) continue;
 
             const available = byCampus[campus]?.filter(
               (r) => !assignments.some((a) => a.registrant_id === r.id)
@@ -639,11 +641,9 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             if (!available || available.length === 0) continue;
 
             assignments.push({ registrant_id: available[0].id, room_id: room.id });
-            roomAssigned.add(campus);
+            roomCampusCount[campus] = currentCount + 1;
             filled++;
           }
-
-          // No relaxed fallback — strict no-same-campus rule enforced
         }
 
         if (assignments.length > 0) {

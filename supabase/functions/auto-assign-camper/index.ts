@@ -86,8 +86,9 @@ Deno.serve(async (req) => {
           return r && r.campus_slug === registrant.campus_slug;
         }).length;
 
-        // Hard rule: no two campers from the same campus in one room
-        if (sameCampusCount > 0) continue;
+        // Ring Road: allow max 2 per room; all others: max 1
+        const maxPerRoom = registrant.campus_slug === "ring-road" ? 2 : 1;
+        if (sameCampusCount >= maxPerRoom) continue;
 
         // Score: total occupants (lower is better, spread evenly)
         const score = occupants.length;
