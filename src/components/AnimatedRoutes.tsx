@@ -196,6 +196,14 @@ export const AnimatedRoutes = () => {
           }
         />
         <Route
+          path="/onboarding/communities"
+          element={
+            <PageTransition>
+              <OnboardingCommunities />
+            </PageTransition>
+          }
+        />
+        <Route
           path="/admin"
           element={
             <PageTransition>
