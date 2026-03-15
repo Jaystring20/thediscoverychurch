@@ -409,8 +409,17 @@ const Communities = () => {
                               </div>
                             )}
 
-                            {/* Join / Leave */}
-                            <div className="flex gap-2">
+                            {/* Join / Leave + View Posts */}
+                            <div className="flex gap-2 flex-wrap">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                className="rounded-xl text-primary"
+                                onClick={() => navigate(`/feed?community=${community.id}`)}
+                              >
+                                <FileText className="h-4 w-4 mr-1.5" />
+                                View Posts
+                              </Button>
                               {isMember ? (
                                 <Button
                                   variant="outline"
@@ -423,12 +432,12 @@ const Communities = () => {
                               ) : (
                                 <Button
                                   size="sm"
-                                  className={`rounded-xl ${memberCount >= (community.max_members || 12) ? '' : 'glow-lime'}`}
+                                  className={`rounded-xl ${memberCount >= (community.max_members || 1024) ? '' : 'glow-lime'}`}
                                   onClick={() => handleJoin(community.id)}
-                                  disabled={joiningId === community.id || memberCount >= (community.max_members || 12)}
+                                  disabled={joiningId === community.id || memberCount >= (community.max_members || 1024)}
                                 >
                                   <UserPlus className="h-4 w-4 mr-1.5" />
-                                  {memberCount >= (community.max_members || 12) ? "Full" : "Join Community"}
+                                  {memberCount >= (community.max_members || 1024) ? "Full" : "Join Community"}
                                 </Button>
                               )}
                             </div>
