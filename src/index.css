@@ -802,3 +802,8 @@
 .tiptap img {
   @apply max-w-full rounded-lg my-4;
 }
+
+/* Safe area for iOS bottom nav */
+.safe-area-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
