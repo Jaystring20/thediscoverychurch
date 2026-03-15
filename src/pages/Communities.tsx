@@ -363,11 +363,11 @@ const Communities = () => {
                               className="rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                window.open(community.whatsapp_link!, '_blank');
+                                window.location.href = community.whatsapp_link!;
                               }}
                             >
                               <MessageCircle className="h-4 w-4 mr-1.5" />
-                              Join WhatsApp Community
+                              Join WhatsApp Group
                             </Button>
                           </div>
                         )}
