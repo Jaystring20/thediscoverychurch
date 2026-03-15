@@ -189,13 +189,19 @@ const Feed = () => {
     if (!user || !newPost.trim()) return;
 
     setPosting(true);
+    const insertPayload: any = {
+      content: newPost,
+      author_id: user.id,
+      post_type: newPostType,
+    };
+    if (newPostCommunityId) {
+      insertPayload.community_id = newPostCommunityId;
+    }
+
     const { data, error } = await supabase
       .from("posts")
-      .insert({
-        content: newPost,
-        author_id: user.id,
-      })
-      .select("*")
+      .insert(insertPayload)
+      .select("*, missional_communities(name)")
       .single();
 
     if (error) {
@@ -211,10 +217,13 @@ const Feed = () => {
       const profile = profileData?.[0] || null;
       const postWithProfile = {
         ...data,
+        community_name: (data as any).missional_communities?.name || null,
         profiles: profile ? { full_name: profile.full_name, avatar_url: profile.avatar_url } : null,
       };
       setPosts([postWithProfile, ...posts]);
       setNewPost("");
+      setNewPostType("general");
+      setNewPostCommunityId("");
       toast({ title: "Posted!" });
     }
     setPosting(false);
