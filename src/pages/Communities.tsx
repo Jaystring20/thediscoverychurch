@@ -46,6 +46,7 @@ const COMMUNITY_CATEGORIES = [
 ] as const;
 
 const Communities = () => {
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
