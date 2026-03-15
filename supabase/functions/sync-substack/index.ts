@@ -143,15 +143,6 @@ Deno.serve(async (req) => {
     // Parse the RSS feed
     const items = parseRSSFeed(feedText);
     console.log("Parsed items count:", items.length);
-    if (items.length > 0) {
-      console.log("First item fullContent length:", items[0].fullContent?.length || 0);
-      console.log("Has content:encoded in feed:", feedText.includes("content:encoded"));
-      // Log a small snippet to debug
-      const ceIdx = feedText.indexOf("content:encoded");
-      if (ceIdx !== -1) {
-        console.log("content:encoded context:", feedText.substring(ceIdx, ceIdx + 100));
-      }
-    }
 
     if (items.length === 0) {
       return new Response(
