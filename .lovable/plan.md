@@ -1,26 +1,62 @@
 
 
-## Fix WhatsApp Buttons Not Clickable
+## Room Reservation System & Manual Reassignment
 
-### Root Cause
+Three interconnected changes to give coordinators full control over room assignments.
 
-The `.glow-border::before` pseudo-element (in `src/index.css`) uses `position: absolute; inset: -2px` which creates an invisible overlay on top of the entire card content. Even though it starts at `opacity: 0`, it still captures pointer events because opacity does not affect hit-testing. This blocks clicks on the WhatsApp button (and other interactive elements inside glow-border cards).
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
-### Changes
+**Migration:**
+```sql
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
+```
 
-**1. `src/index.css`** — Add `pointer-events: none` to `.glow-border::before` so the decorative gradient border overlay doesn't block clicks on card content.
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-**2. `src/pages/Communities.tsx`** — Replace the WhatsApp `<Button>` with a native `<a>` tag. Native anchor tags with `href` handle deep linking better on mobile devices (the OS intercepts the navigation and opens the WhatsApp app directly). Keep `rel="noopener noreferrer"` for security.
+### 2. Update auto-assign logic to skip reserved rooms
 
-**3. `src/pages/OnboardingCommunities.tsx`** — Same change: replace the WhatsApp `<Button onClick={window.location.href}>` with a native `<a href>` styled as a button.
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
 
-### Why this matters
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
 
-- `pointer-events: none` on the pseudo-element is a one-line CSS fix that also prevents click-blocking on every other card in the app that uses `glow-border`
-- Native `<a>` tags let the browser/OS handle the WhatsApp URL intent natively, which is more reliable for launching the app on mobile than JavaScript-based navigation
+### 3. Room card UI enhancements in CampManagement.tsx
 
-### Files changed
-- `src/index.css` (1 line addition)
-- `src/pages/Communities.tsx` (button → anchor tag)
-- `src/pages/OnboardingCommunities.tsx` (button → anchor tag)
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
+
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+
+### 4. Update DormRoom interface
+
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
+```
+
+### Summary of file changes
+
+| File | Change |
+|------|--------|
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 
