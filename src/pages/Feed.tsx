@@ -751,11 +751,19 @@ const Feed = () => {
                                     <Pin className="h-3 w-3 text-primary" />
                                   )}
                                 </div>
-                                <span className="text-sm text-muted-foreground">
-                                  {formatDistanceToNow(parseISO(post.created_at!), {
-                                    addSuffix: true,
-                                  })}
-                                </span>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="text-sm text-muted-foreground">
+                                    {formatDistanceToNow(parseISO(post.created_at!), {
+                                      addSuffix: true,
+                                    })}
+                                  </span>
+                                  {post.community_name && (
+                                    <Badge variant="outline" className="text-[10px] rounded-full bg-secondary/10 text-secondary-foreground border-secondary/20">
+                                      <Users className="h-2.5 w-2.5 mr-1" />
+                                      {post.community_name}
+                                    </Badge>
+                                  )}
+                                </div>
                               </div>
                             </div>
                             <div className="flex items-center gap-2">
