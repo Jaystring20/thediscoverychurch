@@ -194,7 +194,7 @@ const Feed = () => {
       author_id: user.id,
       post_type: newPostType,
     };
-    if (newPostCommunityId) {
+    if (newPostCommunityId && newPostCommunityId !== "none") {
       insertPayload.community_id = newPostCommunityId;
     }
 
