@@ -26,6 +26,35 @@ function parseRSSItem(itemText: string): RSSItem | null {
       return "";
     };
 
+    // Special extractor for content:encoded which contains large CDATA blocks
+    const getEncodedContent = (text: string): string => {
+      const startTag = "<content:encoded>";
+      const startTagCdata = "<content:encoded><![CDATA[";
+      const endTagCdata = "]]></content:encoded>";
+      const endTag = "</content:encoded>";
+      
+      let startIdx = text.indexOf(startTagCdata);
+      if (startIdx !== -1) {
+        const contentStart = startIdx + startTagCdata.length;
+        const endIdx = text.indexOf(endTagCdata, contentStart);
+        if (endIdx !== -1) {
+          return text.substring(contentStart, endIdx).trim();
+        }
+      }
+      
+      // Fallback: try without CDATA
+      startIdx = text.indexOf(startTag);
+      if (startIdx !== -1) {
+        const contentStart = startIdx + startTag.length;
+        const endIdx = text.indexOf(endTag, contentStart);
+        if (endIdx !== -1) {
+          return text.substring(contentStart, endIdx).replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1").trim();
+        }
+      }
+      
+      return "";
+    };
+
     const title = getTagContent("title", itemText);
     const description = getTagContent("description", itemText);
     const link = getTagContent("link", itemText);
@@ -33,7 +62,7 @@ function parseRSSItem(itemText: string): RSSItem | null {
     const creator = getTagContent("dc:creator", itemText) || getTagContent("author", itemText);
 
     // Get full article content from content:encoded (Substack includes this)
-    const fullContent = getTagContent("content:encoded", itemText);
+    const fullContent = getEncodedContent(itemText);
 
     // Try to extract thumbnail from content or enclosure
     let thumbnail = "";
