@@ -579,51 +579,48 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
     setIsAssigningDorms(true);
     try {
-      // Get reserved room IDs to protect their assignments
-      const reservedRoomIds = dormRooms.filter((r) => r.is_reserved).map((r) => r.id);
+      // Build set of already-assigned registrant IDs (don't touch them)
+      const alreadyAssignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
 
-      // Only clear assignments for NON-reserved rooms
-      if (reservedRoomIds.length > 0) {
-        // Delete assignments where room_id is not in reserved rooms
-        const nonReservedRoomIds = dormRooms.filter((r) => !r.is_reserved).map((r) => r.id);
-        for (const roomId of nonReservedRoomIds) {
-          await supabase.from("camp_dorm_assignments" as any).delete().eq("room_id", roomId);
-        }
-      } else {
-        await supabase.from("camp_dorm_assignments" as any).delete().neq("id", "00000000-0000-0000-0000-000000000000");
+      // Build existing room occupancy from current assignments
+      const existingRoomOccupants: Record<string, string[]> = {};
+      for (const a of dormAssignments) {
+        if (!existingRoomOccupants[a.room_id]) existingRoomOccupants[a.room_id] = [];
+        existingRoomOccupants[a.room_id].push(a.registrant_id);
       }
-
-      // Get registrants already assigned to reserved rooms (to exclude from auto-assign)
-      const reservedAssignedIds = new Set(
-        dormAssignments
-          .filter((a) => reservedRoomIds.includes(a.room_id))
-          .map((a) => a.registrant_id)
-      );
 
       for (const gender of ["male", "female"] as const) {
         const genderRooms = dormRooms.filter((r) => r.gender === gender && !r.is_reserved);
-        const genderRegs = registrants.filter((r) => r.gender === gender && !reservedAssignedIds.has(r.id));
+        // Only pick registrants who are NOT already assigned anywhere
+        const unassignedRegs = registrants.filter((r) => r.gender === gender && !alreadyAssignedIds.has(r.id));
 
-        if (genderRooms.length === 0 || genderRegs.length === 0) continue;
+        if (genderRooms.length === 0 || unassignedRegs.length === 0) continue;
 
-        // Group registrants by campus
+        // Group unassigned registrants by campus
         const byCampus: Record<string, Registrant[]> = {};
-        for (const reg of genderRegs) {
+        for (const reg of unassignedRegs) {
           const key = reg.campus_slug || "unknown";
           if (!byCampus[key]) byCampus[key] = [];
           byCampus[key].push(reg);
         }
 
-        // Create round-robin queue
         const campusKeys = Object.keys(byCampus);
-        const assignments: { registrant_id: string; room_id: string }[] = [];
+        const newAssignments: { registrant_id: string; room_id: string }[] = [];
         let campusIdx = 0;
 
         for (const room of genderRooms) {
+          // Start with existing campus counts for this room
           const roomCampusCount: Record<string, number> = {};
-          let filled = 0;
+          const existingOccupants = existingRoomOccupants[room.id] || [];
+          for (const regId of existingOccupants) {
+            const reg = registrants.find((r) => r.id === regId);
+            const campus = reg?.campus_slug || "unknown";
+            roomCampusCount[campus] = (roomCampusCount[campus] || 0) + 1;
+          }
+
+          let filled = existingOccupants.length;
           let attempts = 0;
-          const maxAttempts = genderRegs.length + campusKeys.length * 2;
+          const maxAttempts = unassignedRegs.length + campusKeys.length * 2;
 
           while (filled < room.capacity && attempts < maxAttempts) {
             const campus = campusKeys[campusIdx % campusKeys.length];
@@ -636,18 +633,18 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             if (currentCount >= maxPerRoom) continue;
 
             const available = byCampus[campus]?.filter(
-              (r) => !assignments.some((a) => a.registrant_id === r.id)
+              (r) => !newAssignments.some((a) => a.registrant_id === r.id)
             );
             if (!available || available.length === 0) continue;
 
-            assignments.push({ registrant_id: available[0].id, room_id: room.id });
+            newAssignments.push({ registrant_id: available[0].id, room_id: room.id });
             roomCampusCount[campus] = currentCount + 1;
             filled++;
           }
         }
 
-        if (assignments.length > 0) {
-          await supabase.from("camp_dorm_assignments" as any).insert(assignments as any);
+        if (newAssignments.length > 0) {
+          await supabase.from("camp_dorm_assignments" as any).insert(newAssignments as any);
         }
       }
 
