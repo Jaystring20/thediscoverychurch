@@ -72,7 +72,7 @@ const emptyForm = {
   meeting_day: "",
   meeting_time: "",
   location: "",
-  max_members: 12,
+  max_members: 1024,
   whatsapp_link: "",
   image_url: "",
   is_active: true,
