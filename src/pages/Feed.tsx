@@ -198,9 +198,9 @@ const Feed = () => {
       insertPayload.community_id = newPostCommunityId;
     }
 
-    const { data, error } = await supabase
+    const { data, error } = await (supabase
       .from("posts")
-      .insert(insertPayload)
+      .insert(insertPayload) as any)
       .select("*, missional_communities(name)")
       .single();
 
