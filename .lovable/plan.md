@@ -1,62 +1,43 @@
 
 
-## Room Reservation System & Manual Reassignment
+## Make Communities More Engaging + Feed Integration
 
-Three interconnected changes to give coordinators full control over room assignments.
+### 1. Increase max_members default to WhatsApp group limit
 
-### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
+WhatsApp groups support up to **1,024 members**. The current default is 12. Changes:
 
-**Migration:**
-```sql
-ALTER TABLE public.camp_dorm_rooms 
-  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
-  ADD COLUMN label text;
-```
+- **Database migration**: `ALTER TABLE missional_communities ALTER COLUMN max_members SET DEFAULT 1024;` and update existing rows with `UPDATE missional_communities SET max_members = 1024 WHERE max_members = 12;`
+- **`CommunitiesManagement.tsx`**: Change `emptyForm.max_members` from `12` to `1024`
+- **`Communities.tsx`**: Update the fallback `community.max_members || 12` to `|| 1024`
 
-- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
-- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
+### 2. Link posts to communities (Feed ↔ Community integration)
 
-### 2. Update auto-assign logic to skip reserved rooms
+Currently, posts have a `branch_id` but no `community_id`. To tie the feed into communities:
 
-**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+- **Database migration**: Add `community_id` column to the `posts` table (nullable UUID, references `missional_communities`).
+- **Feed page — post creation**: When a user creates a post, let them optionally select one of their joined communities. The selected community name appears as a badge on the post.
+- **Feed page — "Community" tab**: When the "Community" tab is active, show posts filtered to communities the user has joined (using `community_members`).
+- **Communities page**: Add a "View Posts" or activity count on each community card. Clicking it navigates to `/feed?community={id}` (filtered view).
 
-Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+### 3. Community activity preview on community cards
 
-### 3. Room card UI enhancements in CampManagement.tsx
+Show recent post count or latest post snippet on each community card in the expanded section, giving a sense of life/activity. This uses a simple count query joining `posts` on `community_id`.
 
-**Reserve/Unreserve toggle on each room card:**
-- A small toggle or button on each room card header to mark it as reserved
-- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
-- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+### 4. Post type selector on create post
 
-**Manual assign/reassign campers:**
-- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
-- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
-- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
-- When moving, the old assignment is deleted and a new one inserted in a single flow
+Currently the `post_type` column exists (`general`, `testimony`, `prayer`, `announcement`) but there's no UI to select it when creating a post. Add a small type selector (chips/badges) above the post textarea so users can tag their posts, making the feed more engaging and filterable.
 
-**Unassigned campers section:**
-- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
-- Each unassigned camper has a "quick-assign" dropdown to pick any available room
+---
 
-### 4. Update DormRoom interface
+### Technical summary
 
-```typescript
-interface DormRoom {
-  id: string;
-  name: string;
-  gender: string;
-  capacity: number;
-  is_reserved: boolean;
-  label: string | null;
-}
-```
-
-### Summary of file changes
-
-| File | Change |
-|------|--------|
-| Migration | Add `is_reserved` + `label` columns |
-| `auto-assign-camper/index.ts` | Filter out reserved rooms |
-| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
+| Change | File(s) |
+|---|---|
+| DB: increase `max_members` default to 1024, update existing rows | Migration SQL |
+| DB: add `community_id` to `posts` table | Migration SQL |
+| Update empty form default | `CommunitiesManagement.tsx` |
+| Update fallback display | `Communities.tsx` |
+| Post creation: community selector + post type chips | `Feed.tsx` |
+| Community tab: filter by user's communities | `Feed.tsx` |
+| Community cards: show post count / link to feed | `Communities.tsx` |
 
