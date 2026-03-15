@@ -961,6 +961,7 @@ export type Database = {
           author_id: string
           branch_id: string | null
           comments_count: number | null
+          community_id: string | null
           content: string
           created_at: string | null
           id: string
@@ -974,6 +975,7 @@ export type Database = {
           author_id: string
           branch_id?: string | null
           comments_count?: number | null
+          community_id?: string | null
           content: string
           created_at?: string | null
           id?: string
@@ -987,6 +989,7 @@ export type Database = {
           author_id?: string
           branch_id?: string | null
           comments_count?: number | null
+          community_id?: string | null
           content?: string
           created_at?: string | null
           id?: string
@@ -1023,6 +1026,13 @@ export type Database = {
             columns: ["branch_id"]
             isOneToOne: false
             referencedRelation: "branches_public"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "missional_communities"
             referencedColumns: ["id"]
           },
         ]
