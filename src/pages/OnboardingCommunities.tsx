@@ -189,14 +189,14 @@ export default function OnboardingCommunities() {
                       {/* Action buttons */}
                       <div className="flex flex-wrap gap-2">
                         {community.whatsapp_link && (
-                          <Button
-                            size="sm"
-                            className="rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs h-8"
-                            onClick={() => { window.location.href = community.whatsapp_link!; }}
+                          <a
+                            href={community.whatsapp_link!}
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs font-medium h-8 px-2.5 transition-colors"
                           >
-                            <MessageCircle className="h-3.5 w-3.5 mr-1" />
+                            <MessageCircle className="h-3.5 w-3.5" />
                             Join WhatsApp Group
-                          </Button>
+                          </a>
                         )}
 
                         {groups.map((g) => (

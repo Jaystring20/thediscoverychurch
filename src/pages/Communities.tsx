@@ -358,17 +358,15 @@ const Communities = () => {
                         {/* Always-visible WhatsApp Community button */}
                         {community.whatsapp_link && (
                           <div className="px-5 pb-3">
-                            <Button
-                              size="sm"
-                              className="rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                window.location.href = community.whatsapp_link!;
-                              }}
+                            <a
+                              href={community.whatsapp_link!}
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-medium h-9 px-3 transition-colors"
                             >
-                              <MessageCircle className="h-4 w-4 mr-1.5" />
+                              <MessageCircle className="h-4 w-4" />
                               Join WhatsApp Group
-                            </Button>
+                            </a>
                           </div>
                         )}
 
