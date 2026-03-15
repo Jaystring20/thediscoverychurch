@@ -15,12 +15,13 @@ export default defineConfig(({ mode }) => ({
     VitePWA({
       registerType: "autoUpdate",
       workbox: {
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
+        navigateFallbackDenylist: [/^\/~oauth/],
       },
       manifest: {
         name: "The Discovery",
         short_name: "Discovery",
-        theme_color: "#9AEA00",
+        theme_color: "#6C3AE0",
         background_color: "#0A2828",
         display: "standalone",
         start_url: "/",
