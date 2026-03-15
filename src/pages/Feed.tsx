@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { formatDistanceToNow, parseISO } from "date-fns";
 import {
@@ -23,6 +23,9 @@ import {
   Play,
   Clock,
   Eye,
+  Megaphone,
+  HandHeart,
+  MessageSquareHeart,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -46,6 +49,7 @@ import {
 
 type Post = Tables<"posts"> & {
   profiles?: { full_name: string | null; avatar_url: string | null } | null;
+  community_name?: string | null;
 };
 
 interface Resource {
@@ -67,6 +71,18 @@ interface Resource {
   comments_count: number | null;
 }
 
+interface UserCommunity {
+  id: string;
+  name: string;
+}
+
+const POST_TYPES = [
+  { value: "general", label: "General", icon: MessageCircle },
+  { value: "testimony", label: "Testimony", icon: HandHeart },
+  { value: "prayer", label: "Prayer", icon: MessageSquareHeart },
+  { value: "announcement", label: "Announcement", icon: Megaphone },
+];
+
 const CONTENT_TABS = [
   { value: "all", label: "All", icon: Sparkles },
   { value: "article", label: "Articles", icon: FileText },
@@ -78,22 +94,31 @@ const CONTENT_TABS = [
 
 const Feed = () => {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const communityFilterParam = searchParams.get("community");
   const { user } = useAuth();
   const { userBranch, allBranches } = useBranch();
   const { toast } = useToast();
   const [posts, setPosts] = useState<Post[]>([]);
   const [resources, setResources] = useState<Resource[]>([]);
   const [newPost, setNewPost] = useState("");
+  const [newPostType, setNewPostType] = useState("general");
+  const [newPostCommunityId, setNewPostCommunityId] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const [posting, setPosting] = useState(false);
   const [likedPosts, setLikedPosts] = useState<string[]>([]);
   const [branchFilter, setBranchFilter] = useState<string>("all");
-  const [activeTab, setActiveTab] = useState("all");
+  const [activeTab, setActiveTab] = useState(communityFilterParam ? "community" : "all");
+  const [userCommunities, setUserCommunities] = useState<UserCommunity[]>([]);
+  const [userCommunityIds, setUserCommunityIds] = useState<string[]>([]);
 
   useEffect(() => {
     fetchPosts();
     fetchResources();
-    if (user) fetchUserLikes();
+    if (user) {
+      fetchUserLikes();
+      fetchUserCommunities();
+    }
   }, [user]);
 
   const fetchResources = async () => {
