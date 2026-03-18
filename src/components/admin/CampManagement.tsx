@@ -1131,8 +1131,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           })()}
 
           <TooltipProvider delayDuration={200}>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {dormRooms.filter((room) => {
+          {(() => {
+            const filteredRooms = dormRooms.filter((room) => {
               if (!dormSearch.trim()) return true;
               const q = dormSearch.toLowerCase();
               const roomAssigned = dormAssignments.filter((a) => a.room_id === room.id);
@@ -1145,7 +1145,11 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 (room.label || "").toLowerCase().includes(q) ||
                 occupantNames.some((n) => n.includes(q))
               );
-            }).map((room) => {
+            });
+            const regularRooms = filteredRooms.filter((r) => !r.is_reserved);
+            const reservedRooms = filteredRooms.filter((r) => r.is_reserved);
+
+            const renderRoomCard = (room: typeof dormRooms[0]) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
               const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
               const unassignedForGender = registrants.filter((r) => (room.gender === "family" || r.gender === room.gender) && !assignedIds.has(r.id));
@@ -1478,15 +1482,41 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                   </CardContent>
                 </Card>
               );
-            })}
-            {dormRooms.length === 0 && (
-              <Card className="col-span-full">
-                <CardContent className="py-8 text-center text-muted-foreground">
-                  No rooms configured yet. Add rooms above.
-                </CardContent>
-              </Card>
-            )}
-          </div>
+            };
+
+            return (
+              <>
+                {regularRooms.length > 0 && (
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {regularRooms.map((room) => renderRoomCard(room))}
+                  </div>
+                )}
+
+                {reservedRooms.length > 0 && (
+                  <>
+                    <div className="flex items-center gap-3 mt-8 mb-4">
+                      <div className="h-px flex-1 bg-amber-500/30" />
+                      <span className="text-sm font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                        Reserved / Pastorate Rooms
+                      </span>
+                      <div className="h-px flex-1 bg-amber-500/30" />
+                    </div>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {reservedRooms.map((room) => renderRoomCard(room))}
+                    </div>
+                  </>
+                )}
+
+                {filteredRooms.length === 0 && (
+                  <Card className="col-span-full">
+                    <CardContent className="py-8 text-center text-muted-foreground">
+                      No rooms configured yet. Add rooms above.
+                    </CardContent>
+                  </Card>
+                )}
+              </>
+            );
+          })()}
           </TooltipProvider>
 
           {/* Move camper dialog */}
