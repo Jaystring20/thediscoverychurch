@@ -1482,15 +1482,41 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                   </CardContent>
                 </Card>
               );
-            })}
-            {dormRooms.length === 0 && (
-              <Card className="col-span-full">
-                <CardContent className="py-8 text-center text-muted-foreground">
-                  No rooms configured yet. Add rooms above.
-                </CardContent>
-              </Card>
-            )}
-          </div>
+            };
+
+            return (
+              <>
+                {regularRooms.length > 0 && (
+                  <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {regularRooms.map((room) => renderRoomCard(room))}
+                  </div>
+                )}
+
+                {reservedRooms.length > 0 && (
+                  <>
+                    <div className="flex items-center gap-3 mt-8 mb-4">
+                      <div className="h-px flex-1 bg-amber-500/30" />
+                      <span className="text-sm font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                        Reserved / Pastorate Rooms
+                      </span>
+                      <div className="h-px flex-1 bg-amber-500/30" />
+                    </div>
+                    <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {reservedRooms.map((room) => renderRoomCard(room))}
+                    </div>
+                  </>
+                )}
+
+                {filteredRooms.length === 0 && (
+                  <Card className="col-span-full">
+                    <CardContent className="py-8 text-center text-muted-foreground">
+                      No rooms configured yet. Add rooms above.
+                    </CardContent>
+                  </Card>
+                )}
+              </>
+            );
+          })()}
           </TooltipProvider>
 
           {/* Move camper dialog */}
