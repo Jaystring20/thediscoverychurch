@@ -1131,8 +1131,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           })()}
 
           <TooltipProvider delayDuration={200}>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {dormRooms.filter((room) => {
+          {(() => {
+            const filteredRooms = dormRooms.filter((room) => {
               if (!dormSearch.trim()) return true;
               const q = dormSearch.toLowerCase();
               const roomAssigned = dormAssignments.filter((a) => a.room_id === room.id);
@@ -1145,7 +1145,11 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 (room.label || "").toLowerCase().includes(q) ||
                 occupantNames.some((n) => n.includes(q))
               );
-            }).map((room) => {
+            });
+            const regularRooms = filteredRooms.filter((r) => !r.is_reserved);
+            const reservedRooms = filteredRooms.filter((r) => r.is_reserved);
+
+            const renderRoomCard = (room: typeof dormRooms[0]) => {
               const assigned = dormAssignments.filter((a) => a.room_id === room.id);
               const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
               const unassignedForGender = registrants.filter((r) => (room.gender === "family" || r.gender === room.gender) && !assignedIds.has(r.id));
