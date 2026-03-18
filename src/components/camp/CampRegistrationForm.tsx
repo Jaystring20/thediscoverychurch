@@ -263,119 +263,14 @@ export const CampRegistrationForm = () => {
 
   return (
     <Card className="bg-card/60 backdrop-blur-md border-primary/20 max-w-lg mx-auto">
-      <CardContent className="p-8 space-y-4">
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">Full Name <span className="text-destructive">*</span></label>
-          <Input placeholder="Enter your full name" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
+      <CardContent className="p-8 text-center space-y-4">
+        <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center mx-auto">
+          <Users className="h-6 w-6 text-muted-foreground" />
         </div>
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">Email Address <span className="text-destructive">*</span></label>
-          <Input type="email" placeholder="your@email.com" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={255} />
-        </div>
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">Phone Number</label>
-          <Input type="tel" placeholder="+234..." value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={20} />
-        </div>
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">Gender <span className="text-destructive">*</span></label>
-          <Select value={gender} onValueChange={setGender}>
-            <SelectTrigger><SelectValue placeholder="Select gender" /></SelectTrigger>
-            <SelectContent>
-              <SelectItem value="male">Male</SelectItem>
-              <SelectItem value="female">Female</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">Campus <span className="text-destructive">*</span></label>
-          <Select value={campus} onValueChange={setCampus}>
-            <SelectTrigger><SelectValue placeholder="Select your campus" /></SelectTrigger>
-            <SelectContent>
-              {CAMPUSES.map((c) => (
-                <SelectItem key={c.slug} value={c.slug}>{c.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">Industry / Niche</label>
-          <Select value={industry} onValueChange={setIndustry}>
-            <SelectTrigger><SelectValue placeholder="Select your industry" /></SelectTrigger>
-            <SelectContent>
-              {INDUSTRIES.map((ind) => (
-                <SelectItem key={ind} value={ind}>{ind}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">What are your expectations for camp?</label>
-          <Textarea
-            placeholder="Tell us what you hope to gain from this camp experience..."
-            value={expectations}
-            onChange={(e) => setExpectations(e.target.value)}
-            maxLength={500}
-            rows={3}
-          />
-        </div>
-        <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-2">
-          <h4 className="text-sm font-semibold text-primary">Payment Details</h4>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-            <span className="text-muted-foreground">Registration Fee</span>
-            <span className="font-medium">₦10,000</span>
-            <span className="text-muted-foreground">Account Number</span>
-            <span className="font-medium">1032025673</span>
-            <span className="text-muted-foreground">Bank</span>
-            <span className="font-medium">VFD Microfinance</span>
-            <span className="text-muted-foreground">Account Name</span>
-            <span className="font-medium">Tmcsunday</span>
-          </div>
-        </div>
-        <div>
-          <label className="text-sm font-medium mb-1.5 block">
-            Payment Receipt <span className="text-destructive">*</span>
-          </label>
-          <p className="text-xs text-muted-foreground mb-2">
-            Upload proof of payment (JPG, PNG, or PDF, max 5MB)
-          </p>
-          {receiptFile ? (
-            <div className="flex items-center gap-3 p-3 rounded-lg border border-primary/20 bg-primary/5">
-              <FileText className="h-5 w-5 text-primary flex-shrink-0" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate">{receiptFile.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {(receiptFile.size / 1024).toFixed(0)} KB
-                </p>
-              </div>
-              <Button type="button" variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0" onClick={removeFile}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              className="w-full flex flex-col items-center gap-2 p-6 rounded-lg border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-primary/5 transition-colors cursor-pointer"
-            >
-              <Upload className="h-6 w-6 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Click to upload receipt</span>
-            </button>
-          )}
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={ACCEPTED_FILE_TYPES}
-            onChange={handleFileChange}
-            className="hidden"
-          />
-        </div>
-        <Button className="w-full gap-2" size="lg" onClick={handleSubmit} disabled={isSubmitting}>
-          {isSubmitting ? (
-            <><Loader2 className="h-4 w-4 animate-spin" /> Registering...</>
-          ) : (
-            <><Users className="h-4 w-4" /> Complete Registration</>
-          )}
-        </Button>
+        <h3 className="text-xl font-display font-bold">Registration Closed</h3>
+        <p className="text-muted-foreground text-sm">
+          Camp registration is currently closed. Thank you for your interest!
+        </p>
       </CardContent>
     </Card>
   );
