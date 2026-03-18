@@ -178,7 +178,8 @@ export const CampRegistrationForm = () => {
         .eq("email", email.trim().toLowerCase())
         .maybeSingle();
 
-      if (existing) {
+      const ADMIN_BYPASS_EMAIL = "thediscoverymaryland@gmail.com";
+      if (existing && email.trim().toLowerCase() !== ADMIN_BYPASS_EMAIL) {
         toast({ title: "You have already registered for camp!", description: "Check your assignments using the lookup tool below.", variant: "destructive" });
         setIsSubmitting(false);
         return;
