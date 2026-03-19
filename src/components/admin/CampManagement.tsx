@@ -109,6 +109,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   };
   const [tourRestart, setTourRestart] = useState(0);
   const [activeTab, setActiveTab] = useState("registrants");
+  const [checkins, setCheckins] = useState<{ id: string; registrant_id: string; checked_in_at: string | null; checked_out_at: string | null }[]>([]);
+  const [checkinSearch, setCheckinSearch] = useState("");
+  const [checkinFilter, setCheckinFilter] = useState("all");
+  const [isBulkCheckingIn, setIsBulkCheckingIn] = useState(false);
   const [registrants, setRegistrants] = useState<Registrant[]>([]);
   const [dormRooms, setDormRooms] = useState<DormRoom[]>([]);
   const [activityTeams, setActivityTeams] = useState<ActivityTeam[]>([]);
@@ -164,19 +168,21 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    const [r, dr, at, da, aa, cl] = await Promise.all([
+    const [r, dr, at, da, aa, cl, ci] = await Promise.all([
       supabase.from("camp_registrants" as any).select("*").order("created_at", { ascending: false }),
       supabase.from("camp_dorm_rooms" as any).select("*").order("name"),
       supabase.from("camp_activity_teams" as any).select("*").order("name"),
       supabase.from("camp_dorm_assignments" as any).select("*"),
       supabase.from("camp_activity_assignments" as any).select("*"),
       supabase.from("camp_room_checklists" as any).select("room_id, check_type"),
+      supabase.from("camp_checkins" as any).select("*"),
     ]);
     setRegistrants((r.data as any) || []);
     setDormRooms((dr.data as any) || []);
     setActivityTeams((at.data as any) || []);
     setDormAssignments((da.data as any) || []);
     setActivityAssignments((aa.data as any) || []);
+    setCheckins((ci.data as any) || []);
 
     // Build checklist status map
     const clMap: Record<string, { checkIn: boolean; checkOut: boolean }> = {};
@@ -807,7 +813,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
       <div className="flex items-center gap-2">
-        <TabsList className="grid w-full max-w-2xl grid-cols-4">
+        <TabsList className="grid w-full max-w-3xl grid-cols-5">
           <TabsTrigger ref={registrantsTabRef} value="registrants" className="gap-1.5">
             <Users className="h-4 w-4" />
             <span className="hidden sm:inline">Registrants</span>
@@ -823,6 +829,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           <TabsTrigger ref={industryTabRef} value="industry" className="gap-1.5">
             <Briefcase className="h-4 w-4" />
             <span className="hidden sm:inline">Industry</span>
+          </TabsTrigger>
+          <TabsTrigger value="checkin" className="gap-1.5">
+            <ClipboardCheck className="h-4 w-4" />
+            <span className="hidden sm:inline">Check-In</span>
           </TabsTrigger>
         </TabsList>
         <Button
@@ -1710,6 +1720,248 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             )}
           </CardContent>
         </Card>
+      </TabsContent>
+
+      {/* CHECK-IN / CHECK-OUT */}
+      <TabsContent value="checkin">
+        {(() => {
+          const reservedRoomIds = new Set(dormRooms.filter((r) => r.is_reserved).map((r) => r.id));
+          const pastorateIds = new Set(
+            dormAssignments.filter((a) => reservedRoomIds.has(a.room_id)).map((a) => a.registrant_id)
+          );
+          const regularCampers = registrants.filter((r) => !pastorateIds.has(r.id));
+
+          const checkinMap = new Map(checkins.map((c) => [c.registrant_id, c]));
+
+          const getStatus = (id: string) => {
+            const c = checkinMap.get(id);
+            if (!c) return "not_arrived";
+            if (c.checked_out_at) return "checked_out";
+            return "checked_in";
+          };
+
+          const notArrivedCount = regularCampers.filter((r) => getStatus(r.id) === "not_arrived").length;
+          const checkedInCount = regularCampers.filter((r) => getStatus(r.id) === "checked_in").length;
+          const checkedOutCount = regularCampers.filter((r) => getStatus(r.id) === "checked_out").length;
+
+          // Get room name for a registrant
+          const getRoomName = (regId: string) => {
+            const assignment = dormAssignments.find((a) => a.registrant_id === regId);
+            if (!assignment) return "Unassigned";
+            const room = dormRooms.find((r) => r.id === assignment.room_id);
+            return room?.name || "Unknown";
+          };
+
+          // Filtered list
+          const filteredCampers = regularCampers.filter((r) => {
+            if (checkinFilter !== "all" && getStatus(r.id) !== checkinFilter) return false;
+            if (checkinSearch.trim()) {
+              const q = checkinSearch.toLowerCase();
+              if (!r.name.toLowerCase().includes(q) && !r.email.toLowerCase().includes(q)) return false;
+            }
+            return true;
+          });
+
+          const handleCheckIn = async (registrantId: string) => {
+            const { error } = await supabase.from("camp_checkins" as any).insert({
+              registrant_id: registrantId,
+              checked_in_by: user?.id || null,
+            } as any);
+            if (error) {
+              toast({ title: "Error checking in", description: error.message, variant: "destructive" });
+            } else {
+              toast({ title: "Checked in! ✅" });
+              fetchAll();
+            }
+          };
+
+          const handleCheckOut = async (registrantId: string) => {
+            const { error } = await supabase
+              .from("camp_checkins" as any)
+              .update({ checked_out_at: new Date().toISOString() } as any)
+              .eq("registrant_id", registrantId);
+            if (error) {
+              toast({ title: "Error checking out", description: error.message, variant: "destructive" });
+            } else {
+              toast({ title: "Checked out! 👋" });
+              fetchAll();
+            }
+          };
+
+          const handleUndoCheckIn = async (registrantId: string) => {
+            const { error } = await supabase
+              .from("camp_checkins" as any)
+              .delete()
+              .eq("registrant_id", registrantId);
+            if (error) {
+              toast({ title: "Error undoing", description: error.message, variant: "destructive" });
+            } else {
+              toast({ title: "Check-in undone" });
+              fetchAll();
+            }
+          };
+
+          const handleBulkCheckIn = async () => {
+            const notArrived = regularCampers.filter((r) => getStatus(r.id) === "not_arrived");
+            if (notArrived.length === 0) {
+              toast({ title: "All campers already checked in!" });
+              return;
+            }
+            setIsBulkCheckingIn(true);
+            try {
+              const rows = notArrived.map((r) => ({
+                registrant_id: r.id,
+                checked_in_by: user?.id || null,
+              }));
+              const { error } = await supabase.from("camp_checkins" as any).insert(rows as any);
+              if (error) throw error;
+              toast({ title: `${notArrived.length} campers checked in! ✅` });
+              fetchAll();
+            } catch (err: any) {
+              toast({ title: "Error", description: err.message, variant: "destructive" });
+            } finally {
+              setIsBulkCheckingIn(false);
+            }
+          };
+
+          return (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ClipboardCheck className="h-5 w-5" /> Camper Check-In / Check-Out
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Stats */}
+                <div className="grid grid-cols-3 gap-3">
+                  <div className="rounded-xl border p-4 bg-red-500/10 flex flex-col items-center gap-1">
+                    <Users className="h-5 w-5 text-red-500" />
+                    <span className="text-2xl font-bold">{notArrivedCount}</span>
+                    <span className="text-xs text-muted-foreground">Not Arrived</span>
+                  </div>
+                  <div className="rounded-xl border p-4 bg-green-500/10 flex flex-col items-center gap-1">
+                    <Check className="h-5 w-5 text-green-600" />
+                    <span className="text-2xl font-bold">{checkedInCount}</span>
+                    <span className="text-xs text-muted-foreground">Checked In</span>
+                  </div>
+                  <div className="rounded-xl border p-4 bg-blue-500/10 flex flex-col items-center gap-1">
+                    <DoorOpen className="h-5 w-5 text-blue-600" />
+                    <span className="text-2xl font-bold">{checkedOutCount}</span>
+                    <span className="text-xs text-muted-foreground">Checked Out</span>
+                  </div>
+                </div>
+
+                {/* Search & Filter */}
+                <div className="flex flex-wrap gap-2">
+                  <div className="relative flex-1 min-w-[200px]">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search camper..."
+                      value={checkinSearch}
+                      onChange={(e) => setCheckinSearch(e.target.value)}
+                      className="pl-9"
+                    />
+                  </div>
+                  <Select value={checkinFilter} onValueChange={setCheckinFilter}>
+                    <SelectTrigger className="w-[150px]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="all">All</SelectItem>
+                      <SelectItem value="not_arrived">Not Arrived</SelectItem>
+                      <SelectItem value="checked_in">Checked In</SelectItem>
+                      <SelectItem value="checked_out">Checked Out</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="gap-1.5"
+                    onClick={handleBulkCheckIn}
+                    disabled={isBulkCheckingIn || notArrivedCount === 0}
+                  >
+                    {isBulkCheckingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <Users className="h-4 w-4" />}
+                    Bulk Check-In All ({notArrivedCount})
+                  </Button>
+                </div>
+
+                {/* Table */}
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Name</TableHead>
+                        <TableHead>Gender</TableHead>
+                        <TableHead>Room</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Action</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredCampers.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                            No campers found.
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        filteredCampers.map((r) => {
+                          const status = getStatus(r.id);
+                          return (
+                            <TableRow key={r.id}>
+                              <TableCell className="font-medium">{r.name}</TableCell>
+                              <TableCell>
+                                <Badge variant="outline" className={r.gender === "male" ? "border-blue-300 text-blue-700" : "border-pink-300 text-pink-700"}>
+                                  {r.gender === "male" ? "M" : "F"}
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-sm">{getRoomName(r.id)}</TableCell>
+                              <TableCell>
+                                {status === "not_arrived" && (
+                                  <Badge variant="destructive" className="text-xs">Not Arrived</Badge>
+                                )}
+                                {status === "checked_in" && (
+                                  <Badge className="bg-green-600 text-white text-xs">Checked In</Badge>
+                                )}
+                                {status === "checked_out" && (
+                                  <Badge variant="secondary" className="text-xs">Checked Out</Badge>
+                                )}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <div className="flex gap-1 justify-end">
+                                  {status === "not_arrived" && (
+                                    <Button size="sm" variant="default" className="gap-1 h-7 text-xs" onClick={() => handleCheckIn(r.id)}>
+                                      <Check className="h-3 w-3" /> Check In
+                                    </Button>
+                                  )}
+                                  {status === "checked_in" && (
+                                    <>
+                                      <Button size="sm" variant="outline" className="gap-1 h-7 text-xs" onClick={() => handleCheckOut(r.id)}>
+                                        <DoorOpen className="h-3 w-3" /> Check Out
+                                      </Button>
+                                      <Button size="sm" variant="ghost" className="gap-1 h-7 text-xs text-muted-foreground" onClick={() => handleUndoCheckIn(r.id)}>
+                                        <X className="h-3 w-3" /> Undo
+                                      </Button>
+                                    </>
+                                  )}
+                                  {status === "checked_out" && (
+                                    <Button size="sm" variant="ghost" className="gap-1 h-7 text-xs text-muted-foreground" onClick={() => handleUndoCheckIn(r.id)}>
+                                      <X className="h-3 w-3" /> Reset
+                                    </Button>
+                                  )}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })()}
       </TabsContent>
     </Tabs>
 

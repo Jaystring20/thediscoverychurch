@@ -1,135 +1,62 @@
 
 
-## Plan: Camper Check-In / Check-Out System
+## Room Reservation System & Manual Reassignment
 
-### Overview
+Three interconnected changes to give coordinators full control over room assignments.
 
-Add a per-camper attendance tracking system with a new database table and a new "Check-In" tab on the admin dashboard. Admins can mark individual campers as checked-in or checked-out, see real-time attendance stats, and search/filter the list.
+### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
 
-### 1. Database: New `camp_checkins` table
-
-Create a migration:
-
+**Migration:**
 ```sql
-CREATE TABLE public.camp_checkins (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  registrant_id uuid NOT NULL,
-  checked_in_at timestamptz DEFAULT now(),
-  checked_out_at timestamptz,
-  checked_in_by uuid,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-ALTER TABLE public.camp_checkins ENABLE ROW LEVEL SECURITY;
-
--- Admins/coordinators full access
-CREATE POLICY "Admins and coordinators can manage checkins"
-  ON public.camp_checkins FOR ALL TO public
-  USING (has_role(auth.uid(), 'admin') OR has_role(auth.uid(), 'camp_coordinator'))
-  WITH CHECK (has_role(auth.uid(), 'admin') OR has_role(auth.uid(), 'camp_coordinator'));
-
--- Anyone can view (for camper lookup)
-CREATE POLICY "Anyone can view checkins"
-  ON public.camp_checkins FOR SELECT TO public USING (true);
+ALTER TABLE public.camp_dorm_rooms 
+  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
+  ADD COLUMN label text;
 ```
 
-One row per camper. `checked_in_at` is set on arrival, `checked_out_at` is set on departure. This keeps it simple -- one record tracks arrival and departure.
+- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
+- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
 
-### 2. UI: New "Check-In" tab in CampManagement
+### 2. Update auto-assign logic to skip reserved rooms
 
-**File: `src/components/admin/CampManagement.tsx`**
+**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
 
-- Expand `TabsList` from `grid-cols-4` to `grid-cols-5`, add a new "Check-In" tab with a `ClipboardCheck` icon.
-- Add new state: `checkins` array fetched from `camp_checkins`, loaded in `fetchAll`.
-- New `TabsContent value="checkin"` section containing:
+Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
 
-**Stats row**: Checked In / Not Arrived / Checked Out counts (excluding pastorate).
+### 3. Room card UI enhancements in CampManagement.tsx
 
-**Camper list table** with columns:
-  - Name, Gender, Room, Status (badge: Not Arrived / Checked In / Checked Out)
-  - Action buttons: "Check In" / "Check Out" / "Undo"
-  - Search bar to filter by name
-  - Filter dropdown: All / Not Arrived / Checked In / Checked Out
+**Reserve/Unreserve toggle on each room card:**
+- A small toggle or button on each room card header to mark it as reserved
+- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
+- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
 
-**Handler functions**:
-  - `handleCheckIn(registrantId)` -- inserts into
+**Manual assign/reassign campers:**
+- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
+- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
+- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
+- When moving, the old assignment is deleted and a new one inserted in a single flow
 
-<lov-plan>
+**Unassigned campers section:**
+- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
+- Each unassigned camper has a "quick-assign" dropdown to pick any available room
 
-## Plan: Camper Check-In / Check-Out System
+### 4. Update DormRoom interface
 
-### Overview
-
-Add a per-camper attendance tracking system with a new database table and a new "Check-In" tab on the admin dashboard. Admins can mark individual campers as checked-in or checked-out, see real-time attendance stats, and search/filter the list.
-
-### 1. Database: New `camp_checkins` table
-
-Create a migration:
-
-```sql
-CREATE TABLE public.camp_checkins (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  registrant_id uuid NOT NULL,
-  checked_in_at timestamptz DEFAULT now(),
-  checked_out_at timestamptz,
-  checked_in_by uuid,
-  created_at timestamptz NOT NULL DEFAULT now()
-);
-
-ALTER TABLE public.camp_checkins ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Admins and coordinators can manage checkins"
-  ON public.camp_checkins FOR ALL TO public
-  USING (has_role(auth.uid(), 'admin') OR has_role(auth.uid(), 'camp_coordinator'))
-  WITH CHECK (has_role(auth.uid(), 'admin') OR has_role(auth.uid(), 'camp_coordinator'));
-
-CREATE POLICY "Anyone can view checkins"
-  ON public.camp_checkins FOR SELECT TO public USING (true);
+```typescript
+interface DormRoom {
+  id: string;
+  name: string;
+  gender: string;
+  capacity: number;
+  is_reserved: boolean;
+  label: string | null;
+}
 ```
 
-One row per camper. `checked_in_at` set on arrival, `checked_out_at` set on departure.
+### Summary of file changes
 
-### 2. UI: New "Check-In" tab in CampManagement
-
-**File: `src/components/admin/CampManagement.tsx`**
-
-- Expand `TabsList` from `grid-cols-4` to `grid-cols-5`, add a "Check-In" tab with `ClipboardCheck` icon.
-- Fetch `camp_checkins` data in the existing `fetchAll` function.
-- New `TabsContent value="checkin"` containing:
-
-**Stats row (3 cards)**:
-- Not Arrived (red) -- no checkin record
-- Checked In (green) -- has `checked_in_at`, no `checked_out_at`
-- Checked Out (blue) -- has `checked_out_at`
-
-Counts exclude pastorate/reserved campers.
-
-**Searchable camper table** with columns:
-| Name | Gender | Room | Status | Action |
-|------|--------|------|--------|--------|
-| Camper name | M/F badge | Room name or "Unassigned" | Badge (Not Arrived / Checked In / Checked Out) | Button |
-
-- Search bar to filter by name
-- Filter dropdown: All / Not Arrived / Checked In / Checked Out
-- "Bulk Check-In All" button for mass arrival processing
-
-**Handler functions**:
-- `handleCheckIn(registrantId)` -- inserts a row into `camp_checkins` with `checked_in_at = now()`
-- `handleCheckOut(registrantId)` -- updates the existing row setting `checked_out_at = now()`
-- `handleUndoCheckIn(registrantId)` -- deletes the checkin row (resets to Not Arrived)
-- `handleBulkCheckIn()` -- inserts rows for all campers not yet checked in
-
-### 3. Camper Lookup Integration
-
-**File: `src/components/camp/CamperLookup.tsx`** (if it exists)
-
-Show the camper's check-in status on their lookup profile so room leaders or campers themselves can see their arrival status.
-
-### Summary
-
-| Type | What |
-|------|------|
-| Migration | Create `camp_checkins` table with RLS |
-| Code change | Add Check-In tab with stats, searchable table, and action buttons |
-| Code change | Show check-in status in camper lookup |
+| File | Change |
+|------|--------|
+| Migration | Add `is_reserved` + `label` columns |
+| `auto-assign-camper/index.ts` | Filter out reserved rooms |
+| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
 

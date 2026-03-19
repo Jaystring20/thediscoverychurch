@@ -155,6 +155,41 @@ export type Database = {
         }
         Relationships: []
       }
+      camp_checkins: {
+        Row: {
+          checked_in_at: string | null
+          checked_in_by: string | null
+          checked_out_at: string | null
+          created_at: string
+          id: string
+          registrant_id: string
+        }
+        Insert: {
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          checked_out_at?: string | null
+          created_at?: string
+          id?: string
+          registrant_id: string
+        }
+        Update: {
+          checked_in_at?: string | null
+          checked_in_by?: string | null
+          checked_out_at?: string | null
+          created_at?: string
+          id?: string
+          registrant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camp_checkins_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: true
+            referencedRelation: "camp_registrants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       camp_dorm_assignments: {
         Row: {
           created_at: string

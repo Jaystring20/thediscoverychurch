@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RoomChecklistForm } from "./RoomChecklistForm";
-import { Search, Loader2, BedDouble, Users, Briefcase, UserPen } from "lucide-react";
+import { Search, Loader2, BedDouble, Users, Briefcase, UserPen, ClipboardCheck, Check, DoorOpen, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -27,6 +27,7 @@ interface LookupResult {
   activityTeam: { name: string; teammates: string[] } | null;
   industryPeers: string[];
   leaderOfRoom: { id: string; name: string } | null;
+  checkinStatus: "not_arrived" | "checked_in" | "checked_out";
 }
 
 export const CamperLookup = () => {
@@ -158,12 +159,24 @@ export const CamperLookup = () => {
         leaderOfRoom = { id: (leaderRoom as any)[0].id, name: (leaderRoom as any)[0].name };
       }
 
+      // Check-in status
+      let checkinStatus: LookupResult["checkinStatus"] = "not_arrived";
+      const { data: checkinData } = await supabase
+        .from("camp_checkins" as any)
+        .select("checked_in_at, checked_out_at")
+        .eq("registrant_id", reg.id);
+      if ((checkinData as any)?.length) {
+        const ci = (checkinData as any)[0];
+        checkinStatus = ci.checked_out_at ? "checked_out" : "checked_in";
+      }
+
       setResult({
         registrant: reg,
         dormRoom,
         activityTeam,
         industryPeers,
         leaderOfRoom,
+        checkinStatus,
       });
     } catch (err: any) {
       toast({ title: "Error looking up profile", description: err.message, variant: "destructive" });
@@ -261,6 +274,34 @@ export const CamperLookup = () => {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
           >
+            {/* Check-In Status */}
+            <Card className="bg-card/60 backdrop-blur-md border-primary/10">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 mb-2">
+                  <ClipboardCheck className="h-5 w-5 text-primary" />
+                  <h4 className="font-semibold">Arrival Status</h4>
+                </div>
+                {result.checkinStatus === "not_arrived" && (
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-red-500" />
+                    <span className="text-sm font-medium text-red-600">Not yet arrived</span>
+                  </div>
+                )}
+                {result.checkinStatus === "checked_in" && (
+                  <div className="flex items-center gap-2">
+                    <Check className="h-4 w-4 text-green-600" />
+                    <span className="text-sm font-medium text-green-600">Checked In ✅</span>
+                  </div>
+                )}
+                {result.checkinStatus === "checked_out" && (
+                  <div className="flex items-center gap-2">
+                    <DoorOpen className="h-4 w-4 text-blue-600" />
+                    <span className="text-sm font-medium text-blue-600">Checked Out</span>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Dorm Room */}
             <Card className="bg-card/60 backdrop-blur-md border-primary/10">
               <CardContent className="p-4">
