@@ -868,7 +868,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 />
               </div>
               <Select value={filterGender} onValueChange={setFilterGender}>
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Genders</SelectItem>
                   <SelectItem value="male">Male</SelectItem>
