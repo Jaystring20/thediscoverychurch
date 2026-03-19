@@ -2027,7 +2027,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       />
                     </div>
                     <Select value={checkinFilter} onValueChange={setCheckinFilter}>
-                      <SelectTrigger className="w-[150px]">
+                      <SelectTrigger className="w-full sm:w-[150px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
