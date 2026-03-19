@@ -332,6 +332,17 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
   };
 
+  // Update room gender
+  const handleChangeRoomGender = async (roomId: string, newGender: string) => {
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ gender: newGender } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Updated", description: `Room gender changed to ${newGender}` });
+      fetchAll();
+    }
+  };
+
   // Update room notes
   const handleSaveNotes = async (roomId: string) => {
     const { error } = await supabase.from("camp_dorm_rooms" as any).update({ notes: roomNotesValue.trim() || null } as any).eq("id", roomId);
