@@ -159,12 +159,24 @@ export const CamperLookup = () => {
         leaderOfRoom = { id: (leaderRoom as any)[0].id, name: (leaderRoom as any)[0].name };
       }
 
+      // Check-in status
+      let checkinStatus: LookupResult["checkinStatus"] = "not_arrived";
+      const { data: checkinData } = await supabase
+        .from("camp_checkins" as any)
+        .select("checked_in_at, checked_out_at")
+        .eq("registrant_id", reg.id);
+      if ((checkinData as any)?.length) {
+        const ci = (checkinData as any)[0];
+        checkinStatus = ci.checked_out_at ? "checked_out" : "checked_in";
+      }
+
       setResult({
         registrant: reg,
         dormRoom,
         activityTeam,
         industryPeers,
         leaderOfRoom,
+        checkinStatus,
       });
     } catch (err: any) {
       toast({ title: "Error looking up profile", description: err.message, variant: "destructive" });
