@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { RoomChecklistForm } from "./RoomChecklistForm";
-import { Search, Loader2, BedDouble, Users, Briefcase, UserPen } from "lucide-react";
+import { Search, Loader2, BedDouble, Users, Briefcase, UserPen, ClipboardCheck, Check, DoorOpen, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
