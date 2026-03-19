@@ -119,7 +119,7 @@ export const PrintableRoomRoster = ({
                       <td className="px-2 py-1 border-b print:border-gray-200">{occ.industry || "—"}</td>
                       <td className="px-2 py-1 border-b print:border-gray-200">
                         {isLeader && (
-                          <span className="inline-flex items-center gap-0.5 text-amber-700 print:text-black font-semibold">
+                          <span className="inline-flex items-center gap-0.5 text-amber-500 print:text-black font-semibold">
                             <Crown className="h-3 w-3" /> Leader
                           </span>
                         )}
