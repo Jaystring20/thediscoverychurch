@@ -1,41 +1,21 @@
 
 
-## Fix: Room Roster Print/Download Not Working
+## Move Ruth Adeoye: RSVP RING-ROAD → HOUSE OF SARAH
 
-### Problem
-The current approach uses `window.print()` which relies on CSS `@media print` rules to hide everything except the dialog content. This is fragile — the Radix dialog overlay, positioning, and z-index all interfere with the browser's print rendering. The dialog content often doesn't render correctly in the print preview, or the overlay blocks it entirely.
+### Confirmed Data
+- **Registrant ID**: `7b8788ec-e979-423b-ae50-a2d53040bb0d`
+- **Current assignment ID**: `843cae97-2158-4aba-aac3-a3bda1de5a3d`
+- **Current room**: RSVP RING-ROAD (`45bcaf6d-d966-48fd-beb0-3d04342798bc`)
+- **Target room**: HOUSE OF SARAH (`21c0f388-3654-47ca-a3d1-3668c7e5b7c6`) — capacity 4, female
 
-### Solution
-Instead of trying to print from inside a dialog, generate a dedicated print-friendly page in a new window with the roster content rendered as plain HTML — no dialog, no overlay, no Radix portal issues.
+### Action
+Update the existing dorm assignment record to point to the new room:
 
-### Changes — `PrintableRoomRoster.tsx`
-
-1. **Replace `window.print()`** with a function that:
-   - Opens a new browser window
-   - Writes a complete standalone HTML document with the roster tables
-   - Calls `window.print()` on that new window
-   - This lets the browser's "Save as PDF" work reliably
-
-2. **Remove the `<style>` block** with `@media print` hacks — no longer needed
-
-3. **Keep the dialog as-is** for on-screen preview — the Print button just triggers the new-window approach
-
-### Technical Approach
-```tsx
-const handlePrint = () => {
-  const printWindow = window.open('', '_blank');
-  if (!printWindow) return;
-  
-  // Build HTML string with inline styles for the roster tables
-  // Write to new window, then call print()
-  printWindow.document.write(htmlContent);
-  printWindow.document.close();
-  printWindow.print();
-};
+```sql
+UPDATE camp_dorm_assignments 
+SET room_id = '21c0f388-3654-47ca-a3d1-3668c7e5b7c6'
+WHERE id = '843cae97-2158-4aba-aac3-a3bda1de5a3d';
 ```
 
-The HTML content will be built from the same `dormRooms`, `dormAssignments`, and `registrants` data, rendered as a plain HTML table with inline CSS — guaranteed to work with browser print/save-as-PDF.
-
-### File
-`src/components/admin/PrintableRoomRoster.tsx` — rewrite `handlePrint` function, remove `@media print` style block.
+This is a single UPDATE statement — no other changes needed.
 
