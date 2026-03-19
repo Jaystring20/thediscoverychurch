@@ -168,19 +168,21 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
-    const [r, dr, at, da, aa, cl] = await Promise.all([
+    const [r, dr, at, da, aa, cl, ci] = await Promise.all([
       supabase.from("camp_registrants" as any).select("*").order("created_at", { ascending: false }),
       supabase.from("camp_dorm_rooms" as any).select("*").order("name"),
       supabase.from("camp_activity_teams" as any).select("*").order("name"),
       supabase.from("camp_dorm_assignments" as any).select("*"),
       supabase.from("camp_activity_assignments" as any).select("*"),
       supabase.from("camp_room_checklists" as any).select("room_id, check_type"),
+      supabase.from("camp_checkins" as any).select("*"),
     ]);
     setRegistrants((r.data as any) || []);
     setDormRooms((dr.data as any) || []);
     setActivityTeams((at.data as any) || []);
     setDormAssignments((da.data as any) || []);
     setActivityAssignments((aa.data as any) || []);
+    setCheckins((ci.data as any) || []);
 
     // Build checklist status map
     const clMap: Record<string, { checkIn: boolean; checkOut: boolean }> = {};
