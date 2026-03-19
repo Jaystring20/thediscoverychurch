@@ -264,26 +264,6 @@ ${femaleRooms.length > 0 ? `<div style="page-break-before:always;"></div><h2 sty
         </div>
       </DialogContent>
 
-      {/* Print styles */}
-      <style>{`
-        @media print {
-          body > *:not([data-radix-portal]) { display: none !important; }
-          [data-radix-portal] [role="dialog"] {
-            position: static !important;
-            transform: none !important;
-            max-width: 100% !important;
-            max-height: none !important;
-            overflow: visible !important;
-            border: none !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-          }
-          [data-radix-portal] [data-state] {
-            background: white !important;
-          }
-          .print-roster-section { break-inside: avoid-page; }
-        }
-      `}</style>
     </Dialog>
   );
 };
