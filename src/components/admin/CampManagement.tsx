@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -95,6 +96,7 @@ interface PendingCoordinator {
 }
 
 export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
+  const isMobile = useIsMobile();
   const { user } = useAuth();
   // Tab refs for tour anchoring
   const registrantsTabRef = useRef<HTMLButtonElement>(null);
@@ -813,8 +815,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
       <div className="flex items-center gap-2">
-        <TabsList className="grid w-full max-w-3xl grid-cols-5">
-          <TabsTrigger ref={registrantsTabRef} value="registrants" className="gap-1.5">
+        <TabsList className="flex w-full max-w-3xl overflow-x-auto [&>*]:shrink-0">
+          <TabsTrigger ref={registrantsTabRef} value="registrants" className="gap-1.5 px-3">
             <Users className="h-4 w-4" />
             <span className="hidden sm:inline">Registrants</span>
           </TabsTrigger>
@@ -857,7 +859,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               </Button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
-              <div className="relative w-60">
+              <div className="relative w-full sm:w-60">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search by name, email, phone..."
@@ -867,7 +869,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 />
               </div>
               <Select value={filterGender} onValueChange={setFilterGender}>
-                <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-32"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Genders</SelectItem>
                   <SelectItem value="male">Male</SelectItem>
@@ -875,14 +877,14 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </SelectContent>
               </Select>
               <Select value={filterCampus} onValueChange={setFilterCampus}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Campuses</SelectItem>
                   {uniqueCampuses.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                 </SelectContent>
               </Select>
               <Select value={filterIndustry} onValueChange={setFilterIndustry}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Industries</SelectItem>
                   {uniqueIndustries.map((ind) => <SelectItem key={ind} value={ind}>{ind}</SelectItem>)}
@@ -892,34 +894,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Gender</TableHead>
-                    <TableHead>Campus</TableHead>
-                    <TableHead>Industry</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="w-20">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              {isMobile ? (
+                <div className="space-y-2">
                   {filtered.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className="font-medium">{r.name}</TableCell>
-                      <TableCell>{r.email}</TableCell>
-                      <TableCell>
-                        <Badge variant={r.gender === "male" ? "default" : "secondary"}>
-                          {r.gender}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{r.campus_slug || "—"}</TableCell>
-                      <TableCell>{r.industry || "—"}</TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {new Date(r.created_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
+                    <div key={r.id} className="rounded-lg border bg-card p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-sm">{r.name}</span>
                         <div className="flex items-center gap-1">
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditDialog(r)}>
                             <Pencil className="h-3.5 w-3.5" />
@@ -928,18 +908,71 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                             <Trash2 className="h-3.5 w-3.5 text-destructive" />
                           </Button>
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">{r.email}</p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant={r.gender === "male" ? "default" : "secondary"} className="text-xs">
+                          {r.gender}
+                        </Badge>
+                        {r.campus_slug && <span className="text-xs text-muted-foreground">{r.campus_slug}</span>}
+                        {r.industry && <span className="text-xs text-muted-foreground">· {r.industry}</span>}
+                      </div>
+                    </div>
                   ))}
                   {filtered.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                        No registrants found.
-                      </TableCell>
-                    </TableRow>
+                    <p className="text-center text-muted-foreground py-8">No registrants found.</p>
                   )}
-                </TableBody>
-              </Table>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Gender</TableHead>
+                      <TableHead>Campus</TableHead>
+                      <TableHead>Industry</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead className="w-20">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtered.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="font-medium">{r.name}</TableCell>
+                        <TableCell>{r.email}</TableCell>
+                        <TableCell>
+                          <Badge variant={r.gender === "male" ? "default" : "secondary"}>
+                            {r.gender}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{r.campus_slug || "—"}</TableCell>
+                        <TableCell>{r.industry || "—"}</TableCell>
+                        <TableCell className="text-muted-foreground text-sm">
+                          {new Date(r.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditDialog(r)}>
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDeletingRegistrant({ id: r.id, name: r.name })}>
+                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {filtered.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                          No registrants found.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -959,7 +992,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       placeholder="Search rooms or campers…"
                       value={dormSearch}
                       onChange={(e) => setDormSearch(e.target.value)}
-                      className="pl-8 w-56 h-9"
+                      className="pl-8 w-full sm:w-56 h-9"
                     />
                   </div>
                   <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
@@ -1091,11 +1124,11 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             ];
 
             return (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
                 {statCards.map((s) => (
-                  <div key={s.label} className={`rounded-xl border p-4 ${s.bg} flex flex-col items-center gap-1`}>
-                    <s.icon className={`h-5 w-5 ${s.color}`} />
-                    <span className="text-2xl font-bold">{s.value}</span>
+                  <div key={s.label} className={`rounded-xl border p-2 sm:p-4 ${s.bg} flex flex-col items-center gap-1`}>
+                    <s.icon className={`h-4 w-4 sm:h-5 sm:w-5 ${s.color}`} />
+                    <span className="text-xl sm:text-2xl font-bold">{s.value}</span>
                     <span className="text-xs text-muted-foreground text-center">{s.label}</span>
                   </div>
                 ))}
@@ -1830,6 +1863,48 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             }
           };
 
+          const renderMobileCard = (r: Registrant) => {
+            const status = getStatus(r.id);
+            return (
+              <div key={r.id} className="rounded-lg border bg-card p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-sm">{r.name}</span>
+                  <Badge variant="outline" className={r.gender === "male" ? "border-blue-300 text-blue-700" : "border-pink-300 text-pink-700"}>
+                    {r.gender === "male" ? "M" : "F"}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">{getRoomName(r.id)}</span>
+                  {status === "not_arrived" && <Badge variant="destructive" className="text-xs">Not Arrived</Badge>}
+                  {status === "checked_in" && <Badge className="bg-green-600 text-white text-xs">Checked In</Badge>}
+                  {status === "checked_out" && <Badge variant="secondary" className="text-xs">Checked Out</Badge>}
+                </div>
+                <div className="flex gap-1.5 pt-1">
+                  {status === "not_arrived" && (
+                    <Button size="sm" variant="default" className="gap-1 h-7 text-xs flex-1" onClick={() => handleCheckIn(r.id)}>
+                      <Check className="h-3 w-3" /> Check In
+                    </Button>
+                  )}
+                  {status === "checked_in" && (
+                    <>
+                      <Button size="sm" variant="outline" className="gap-1 h-7 text-xs flex-1" onClick={() => handleCheckOut(r.id)}>
+                        <DoorOpen className="h-3 w-3" /> Check Out
+                      </Button>
+                      <Button size="sm" variant="ghost" className="gap-1 h-7 text-xs" onClick={() => handleUndoCheckIn(r.id)}>
+                        <X className="h-3 w-3" /> Undo
+                      </Button>
+                    </>
+                  )}
+                  {status === "checked_out" && (
+                    <Button size="sm" variant="ghost" className="gap-1 h-7 text-xs" onClick={() => handleUndoCheckIn(r.id)}>
+                      <X className="h-3 w-3" /> Reset
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          };
+
           const renderRow = (r: Registrant) => {
             const status = getStatus(r.id);
             return (
@@ -1842,15 +1917,9 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </TableCell>
                 <TableCell className="text-sm">{getRoomName(r.id)}</TableCell>
                 <TableCell>
-                  {status === "not_arrived" && (
-                    <Badge variant="destructive" className="text-xs">Not Arrived</Badge>
-                  )}
-                  {status === "checked_in" && (
-                    <Badge className="bg-green-600 text-white text-xs">Checked In</Badge>
-                  )}
-                  {status === "checked_out" && (
-                    <Badge variant="secondary" className="text-xs">Checked Out</Badge>
-                  )}
+                  {status === "not_arrived" && <Badge variant="destructive" className="text-xs">Not Arrived</Badge>}
+                  {status === "checked_in" && <Badge className="bg-green-600 text-white text-xs">Checked In</Badge>}
+                  {status === "checked_out" && <Badge variant="secondary" className="text-xs">Checked Out</Badge>}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex gap-1 justify-end">
@@ -1881,30 +1950,40 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           };
 
           const renderTable = (campers: typeof registrants, emptyMsg: string) => (
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Gender</TableHead>
-                    <TableHead>Room</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {campers.length === 0 ? (
+            isMobile ? (
+              <div className="space-y-2">
+                {campers.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">{emptyMsg}</p>
+                ) : (
+                  campers.map(renderMobileCard)
+                )}
+              </div>
+            ) : (
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                        {emptyMsg}
-                      </TableCell>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Gender</TableHead>
+                      <TableHead>Room</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
-                  ) : (
-                    campers.map(renderRow)
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {campers.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                          {emptyMsg}
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      campers.map(renderRow)
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            )
           );
 
           return (
@@ -1918,21 +1997,21 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* Stats */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="rounded-xl border p-4 bg-red-500/10 flex flex-col items-center gap-1">
-                      <Users className="h-5 w-5 text-red-500" />
-                      <span className="text-2xl font-bold">{notArrivedCount}</span>
-                      <span className="text-xs text-muted-foreground">Not Arrived</span>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="rounded-xl border p-2 sm:p-4 bg-red-500/10 flex flex-col items-center gap-1">
+                      <Users className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
+                      <span className="text-xl sm:text-2xl font-bold">{notArrivedCount}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground">Not Arrived</span>
                     </div>
-                    <div className="rounded-xl border p-4 bg-green-500/10 flex flex-col items-center gap-1">
-                      <Check className="h-5 w-5 text-green-600" />
-                      <span className="text-2xl font-bold">{checkedInCount}</span>
-                      <span className="text-xs text-muted-foreground">Checked In</span>
+                    <div className="rounded-xl border p-2 sm:p-4 bg-green-500/10 flex flex-col items-center gap-1">
+                      <Check className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
+                      <span className="text-xl sm:text-2xl font-bold">{checkedInCount}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground">Checked In</span>
                     </div>
-                    <div className="rounded-xl border p-4 bg-blue-500/10 flex flex-col items-center gap-1">
-                      <DoorOpen className="h-5 w-5 text-blue-600" />
-                      <span className="text-2xl font-bold">{checkedOutCount}</span>
-                      <span className="text-xs text-muted-foreground">Checked Out</span>
+                    <div className="rounded-xl border p-2 sm:p-4 bg-blue-500/10 flex flex-col items-center gap-1">
+                      <DoorOpen className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
+                      <span className="text-xl sm:text-2xl font-bold">{checkedOutCount}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground">Checked Out</span>
                     </div>
                   </div>
 
@@ -1948,7 +2027,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       />
                     </div>
                     <Select value={checkinFilter} onValueChange={setCheckinFilter}>
-                      <SelectTrigger className="w-[150px]">
+                      <SelectTrigger className="w-full sm:w-[150px]">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1984,18 +2063,18 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {/* Pastorate Stats */}
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="rounded-xl border p-3 bg-red-500/10 flex flex-col items-center gap-1">
-                        <span className="text-lg font-bold">{pastNotArrived}</span>
-                        <span className="text-xs text-muted-foreground">Not Arrived</span>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                      <div className="rounded-xl border p-2 sm:p-3 bg-red-500/10 flex flex-col items-center gap-1">
+                        <span className="text-base sm:text-lg font-bold">{pastNotArrived}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground">Not Arrived</span>
                       </div>
-                      <div className="rounded-xl border p-3 bg-green-500/10 flex flex-col items-center gap-1">
-                        <span className="text-lg font-bold">{pastCheckedIn}</span>
-                        <span className="text-xs text-muted-foreground">Checked In</span>
+                      <div className="rounded-xl border p-2 sm:p-3 bg-green-500/10 flex flex-col items-center gap-1">
+                        <span className="text-base sm:text-lg font-bold">{pastCheckedIn}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground">Checked In</span>
                       </div>
-                      <div className="rounded-xl border p-3 bg-blue-500/10 flex flex-col items-center gap-1">
-                        <span className="text-lg font-bold">{pastCheckedOut}</span>
-                        <span className="text-xs text-muted-foreground">Checked Out</span>
+                      <div className="rounded-xl border p-2 sm:p-3 bg-blue-500/10 flex flex-col items-center gap-1">
+                        <span className="text-base sm:text-lg font-bold">{pastCheckedOut}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground">Checked Out</span>
                       </div>
                     </div>
 
