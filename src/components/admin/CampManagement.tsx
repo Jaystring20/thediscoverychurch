@@ -1061,15 +1061,18 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             );
 
             const totalCampers = registrants.length;
+            const totalMale = registrants.filter((r) => r.gender === "male").length;
+            const totalFemale = registrants.filter((r) => r.gender === "female").length;
             const pastorateCount = pastorateAssignmentIds.size;
             const regularCampers = totalCampers - pastorateCount;
             const totalRooms = dormRooms.length;
-            const reservedRooms = reservedRoomIds.size;
             const maleUnassigned = registrants.filter((r) => r.gender === "male" && !assignedIds.has(r.id)).length;
             const femaleUnassigned = registrants.filter((r) => r.gender === "female" && !assignedIds.has(r.id)).length;
 
             const statCards = [
               { icon: Users, label: "Total Campers", value: totalCampers, color: "text-primary", bg: "bg-primary/10" },
+              { icon: Users, label: "Male Campers", value: totalMale, color: "text-blue-600", bg: "bg-blue-500/10" },
+              { icon: Users, label: "Female Campers", value: totalFemale, color: "text-pink-600", bg: "bg-pink-500/10" },
               { icon: Users, label: "Regular Campers", value: regularCampers, color: "text-green-600", bg: "bg-green-500/10" },
               { icon: Shield, label: "Pastorate / Reserved", value: pastorateCount, color: "text-purple-600", bg: "bg-purple-500/10" },
               { icon: DoorOpen, label: "Total Rooms", value: totalRooms, color: "text-blue-600", bg: "bg-blue-500/10" },
