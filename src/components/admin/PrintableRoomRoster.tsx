@@ -111,7 +111,7 @@ export const PrintableRoomRoster = ({
                   return (
                     <tr key={occ.id} className={isLeader ? "bg-amber-500/15 text-foreground print:bg-gray-100" : ""}>
                       <td className="px-2 py-1 border-b print:border-gray-200">{idx + 1}</td>
-                      <td className="px-2 py-1 border-b print:border-gray-200 font-medium">
+                      <td className="px-2 py-1 border-b print:border-gray-200 font-semibold">
                         {occ.name}
                       </td>
                       <td className="px-2 py-1 border-b print:border-gray-200">{occ.campus_slug || "—"}</td>
