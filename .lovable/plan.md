@@ -1,62 +1,49 @@
 
 
-## Room Reservation System & Manual Reassignment
+## Plan: Make Admin Dashboard Fully Mobile Responsive
 
-Three interconnected changes to give coordinators full control over room assignments.
+### Overview
+The admin dashboard has multiple responsive issues at 390px viewport: cramped 8-column tab grids, wide tables that overflow, and fixed-width inputs. This plan addresses all of them with a mobile-first approach.
 
-### 1. Add `is_reserved` and `label` columns to `camp_dorm_rooms`
+### 1. AdminDashboard.tsx — Scrollable Tab Bar
+- Replace `grid grid-cols-8` TabsList with a horizontally scrollable flex container on mobile
+- Use `flex overflow-x-auto` instead of grid, so tabs scroll naturally on small screens
+- Keep icon-only on mobile (already done with `hidden sm:inline`), but ensure the tab bar scrolls instead of cramming 8 items into 390px
 
-**Migration:**
-```sql
-ALTER TABLE public.camp_dorm_rooms 
-  ADD COLUMN is_reserved boolean NOT NULL DEFAULT false,
-  ADD COLUMN label text;
-```
+### 2. CampManagement.tsx — Inner Tab Bar
+- Same treatment for the 5-column inner TabsList: switch from `grid grid-cols-5` to scrollable flex
+- Ensure tab triggers have `shrink-0` so they don't compress
 
-- `is_reserved` -- marks rooms excluded from auto-assignment (for pastorate, special guests, families)
-- `label` -- optional tag like "Pastorate", "Guest Suite", "Family Room" displayed on the room card
+### 3. CampManagement.tsx — Check-In Table → Mobile Cards
+- On mobile, replace the check-in table with a stacked card layout for each camper
+- Each card shows: name, gender badge, room, status badge, and action button
+- Use `useIsMobile()` hook to switch between table and card views
 
-### 2. Update auto-assign logic to skip reserved rooms
+### 4. CampManagement.tsx — Registrants Table → Mobile Cards  
+- Same card treatment for the registrants table
+- Card shows: name, email (truncated), gender badge, campus, and action icons
 
-**Files:** `src/components/admin/CampManagement.tsx` (client-side auto-assign) and `supabase/functions/auto-assign-camper/index.ts` (server-side per-registrant auto-assign)
+### 5. CampManagement.tsx — Stat Cards
+- Change `grid-cols-2 sm:grid-cols-3 lg:grid-cols-6` to `grid-cols-2 sm:grid-cols-4 lg:grid-cols-8` for summary stats — already decent but reduce padding on mobile
+- For check-in stats: `grid-cols-3` is fine but reduce `p-4` to `p-2` on mobile
 
-Both will filter rooms with `is_reserved === true` out of the candidate pool. Only non-reserved rooms participate in auto-assignment.
+### 6. CampManagement.tsx — Dorm Section
+- Filter/search bar: make search input full-width on mobile with filters stacking below
+- Bulk add form: already uses `flex-wrap`, but reduce fixed widths
 
-### 3. Room card UI enhancements in CampManagement.tsx
+### 7. CampManagement.tsx — Fixed Widths
+- Replace `w-60`, `w-40`, `w-32` fixed widths on filter selects/inputs with responsive classes like `w-full sm:w-60`
 
-**Reserve/Unreserve toggle on each room card:**
-- A small toggle or button on each room card header to mark it as reserved
-- Reserved rooms show a distinct visual style (amber/gold border, "Reserved" badge) and the label text
-- Inline editable label field (click to type "Pastorate", "Guest Suite", etc.)
+### Files to Edit
+| File | Changes |
+|------|---------|
+| `src/pages/AdminDashboard.tsx` | Scrollable tab bar |
+| `src/components/admin/CampManagement.tsx` | Scrollable inner tabs, mobile card views for tables, responsive widths, compact stats |
+| `src/components/ui/tabs.tsx` | May need minor tweak to allow overflow on TabsList |
 
-**Manual assign/reassign campers:**
-- Each room card gets an "Add Camper" button that opens a searchable dropdown of unassigned registrants (filtered to matching gender)
-- Each occupant row gets a small "X" button to unassign them from that room (removes the dorm_assignment row)
-- Each occupant row gets a "Move" button that opens a dropdown of other rooms (same gender) to move them directly
-- When moving, the old assignment is deleted and a new one inserted in a single flow
-
-**Unassigned campers section:**
-- A collapsible section at the top of the Dorms tab showing all registrants who have no dorm assignment yet, split by gender, with a count badge
-- Each unassigned camper has a "quick-assign" dropdown to pick any available room
-
-### 4. Update DormRoom interface
-
-```typescript
-interface DormRoom {
-  id: string;
-  name: string;
-  gender: string;
-  capacity: number;
-  is_reserved: boolean;
-  label: string | null;
-}
-```
-
-### Summary of file changes
-
-| File | Change |
-|------|--------|
-| Migration | Add `is_reserved` + `label` columns |
-| `auto-assign-camper/index.ts` | Filter out reserved rooms |
-| `CampManagement.tsx` | Reserve toggle, label editing, manual assign/move/unassign UI, unassigned campers section, update auto-assign to skip reserved |
+### Technical Details
+- Use existing `useIsMobile()` hook from `src/hooks/use-mobile.tsx`
+- TabsList override: add `className="flex overflow-x-auto w-full [&>*]:shrink-0"` instead of grid
+- Card view pattern: `{isMobile ? <MobileCardList /> : <Table />}`
+- All changes are CSS/layout only — no database or logic changes
 
