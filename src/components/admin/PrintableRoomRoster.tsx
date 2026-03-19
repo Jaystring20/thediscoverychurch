@@ -109,7 +109,7 @@ export const PrintableRoomRoster = ({
                 {occupants.map((occ, idx) => {
                   const isLeader = occ.id === room.leader_id;
                   return (
-                    <tr key={occ.id} className={isLeader ? "bg-amber-50 print:bg-gray-100" : ""}>
+                    <tr key={occ.id} className={isLeader ? "bg-amber-500/15 text-foreground print:bg-gray-100" : ""}>
                       <td className="px-2 py-1 border-b print:border-gray-200">{idx + 1}</td>
                       <td className="px-2 py-1 border-b print:border-gray-200 font-medium">
                         {occ.name}
