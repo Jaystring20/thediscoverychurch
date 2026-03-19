@@ -1,0 +1,2 @@
+ALTER TABLE public.camp_dorm_rooms DROP CONSTRAINT camp_dorm_rooms_gender_check;
+ALTER TABLE public.camp_dorm_rooms ADD CONSTRAINT camp_dorm_rooms_gender_check CHECK (gender IN ('male', 'female', 'family'));

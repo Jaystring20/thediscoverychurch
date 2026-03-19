@@ -1042,19 +1042,27 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           {/* Summary Stats Bar */}
           {(() => {
             const assignedIds = new Set(dormAssignments.map((a) => a.registrant_id));
+            const reservedRoomIds = new Set(dormRooms.filter((r) => r.is_reserved).map((r) => r.id));
+            const pastorateAssignmentIds = new Set(
+              dormAssignments
+                .filter((a) => reservedRoomIds.has(a.room_id))
+                .map((a) => a.registrant_id)
+            );
+
+            const totalCampers = registrants.length;
+            const pastorateCount = pastorateAssignmentIds.size;
+            const regularCampers = totalCampers - pastorateCount;
             const totalRooms = dormRooms.length;
-            const reservedRooms = dormRooms.filter((r) => r.is_reserved).length;
-            const maleAssigned = registrants.filter((r) => r.gender === "male" && assignedIds.has(r.id)).length;
+            const reservedRooms = reservedRoomIds.size;
             const maleUnassigned = registrants.filter((r) => r.gender === "male" && !assignedIds.has(r.id)).length;
-            const femaleAssigned = registrants.filter((r) => r.gender === "female" && assignedIds.has(r.id)).length;
             const femaleUnassigned = registrants.filter((r) => r.gender === "female" && !assignedIds.has(r.id)).length;
 
             const statCards = [
-              { icon: DoorOpen, label: "Total Rooms", value: totalRooms, color: "text-primary", bg: "bg-primary/10" },
-              { icon: Shield, label: "Reserved", value: reservedRooms, color: "text-amber-600", bg: "bg-amber-500/10" },
-              { icon: Users, label: "Male Assigned", value: maleAssigned, color: "text-green-600", bg: "bg-green-500/10" },
+              { icon: Users, label: "Total Campers", value: totalCampers, color: "text-primary", bg: "bg-primary/10" },
+              { icon: Users, label: "Regular Campers", value: regularCampers, color: "text-green-600", bg: "bg-green-500/10" },
+              { icon: Shield, label: "Pastorate / Reserved", value: pastorateCount, color: "text-purple-600", bg: "bg-purple-500/10" },
+              { icon: DoorOpen, label: "Total Rooms", value: totalRooms, color: "text-blue-600", bg: "bg-blue-500/10" },
               { icon: UserMinus, label: "Male Unassigned", value: maleUnassigned, color: "text-red-500", bg: "bg-red-500/10" },
-              { icon: Users, label: "Female Assigned", value: femaleAssigned, color: "text-green-600", bg: "bg-green-500/10" },
               { icon: UserMinus, label: "Female Unassigned", value: femaleUnassigned, color: "text-orange-500", bg: "bg-orange-500/10" },
             ];
 
