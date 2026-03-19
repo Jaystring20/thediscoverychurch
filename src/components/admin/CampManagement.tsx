@@ -813,7 +813,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
       <div className="flex items-center gap-2">
-        <TabsList className="grid w-full max-w-2xl grid-cols-4">
+        <TabsList className="grid w-full max-w-3xl grid-cols-5">
           <TabsTrigger ref={registrantsTabRef} value="registrants" className="gap-1.5">
             <Users className="h-4 w-4" />
             <span className="hidden sm:inline">Registrants</span>
@@ -829,6 +829,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           <TabsTrigger ref={industryTabRef} value="industry" className="gap-1.5">
             <Briefcase className="h-4 w-4" />
             <span className="hidden sm:inline">Industry</span>
+          </TabsTrigger>
+          <TabsTrigger value="checkin" className="gap-1.5">
+            <ClipboardCheck className="h-4 w-4" />
+            <span className="hidden sm:inline">Check-In</span>
           </TabsTrigger>
         </TabsList>
         <Button
