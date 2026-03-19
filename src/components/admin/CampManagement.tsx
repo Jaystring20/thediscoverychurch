@@ -1093,11 +1093,11 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             ];
 
             return (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 sm:gap-3">
                 {statCards.map((s) => (
-                  <div key={s.label} className={`rounded-xl border p-4 ${s.bg} flex flex-col items-center gap-1`}>
-                    <s.icon className={`h-5 w-5 ${s.color}`} />
-                    <span className="text-2xl font-bold">{s.value}</span>
+                  <div key={s.label} className={`rounded-xl border p-2 sm:p-4 ${s.bg} flex flex-col items-center gap-1`}>
+                    <s.icon className={`h-4 w-4 sm:h-5 sm:w-5 ${s.color}`} />
+                    <span className="text-xl sm:text-2xl font-bold">{s.value}</span>
                     <span className="text-xs text-muted-foreground text-center">{s.label}</span>
                   </div>
                 ))}
