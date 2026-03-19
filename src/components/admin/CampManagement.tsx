@@ -2063,18 +2063,18 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                   </CardHeader>
                   <CardContent className="space-y-4">
                     {/* Pastorate Stats */}
-                    <div className="grid grid-cols-3 gap-3">
-                      <div className="rounded-xl border p-3 bg-red-500/10 flex flex-col items-center gap-1">
-                        <span className="text-lg font-bold">{pastNotArrived}</span>
-                        <span className="text-xs text-muted-foreground">Not Arrived</span>
+                    <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                      <div className="rounded-xl border p-2 sm:p-3 bg-red-500/10 flex flex-col items-center gap-1">
+                        <span className="text-base sm:text-lg font-bold">{pastNotArrived}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground">Not Arrived</span>
                       </div>
-                      <div className="rounded-xl border p-3 bg-green-500/10 flex flex-col items-center gap-1">
-                        <span className="text-lg font-bold">{pastCheckedIn}</span>
-                        <span className="text-xs text-muted-foreground">Checked In</span>
+                      <div className="rounded-xl border p-2 sm:p-3 bg-green-500/10 flex flex-col items-center gap-1">
+                        <span className="text-base sm:text-lg font-bold">{pastCheckedIn}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground">Checked In</span>
                       </div>
-                      <div className="rounded-xl border p-3 bg-blue-500/10 flex flex-col items-center gap-1">
-                        <span className="text-lg font-bold">{pastCheckedOut}</span>
-                        <span className="text-xs text-muted-foreground">Checked Out</span>
+                      <div className="rounded-xl border p-2 sm:p-3 bg-blue-500/10 flex flex-col items-center gap-1">
+                        <span className="text-base sm:text-lg font-bold">{pastCheckedOut}</span>
+                        <span className="text-[10px] sm:text-xs text-muted-foreground">Checked Out</span>
                       </div>
                     </div>
 
