@@ -332,6 +332,17 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     }
   };
 
+  // Update room gender
+  const handleChangeRoomGender = async (roomId: string, newGender: string) => {
+    const { error } = await supabase.from("camp_dorm_rooms" as any).update({ gender: newGender } as any).eq("id", roomId);
+    if (error) {
+      toast({ title: "Error", description: error.message, variant: "destructive" });
+    } else {
+      toast({ title: "Updated", description: `Room gender changed to ${newGender}` });
+      fetchAll();
+    }
+  };
+
   // Update room notes
   const handleSaveNotes = async (roomId: string) => {
     const { error } = await supabase.from("camp_dorm_rooms" as any).update({ notes: roomNotesValue.trim() || null } as any).eq("id", roomId);
@@ -1246,7 +1257,18 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                           </Tooltip>
                         )}
                         {room.is_reserved && <Badge className="bg-amber-500/20 text-amber-700 border-amber-500/30 text-[10px]">{room.label || "Reserved"}</Badge>}
-                        <Badge variant={isFamily ? "outline" : isMale ? "default" : "secondary"} className={`text-[10px] ${isFamily ? "border-purple-500/30 text-purple-700 bg-purple-500/10" : ""}`}>{isFamily ? "Family" : room.gender}</Badge>
+                        <Select value={room.gender} onValueChange={(val) => handleChangeRoomGender(room.id, val)}>
+                          <SelectTrigger className={`h-6 w-[72px] text-[10px] px-1.5 py-0 border ${
+                            isFamily ? "border-purple-500/30 text-purple-700 bg-purple-500/10" : isMale ? "border-blue-500/30 text-blue-700 bg-blue-500/10" : "border-pink-500/30 text-pink-700 bg-pink-500/10"
+                          } [&>svg]:h-3 [&>svg]:w-3`}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="male" className="text-xs">Male</SelectItem>
+                            <SelectItem value="female" className="text-xs">Female</SelectItem>
+                            <SelectItem value="family" className="text-xs">Family</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => handleDeleteRoom(room.id)}>
                           <Trash2 className="h-3.5 w-3.5 text-destructive" />
                         </Button>
