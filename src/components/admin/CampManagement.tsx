@@ -961,7 +961,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       placeholder="Search rooms or campers…"
                       value={dormSearch}
                       onChange={(e) => setDormSearch(e.target.value)}
-                      className="pl-8 w-56 h-9"
+                      className="pl-8 w-full sm:w-56 h-9"
                     />
                   </div>
                   <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setRosterOpen(true)}>
