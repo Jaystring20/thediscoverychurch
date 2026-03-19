@@ -59,7 +59,88 @@ export const PrintableRoomRoster = ({
     .filter((r) => r.gender === "female")
     .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 
-  const handlePrint = () => window.print();
+  const handlePrint = () => {
+    const printWindow = window.open('', '_blank');
+    if (!printWindow) return;
+
+    const buildRoomRows = (rooms: DormRoom[]) =>
+      rooms.map((room) => {
+        const occupants = getRoomOccupants(room.id);
+        const emptySlots = Math.max(0, room.capacity - occupants.length);
+        const leader = room.leader_id;
+        const reservedLabel = room.is_reserved ? (room.label || 'Reserved') : '';
+        const notesHtml = room.is_reserved && room.notes
+          ? `<tr><td colspan="7" style="padding:2px 8px;font-size:11px;color:#666;font-style:italic;border:1px solid #ccc;border-top:none;">${room.notes}</td></tr>`
+          : '';
+
+        const occupantRows = occupants.map((occ, idx) => {
+          const isLeader = occ.id === leader;
+          const bg = isLeader ? 'background:#fef3c7;' : '';
+          const bold = isLeader ? 'font-weight:700;' : 'font-weight:600;';
+          const roleCell = isLeader ? '<span style="font-weight:700;">👑 Leader</span>' : '';
+          return `<tr style="${bg}">
+            <td style="padding:3px 8px;border:1px solid #ddd;">${idx + 1}</td>
+            <td style="padding:3px 8px;border:1px solid #ddd;${bold}">${occ.name}</td>
+            <td style="padding:3px 8px;border:1px solid #ddd;">${occ.campus_slug || '—'}</td>
+            <td style="padding:3px 8px;border:1px solid #ddd;">${occ.phone || '—'}</td>
+            <td style="padding:3px 8px;border:1px solid #ddd;">${occ.industry || '—'}</td>
+            <td style="padding:3px 8px;border:1px solid #ddd;">${roleCell}</td>
+          </tr>`;
+        }).join('');
+
+        const emptyRows = Array.from({ length: emptySlots }).map((_, idx) =>
+          `<tr>
+            <td style="padding:3px 8px;border:1px solid #ddd;color:#999;">${occupants.length + idx + 1}</td>
+            <td colspan="5" style="padding:3px 8px;border:1px solid #ddd;color:#999;font-style:italic;">— empty —</td>
+          </tr>`
+        ).join('');
+
+        return `
+          <div style="margin-bottom:16px;page-break-inside:avoid;">
+            <div style="background:#f3f4f6;padding:4px 8px;border:1px solid #ccc;border-bottom:none;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-weight:700;font-size:13px;">${room.name} ${reservedLabel ? `<span style="background:#fef3c7;padding:1px 6px;border-radius:4px;font-size:11px;font-weight:400;">${reservedLabel}</span>` : ''}</span>
+              <span style="font-size:11px;color:#666;">${occupants.length}/${room.capacity}</span>
+            </div>
+            ${notesHtml}
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="background:#f9fafb;">
+                  <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:5%;">#</th>
+                  <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:30%;">Name</th>
+                  <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:18%;">Campus</th>
+                  <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:18%;">Phone</th>
+                  <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:20%;">Industry</th>
+                  <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:9%;">Role</th>
+                </tr>
+              </thead>
+              <tbody>${occupantRows}${emptyRows}</tbody>
+            </table>
+          </div>`;
+      }).join('');
+
+    const htmlContent = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Room Roster — Camp Check-In</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin: 20px; color: #111; }
+  @media print { body { margin: 0; } }
+  @page { margin: 15mm; }
+</style></head><body>
+<div style="text-align:center;margin-bottom:16px;">
+  <h1 style="font-size:20px;margin:0;">Camp Meeting — Room Roster</h1>
+  <p style="font-size:13px;color:#666;margin:4px 0;">Printed ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</p>
+</div>
+<div style="font-size:13px;color:#666;margin-bottom:16px;">
+  Total rooms: ${dormRooms.length} &nbsp;|&nbsp; Assigned campers: ${dormAssignments.length} &nbsp;|&nbsp; Total capacity: ${dormRooms.reduce((s, r) => s + r.capacity, 0)}
+</div>
+${maleRooms.length > 0 ? `<h2 style="font-size:16px;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:12px;">Male Rooms (${maleRooms.length})</h2>${buildRoomRows(maleRooms)}` : ''}
+${femaleRooms.length > 0 ? `<div style="page-break-before:always;"></div><h2 style="font-size:16px;border-bottom:2px solid #111;padding-bottom:4px;margin-bottom:12px;">Female Rooms (${femaleRooms.length})</h2>${buildRoomRows(femaleRooms)}` : ''}
+</body></html>`;
+
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    printWindow.focus();
+    printWindow.print();
+  };
 
   const renderRoomTable = (rooms: DormRoom[], genderLabel: string) => (
     <div className="print-roster-section">
@@ -183,26 +264,6 @@ export const PrintableRoomRoster = ({
         </div>
       </DialogContent>
 
-      {/* Print styles */}
-      <style>{`
-        @media print {
-          body > *:not([data-radix-portal]) { display: none !important; }
-          [data-radix-portal] [role="dialog"] {
-            position: static !important;
-            transform: none !important;
-            max-width: 100% !important;
-            max-height: none !important;
-            overflow: visible !important;
-            border: none !important;
-            box-shadow: none !important;
-            padding: 0 !important;
-          }
-          [data-radix-portal] [data-state] {
-            background: white !important;
-          }
-          .print-roster-section { break-inside: avoid-page; }
-        }
-      `}</style>
     </Dialog>
   );
 };
