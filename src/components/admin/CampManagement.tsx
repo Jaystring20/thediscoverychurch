@@ -894,34 +894,12 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Gender</TableHead>
-                    <TableHead>Campus</TableHead>
-                    <TableHead>Industry</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="w-20">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
+              {isMobile ? (
+                <div className="space-y-2">
                   {filtered.map((r) => (
-                    <TableRow key={r.id}>
-                      <TableCell className="font-medium">{r.name}</TableCell>
-                      <TableCell>{r.email}</TableCell>
-                      <TableCell>
-                        <Badge variant={r.gender === "male" ? "default" : "secondary"}>
-                          {r.gender}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>{r.campus_slug || "—"}</TableCell>
-                      <TableCell>{r.industry || "—"}</TableCell>
-                      <TableCell className="text-muted-foreground text-sm">
-                        {new Date(r.created_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
+                    <div key={r.id} className="rounded-lg border bg-card p-3 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium text-sm">{r.name}</span>
                         <div className="flex items-center gap-1">
                           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditDialog(r)}>
                             <Pencil className="h-3.5 w-3.5" />
@@ -930,18 +908,71 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                             <Trash2 className="h-3.5 w-3.5 text-destructive" />
                           </Button>
                         </div>
-                      </TableCell>
-                    </TableRow>
+                      </div>
+                      <p className="text-xs text-muted-foreground truncate">{r.email}</p>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <Badge variant={r.gender === "male" ? "default" : "secondary"} className="text-xs">
+                          {r.gender}
+                        </Badge>
+                        {r.campus_slug && <span className="text-xs text-muted-foreground">{r.campus_slug}</span>}
+                        {r.industry && <span className="text-xs text-muted-foreground">· {r.industry}</span>}
+                      </div>
+                    </div>
                   ))}
                   {filtered.length === 0 && (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                        No registrants found.
-                      </TableCell>
-                    </TableRow>
+                    <p className="text-center text-muted-foreground py-8">No registrants found.</p>
                   )}
-                </TableBody>
-              </Table>
+                </div>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Email</TableHead>
+                      <TableHead>Gender</TableHead>
+                      <TableHead>Campus</TableHead>
+                      <TableHead>Industry</TableHead>
+                      <TableHead>Date</TableHead>
+                      <TableHead className="w-20">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtered.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="font-medium">{r.name}</TableCell>
+                        <TableCell>{r.email}</TableCell>
+                        <TableCell>
+                          <Badge variant={r.gender === "male" ? "default" : "secondary"}>
+                            {r.gender}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>{r.campus_slug || "—"}</TableCell>
+                        <TableCell>{r.industry || "—"}</TableCell>
+                        <TableCell className="text-muted-foreground text-sm">
+                          {new Date(r.created_at).toLocaleDateString()}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => openEditDialog(r)}>
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setDeletingRegistrant({ id: r.id, name: r.name })}>
+                              <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                    {filtered.length === 0 && (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                          No registrants found.
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+              )}
             </div>
           </CardContent>
         </Card>
