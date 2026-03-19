@@ -1997,21 +1997,21 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {/* Stats */}
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="rounded-xl border p-4 bg-red-500/10 flex flex-col items-center gap-1">
-                      <Users className="h-5 w-5 text-red-500" />
-                      <span className="text-2xl font-bold">{notArrivedCount}</span>
-                      <span className="text-xs text-muted-foreground">Not Arrived</span>
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="rounded-xl border p-2 sm:p-4 bg-red-500/10 flex flex-col items-center gap-1">
+                      <Users className="h-4 w-4 sm:h-5 sm:w-5 text-red-500" />
+                      <span className="text-xl sm:text-2xl font-bold">{notArrivedCount}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground">Not Arrived</span>
                     </div>
-                    <div className="rounded-xl border p-4 bg-green-500/10 flex flex-col items-center gap-1">
-                      <Check className="h-5 w-5 text-green-600" />
-                      <span className="text-2xl font-bold">{checkedInCount}</span>
-                      <span className="text-xs text-muted-foreground">Checked In</span>
+                    <div className="rounded-xl border p-2 sm:p-4 bg-green-500/10 flex flex-col items-center gap-1">
+                      <Check className="h-4 w-4 sm:h-5 sm:w-5 text-green-600" />
+                      <span className="text-xl sm:text-2xl font-bold">{checkedInCount}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground">Checked In</span>
                     </div>
-                    <div className="rounded-xl border p-4 bg-blue-500/10 flex flex-col items-center gap-1">
-                      <DoorOpen className="h-5 w-5 text-blue-600" />
-                      <span className="text-2xl font-bold">{checkedOutCount}</span>
-                      <span className="text-xs text-muted-foreground">Checked Out</span>
+                    <div className="rounded-xl border p-2 sm:p-4 bg-blue-500/10 flex flex-col items-center gap-1">
+                      <DoorOpen className="h-4 w-4 sm:h-5 sm:w-5 text-blue-600" />
+                      <span className="text-xl sm:text-2xl font-bold">{checkedOutCount}</span>
+                      <span className="text-[10px] sm:text-xs text-muted-foreground">Checked Out</span>
                     </div>
                   </div>
 
