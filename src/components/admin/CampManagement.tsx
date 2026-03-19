@@ -883,7 +883,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </SelectContent>
               </Select>
               <Select value={filterIndustry} onValueChange={setFilterIndustry}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Industries</SelectItem>
                   {uniqueIndustries.map((ind) => <SelectItem key={ind} value={ind}>{ind}</SelectItem>)}
