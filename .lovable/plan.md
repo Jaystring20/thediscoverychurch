@@ -1,16 +1,41 @@
 
 
-## Fix: Leader Row Contrast in Room Roster
+## Fix: Room Roster Print/Download Not Working
 
 ### Problem
-The leader-highlighted rows use `bg-amber-50` (very light yellow) but the text inherits the dark theme's white/light text color. This makes leader names invisible — white text on a near-white background. The Crown/Leader badge also uses `text-amber-700` which may not show well.
+The current approach uses `window.print()` which relies on CSS `@media print` rules to hide everything except the dialog content. This is fragile — the Radix dialog overlay, positioning, and z-index all interfere with the browser's print rendering. The dialog content often doesn't render correctly in the print preview, or the overlay blocks it entirely.
 
-### Solution — `PrintableRoomRoster.tsx`
+### Solution
+Instead of trying to print from inside a dialog, generate a dedicated print-friendly page in a new window with the roster content rendered as plain HTML — no dialog, no overlay, no Radix portal issues.
 
-1. **Leader row**: Change `bg-amber-50` to `bg-amber-500/15` (works in both dark and light themes) and add explicit dark-safe text with `text-foreground`
-2. **Leader badge**: Change `text-amber-700` to `text-amber-500` for better visibility in dark mode, keep `print:text-black` for print
-3. **Leader name**: Add bold styling to make the leader stand out further
+### Changes — `PrintableRoomRoster.tsx`
+
+1. **Replace `window.print()`** with a function that:
+   - Opens a new browser window
+   - Writes a complete standalone HTML document with the roster tables
+   - Calls `window.print()` on that new window
+   - This lets the browser's "Save as PDF" work reliably
+
+2. **Remove the `<style>` block** with `@media print` hacks — no longer needed
+
+3. **Keep the dialog as-is** for on-screen preview — the Print button just triggers the new-window approach
+
+### Technical Approach
+```tsx
+const handlePrint = () => {
+  const printWindow = window.open('', '_blank');
+  if (!printWindow) return;
+  
+  // Build HTML string with inline styles for the roster tables
+  // Write to new window, then call print()
+  printWindow.document.write(htmlContent);
+  printWindow.document.close();
+  printWindow.print();
+};
+```
+
+The HTML content will be built from the same `dormRooms`, `dormAssignments`, and `registrants` data, rendered as a plain HTML table with inline CSS — guaranteed to work with browser print/save-as-PDF.
 
 ### File
-`src/components/admin/PrintableRoomRoster.tsx` — ~3 line changes on the leader row classes and badge classes.
+`src/components/admin/PrintableRoomRoster.tsx` — rewrite `handlePrint` function, remove `@media print` style block.
 
