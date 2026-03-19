@@ -27,6 +27,7 @@ interface LookupResult {
   activityTeam: { name: string; teammates: string[] } | null;
   industryPeers: string[];
   leaderOfRoom: { id: string; name: string } | null;
+  checkinStatus: "not_arrived" | "checked_in" | "checked_out";
 }
 
 export const CamperLookup = () => {
