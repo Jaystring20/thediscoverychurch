@@ -109,6 +109,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   };
   const [tourRestart, setTourRestart] = useState(0);
   const [activeTab, setActiveTab] = useState("registrants");
+  const [checkins, setCheckins] = useState<{ id: string; registrant_id: string; checked_in_at: string | null; checked_out_at: string | null }[]>([]);
+  const [checkinSearch, setCheckinSearch] = useState("");
+  const [checkinFilter, setCheckinFilter] = useState("all");
+  const [isBulkCheckingIn, setIsBulkCheckingIn] = useState(false);
   const [registrants, setRegistrants] = useState<Registrant[]>([]);
   const [dormRooms, setDormRooms] = useState<DormRoom[]>([]);
   const [activityTeams, setActivityTeams] = useState<ActivityTeam[]>([]);
