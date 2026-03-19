@@ -1061,8 +1061,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             );
 
             const totalCampers = registrants.length;
-            const totalMale = registrants.filter((r) => r.gender === "male").length;
-            const totalFemale = registrants.filter((r) => r.gender === "female").length;
+            const totalMale = registrants.filter((r) => r.gender === "male" && !pastorateAssignmentIds.has(r.id)).length;
+            const totalFemale = registrants.filter((r) => r.gender === "female" && !pastorateAssignmentIds.has(r.id)).length;
             const pastorateCount = pastorateAssignmentIds.size;
             const regularCampers = totalCampers - pastorateCount;
             const totalRooms = dormRooms.length;
