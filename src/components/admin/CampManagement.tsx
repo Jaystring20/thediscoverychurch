@@ -814,8 +814,8 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
     <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
       <div className="flex items-center gap-2">
-        <TabsList className="grid w-full max-w-3xl grid-cols-5">
-          <TabsTrigger ref={registrantsTabRef} value="registrants" className="gap-1.5">
+        <TabsList className="flex w-full max-w-3xl overflow-x-auto [&>*]:shrink-0">
+          <TabsTrigger ref={registrantsTabRef} value="registrants" className="gap-1.5 px-3">
             <Users className="h-4 w-4" />
             <span className="hidden sm:inline">Registrants</span>
           </TabsTrigger>
