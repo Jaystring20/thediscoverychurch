@@ -876,7 +876,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </SelectContent>
               </Select>
               <Select value={filterCampus} onValueChange={setFilterCampus}>
-                <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full sm:w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Campuses</SelectItem>
                   {uniqueCampuses.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
