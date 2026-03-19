@@ -96,6 +96,7 @@ interface PendingCoordinator {
 }
 
 export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
+  const isMobile = useIsMobile();
   const { user } = useAuth();
   // Tab refs for tour anchoring
   const registrantsTabRef = useRef<HTMLButtonElement>(null);
