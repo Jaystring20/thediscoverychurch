@@ -858,7 +858,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
               </Button>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
-              <div className="relative w-60">
+              <div className="relative w-full sm:w-60">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Search by name, email, phone..."
