@@ -1863,6 +1863,48 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             }
           };
 
+          const renderMobileCard = (r: Registrant) => {
+            const status = getStatus(r.id);
+            return (
+              <div key={r.id} className="rounded-lg border bg-card p-3 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-sm">{r.name}</span>
+                  <Badge variant="outline" className={r.gender === "male" ? "border-blue-300 text-blue-700" : "border-pink-300 text-pink-700"}>
+                    {r.gender === "male" ? "M" : "F"}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs text-muted-foreground">{getRoomName(r.id)}</span>
+                  {status === "not_arrived" && <Badge variant="destructive" className="text-xs">Not Arrived</Badge>}
+                  {status === "checked_in" && <Badge className="bg-green-600 text-white text-xs">Checked In</Badge>}
+                  {status === "checked_out" && <Badge variant="secondary" className="text-xs">Checked Out</Badge>}
+                </div>
+                <div className="flex gap-1.5 pt-1">
+                  {status === "not_arrived" && (
+                    <Button size="sm" variant="default" className="gap-1 h-7 text-xs flex-1" onClick={() => handleCheckIn(r.id)}>
+                      <Check className="h-3 w-3" /> Check In
+                    </Button>
+                  )}
+                  {status === "checked_in" && (
+                    <>
+                      <Button size="sm" variant="outline" className="gap-1 h-7 text-xs flex-1" onClick={() => handleCheckOut(r.id)}>
+                        <DoorOpen className="h-3 w-3" /> Check Out
+                      </Button>
+                      <Button size="sm" variant="ghost" className="gap-1 h-7 text-xs" onClick={() => handleUndoCheckIn(r.id)}>
+                        <X className="h-3 w-3" /> Undo
+                      </Button>
+                    </>
+                  )}
+                  {status === "checked_out" && (
+                    <Button size="sm" variant="ghost" className="gap-1 h-7 text-xs" onClick={() => handleUndoCheckIn(r.id)}>
+                      <X className="h-3 w-3" /> Reset
+                    </Button>
+                  )}
+                </div>
+              </div>
+            );
+          };
+
           const renderRow = (r: Registrant) => {
             const status = getStatus(r.id);
             return (
@@ -1875,15 +1917,9 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </TableCell>
                 <TableCell className="text-sm">{getRoomName(r.id)}</TableCell>
                 <TableCell>
-                  {status === "not_arrived" && (
-                    <Badge variant="destructive" className="text-xs">Not Arrived</Badge>
-                  )}
-                  {status === "checked_in" && (
-                    <Badge className="bg-green-600 text-white text-xs">Checked In</Badge>
-                  )}
-                  {status === "checked_out" && (
-                    <Badge variant="secondary" className="text-xs">Checked Out</Badge>
-                  )}
+                  {status === "not_arrived" && <Badge variant="destructive" className="text-xs">Not Arrived</Badge>}
+                  {status === "checked_in" && <Badge className="bg-green-600 text-white text-xs">Checked In</Badge>}
+                  {status === "checked_out" && <Badge variant="secondary" className="text-xs">Checked Out</Badge>}
                 </TableCell>
                 <TableCell className="text-right">
                   <div className="flex gap-1 justify-end">
@@ -1914,30 +1950,40 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           };
 
           const renderTable = (campers: typeof registrants, emptyMsg: string) => (
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Gender</TableHead>
-                    <TableHead>Room</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {campers.length === 0 ? (
+            isMobile ? (
+              <div className="space-y-2">
+                {campers.length === 0 ? (
+                  <p className="text-center text-muted-foreground py-8">{emptyMsg}</p>
+                ) : (
+                  campers.map(renderMobileCard)
+                )}
+              </div>
+            ) : (
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                        {emptyMsg}
-                      </TableCell>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Gender</TableHead>
+                      <TableHead>Room</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Action</TableHead>
                     </TableRow>
-                  ) : (
-                    campers.map(renderRow)
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {campers.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                          {emptyMsg}
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      campers.map(renderRow)
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
+            )
           );
 
           return (
