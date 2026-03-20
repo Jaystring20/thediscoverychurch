@@ -167,6 +167,48 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", gender: "", campus_slug: "", industry: "", expectations: "" });
   const [isDeletingReg, setIsDeletingReg] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  // Add registrant form
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [addForm, setAddForm] = useState({ name: "", email: "", phone: "", gender: "female", campus_slug: "", industry: "" });
+  const [isAddingReg, setIsAddingReg] = useState(false);
+
+  const campusBranches = [
+    { slug: "ago-iwoye", name: "Ago-Iwoye", branch_id: "6cc4265c-794d-463d-af09-ffdb01039d30" },
+    { slug: "bodija", name: "Bodija", branch_id: "3884387f-01b4-4d8b-80fa-ac705df04ec4" },
+    { slug: "ekiti", name: "Ekiti", branch_id: "9f07898c-61cb-481b-a210-4e213c30cbb2" },
+    { slug: "lagos", name: "Lagos", branch_id: "cc0392f7-112d-48c1-9d56-3c0816b4d828" },
+    { slug: "ring-road", name: "Ring Road", branch_id: "61911b4e-2081-483d-909b-12a1f9c94042" },
+    { slug: "ui", name: "UI (University of Ibadan)", branch_id: "e37b7481-6521-4c18-88da-638c37734359" },
+  ];
+
+  const handleAddRegistrant = async () => {
+    if (!addForm.name.trim() || !addForm.email.trim() || !addForm.gender) {
+      toast({ title: "Please fill in name, email, and gender", variant: "destructive" });
+      return;
+    }
+    setIsAddingReg(true);
+    try {
+      const campus = campusBranches.find(c => c.slug === addForm.campus_slug);
+      const { error } = await supabase.from("camp_registrants" as any).insert({
+        name: addForm.name.trim(),
+        email: addForm.email.trim().toLowerCase(),
+        phone: addForm.phone.trim() || null,
+        gender: addForm.gender,
+        campus_slug: addForm.campus_slug || null,
+        branch_id: campus?.branch_id || null,
+        industry: addForm.industry.trim() || null,
+      } as any);
+      if (error) throw error;
+      toast({ title: `${addForm.name.trim()} registered! ✅` });
+      setAddForm({ name: "", email: "", phone: "", gender: "female", campus_slug: "", industry: "" });
+      setShowAddForm(false);
+      await fetchAll();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsAddingReg(false);
+    }
+  };
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -854,10 +896,64 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           <CardHeader>
             <div className="flex items-center justify-between flex-wrap gap-3">
               <CardTitle>Camp Registrants ({registrants.length})</CardTitle>
-              <Button onClick={exportCSV} variant="outline" size="sm" className="gap-2">
-                <Download className="h-4 w-4" /> Export CSV
-              </Button>
+              <div className="flex gap-2">
+                <Button onClick={() => setShowAddForm(!showAddForm)} variant={showAddForm ? "secondary" : "default"} size="sm" className="gap-2">
+                  <UserPlus className="h-4 w-4" /> {showAddForm ? "Cancel" : "Add Registrant"}
+                </Button>
+                <Button onClick={exportCSV} variant="outline" size="sm" className="gap-2">
+                  <Download className="h-4 w-4" /> Export CSV
+                </Button>
+              </div>
             </div>
+
+            {showAddForm && (
+              <Card className="mt-3 border-dashed border-2 border-primary/30 bg-primary/5">
+                <CardContent className="pt-4 pb-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div>
+                      <Label className="text-xs">Name *</Label>
+                      <Input placeholder="Full name" value={addForm.name} onChange={e => setAddForm(f => ({ ...f, name: e.target.value }))} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Email *</Label>
+                      <Input type="email" placeholder="Email" value={addForm.email} onChange={e => setAddForm(f => ({ ...f, email: e.target.value }))} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Phone</Label>
+                      <Input placeholder="Phone number" value={addForm.phone} onChange={e => setAddForm(f => ({ ...f, phone: e.target.value }))} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Gender *</Label>
+                      <Select value={addForm.gender} onValueChange={v => setAddForm(f => ({ ...f, gender: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="male">Male</SelectItem>
+                          <SelectItem value="female">Female</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Campus</Label>
+                      <Select value={addForm.campus_slug} onValueChange={v => setAddForm(f => ({ ...f, campus_slug: v }))}>
+                        <SelectTrigger><SelectValue placeholder="Select campus" /></SelectTrigger>
+                        <SelectContent>
+                          {campusBranches.map(c => <SelectItem key={c.slug} value={c.slug}>{c.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Industry</Label>
+                      <Input placeholder="e.g. Healthcare" value={addForm.industry} onChange={e => setAddForm(f => ({ ...f, industry: e.target.value }))} />
+                    </div>
+                  </div>
+                  <Button onClick={handleAddRegistrant} disabled={isAddingReg} className="mt-3 gap-2" size="sm">
+                    {isAddingReg ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                    Register Camper
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
             <div className="flex flex-wrap gap-2 mt-3">
               <div className="relative w-full sm:w-60">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
