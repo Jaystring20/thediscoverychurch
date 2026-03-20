@@ -430,9 +430,10 @@ const CampMeeting = () => {
                 <Button
                   size="lg"
                   className="text-lg px-8 gap-2"
-                  onClick={() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth" })}
+                  disabled
+                  variant="secondary"
                 >
-                  Register Now <ChevronDown className="h-5 w-5" />
+                  Registration Closed
                 </Button>
               </motion.div>
             </motion.div>
@@ -714,10 +715,10 @@ const CampMeeting = () => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
-            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Register</span>
-            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Register for Camp</h2>
+            <span className="text-primary font-semibold text-sm uppercase tracking-wider">Registration</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold mt-2">Registration Closed</h2>
             <p className="text-muted-foreground mt-3 max-w-xl mx-auto">
-              Fill out the form below to complete your registration. You'll receive your dorm room and activity team assignment instantly.
+              Camp registration is now closed. If you've already registered, use the lookup tool below to check your assignments.
             </p>
           </motion.div>
 
@@ -771,9 +772,10 @@ const CampMeeting = () => {
             <Button
               size="lg"
               className="text-lg px-8 gap-2"
-              onClick={() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth" })}
+              disabled
+              variant="secondary"
             >
-              Register Now <ChevronDown className="h-5 w-5" />
+              Registration Closed
             </Button>
           </motion.div>
         </div>
