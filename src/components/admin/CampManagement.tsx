@@ -167,6 +167,48 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", gender: "", campus_slug: "", industry: "", expectations: "" });
   const [isDeletingReg, setIsDeletingReg] = useState(false);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
+  // Add registrant form
+  const [showAddForm, setShowAddForm] = useState(false);
+  const [addForm, setAddForm] = useState({ name: "", email: "", phone: "", gender: "female", campus_slug: "", industry: "" });
+  const [isAddingReg, setIsAddingReg] = useState(false);
+
+  const campusBranches = [
+    { slug: "ago-iwoye", name: "Ago-Iwoye", branch_id: "6cc4265c-794d-463d-af09-ffdb01039d30" },
+    { slug: "bodija", name: "Bodija", branch_id: "3884387f-01b4-4d8b-80fa-ac705df04ec4" },
+    { slug: "ekiti", name: "Ekiti", branch_id: "9f07898c-61cb-481b-a210-4e213c30cbb2" },
+    { slug: "lagos", name: "Lagos", branch_id: "cc0392f7-112d-48c1-9d56-3c0816b4d828" },
+    { slug: "ring-road", name: "Ring Road", branch_id: "61911b4e-2081-483d-909b-12a1f9c94042" },
+    { slug: "ui", name: "UI (University of Ibadan)", branch_id: "e37b7481-6521-4c18-88da-638c37734359" },
+  ];
+
+  const handleAddRegistrant = async () => {
+    if (!addForm.name.trim() || !addForm.email.trim() || !addForm.gender) {
+      toast({ title: "Please fill in name, email, and gender", variant: "destructive" });
+      return;
+    }
+    setIsAddingReg(true);
+    try {
+      const campus = campusBranches.find(c => c.slug === addForm.campus_slug);
+      const { error } = await supabase.from("camp_registrants" as any).insert({
+        name: addForm.name.trim(),
+        email: addForm.email.trim().toLowerCase(),
+        phone: addForm.phone.trim() || null,
+        gender: addForm.gender,
+        campus_slug: addForm.campus_slug || null,
+        branch_id: campus?.branch_id || null,
+        industry: addForm.industry.trim() || null,
+      } as any);
+      if (error) throw error;
+      toast({ title: `${addForm.name.trim()} registered! ✅` });
+      setAddForm({ name: "", email: "", phone: "", gender: "female", campus_slug: "", industry: "" });
+      setShowAddForm(false);
+      await fetchAll();
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    } finally {
+      setIsAddingReg(false);
+    }
+  };
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
