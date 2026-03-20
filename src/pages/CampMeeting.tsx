@@ -772,9 +772,10 @@ const CampMeeting = () => {
             <Button
               size="lg"
               className="text-lg px-8 gap-2"
-              onClick={() => document.getElementById("register")?.scrollIntoView({ behavior: "smooth" })}
+              disabled
+              variant="secondary"
             >
-              Register Now <ChevronDown className="h-5 w-5" />
+              Registration Closed
             </Button>
           </motion.div>
         </div>
