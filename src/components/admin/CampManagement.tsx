@@ -896,10 +896,64 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           <CardHeader>
             <div className="flex items-center justify-between flex-wrap gap-3">
               <CardTitle>Camp Registrants ({registrants.length})</CardTitle>
-              <Button onClick={exportCSV} variant="outline" size="sm" className="gap-2">
-                <Download className="h-4 w-4" /> Export CSV
-              </Button>
+              <div className="flex gap-2">
+                <Button onClick={() => setShowAddForm(!showAddForm)} variant={showAddForm ? "secondary" : "default"} size="sm" className="gap-2">
+                  <UserPlus className="h-4 w-4" /> {showAddForm ? "Cancel" : "Add Registrant"}
+                </Button>
+                <Button onClick={exportCSV} variant="outline" size="sm" className="gap-2">
+                  <Download className="h-4 w-4" /> Export CSV
+                </Button>
+              </div>
             </div>
+
+            {showAddForm && (
+              <Card className="mt-3 border-dashed border-2 border-primary/30 bg-primary/5">
+                <CardContent className="pt-4 pb-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div>
+                      <Label className="text-xs">Name *</Label>
+                      <Input placeholder="Full name" value={addForm.name} onChange={e => setAddForm(f => ({ ...f, name: e.target.value }))} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Email *</Label>
+                      <Input type="email" placeholder="Email" value={addForm.email} onChange={e => setAddForm(f => ({ ...f, email: e.target.value }))} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Phone</Label>
+                      <Input placeholder="Phone number" value={addForm.phone} onChange={e => setAddForm(f => ({ ...f, phone: e.target.value }))} />
+                    </div>
+                    <div>
+                      <Label className="text-xs">Gender *</Label>
+                      <Select value={addForm.gender} onValueChange={v => setAddForm(f => ({ ...f, gender: v }))}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="male">Male</SelectItem>
+                          <SelectItem value="female">Female</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Campus</Label>
+                      <Select value={addForm.campus_slug} onValueChange={v => setAddForm(f => ({ ...f, campus_slug: v }))}>
+                        <SelectTrigger><SelectValue placeholder="Select campus" /></SelectTrigger>
+                        <SelectContent>
+                          {campusBranches.map(c => <SelectItem key={c.slug} value={c.slug}>{c.name}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label className="text-xs">Industry</Label>
+                      <Input placeholder="e.g. Healthcare" value={addForm.industry} onChange={e => setAddForm(f => ({ ...f, industry: e.target.value }))} />
+                    </div>
+                  </div>
+                  <Button onClick={handleAddRegistrant} disabled={isAddingReg} className="mt-3 gap-2" size="sm">
+                    {isAddingReg ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                    Register Camper
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
+
             <div className="flex flex-wrap gap-2 mt-3">
               <div className="relative w-full sm:w-60">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
