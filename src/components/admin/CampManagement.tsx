@@ -1746,15 +1746,24 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                   <Button variant="outline" size="sm" className="gap-2" onClick={() => {
                     const printWindow = window.open('', '_blank');
                     if (!printWindow) return;
+                    const pastorateIds = new Set(
+                      dormAssignments
+                        .filter((a) => dormRooms.find((r) => r.id === a.room_id)?.is_reserved)
+                        .map((a) => a.registrant_id)
+                    );
                     const teamsHtml = activityTeams.map((team) => {
                       const assigned = activityAssignments.filter((a) => a.team_id === team.id);
                       const males = assigned.filter((a) => registrants.find((r) => r.id === a.registrant_id)?.gender === "male").length;
                       const females = assigned.length - males;
                       const rows = assigned.map((a, i) => {
                         const reg = registrants.find((r) => r.id === a.registrant_id);
-                        return `<tr><td style="padding:6px 10px;border:1px solid #ddd;text-align:center;">${i + 1}</td><td style="padding:6px 10px;border:1px solid #ddd;">${reg?.name || "Unknown"}</td><td style="padding:6px 10px;border:1px solid #ddd;">${reg?.gender === "male" ? "M" : "F"}</td><td style="padding:6px 10px;border:1px solid #ddd;">${reg?.campus_slug ? reg.campus_slug.replace(/-/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()) : "—"}</td></tr>`;
+                        const isPastor = reg ? pastorateIds.has(reg.id) : false;
+                        const rowBg = isPastor ? 'background:#fef3c7;' : '';
+                        const nameBold = isPastor ? 'font-weight:700;' : '';
+                        const roleCell = isPastor ? '<span style="font-weight:700;">👑 Pastor</span>' : '';
+                        return `<tr style="${rowBg}"><td style="padding:6px 10px;border:1px solid #ddd;text-align:center;">${i + 1}</td><td style="padding:6px 10px;border:1px solid #ddd;${nameBold}">${reg?.name || "Unknown"}</td><td style="padding:6px 10px;border:1px solid #ddd;">${reg?.gender === "male" ? "M" : "F"}</td><td style="padding:6px 10px;border:1px solid #ddd;">${reg?.campus_slug ? reg.campus_slug.replace(/-/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase()) : "—"}</td><td style="padding:6px 10px;border:1px solid #ddd;">${roleCell}</td></tr>`;
                       }).join("");
-                      return `<div style="page-break-inside:avoid;margin-bottom:24px;"><h2 style="margin:0 0 8px;font-size:16px;background:#f5f5f5;padding:8px 12px;border-radius:6px;">${team.name} <span style="font-weight:normal;color:#666;">(${assigned.length} members — ${males}M / ${females}F)</span></h2><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#f9f9f9;"><th style="padding:6px 10px;border:1px solid #ddd;width:40px;">#</th><th style="padding:6px 10px;border:1px solid #ddd;text-align:left;">Name</th><th style="padding:6px 10px;border:1px solid #ddd;width:40px;">G</th><th style="padding:6px 10px;border:1px solid #ddd;width:120px;">Campus</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+                      return `<div style="page-break-inside:avoid;margin-bottom:24px;"><h2 style="margin:0 0 8px;font-size:16px;background:#f5f5f5;padding:8px 12px;border-radius:6px;">${team.name} <span style="font-weight:normal;color:#666;">(${assigned.length} members — ${males}M / ${females}F)</span></h2><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr style="background:#f9f9f9;"><th style="padding:6px 10px;border:1px solid #ddd;width:40px;">#</th><th style="padding:6px 10px;border:1px solid #ddd;text-align:left;">Name</th><th style="padding:6px 10px;border:1px solid #ddd;width:40px;">G</th><th style="padding:6px 10px;border:1px solid #ddd;width:120px;">Campus</th><th style="padding:6px 10px;border:1px solid #ddd;width:90px;">Role</th></tr></thead><tbody>${rows}</tbody></table></div>`;
                     }).join("");
                     printWindow.document.write(`<!DOCTYPE html><html><head><title>Activity Teams Roster</title><style>@media print{body{margin:0;padding:16px;}}</style></head><body style="font-family:system-ui,-apple-system,sans-serif;padding:24px;max-width:800px;margin:0 auto;"><h1 style="text-align:center;font-size:20px;margin-bottom:4px;">ADVANCE Camp Meeting 2026</h1><p style="text-align:center;color:#666;margin:0 0 20px;">Activity Teams Roster</p>${teamsHtml}</body></html>`);
                     printWindow.document.close();
