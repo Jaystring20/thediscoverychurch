@@ -39,6 +39,7 @@ export const CamperLookup = () => {
   // Profile completion state
   const [isCompleting, setIsCompleting] = useState(false);
   const [completionIndustry, setCompletionIndustry] = useState("");
+  const [completionCustomIndustry, setCompletionCustomIndustry] = useState("");
   const [completionPhone, setCompletionPhone] = useState("");
   const [isSubmittingCompletion, setIsSubmittingCompletion] = useState(false);
 
