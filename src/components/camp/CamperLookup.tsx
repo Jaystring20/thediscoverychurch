@@ -403,6 +403,7 @@ export const CamperLookup = () => {
                     <Button variant="outline" className="w-full gap-2" onClick={() => {
                       setIsCompleting(true);
                       setCompletionIndustry("");
+                      setCompletionCustomIndustry("");
                       setCompletionPhone(result.registrant.phone || "");
                     }}>
                       <UserPen className="h-4 w-4" />
@@ -410,17 +411,30 @@ export const CamperLookup = () => {
                     </Button>
                   ) : (
                     <div className="space-y-3">
-                      {!result.registrant.industry && (
+                      {(!result.registrant.industry || result.registrant.industry === "Other") && (
                         <div>
                           <label className="text-sm font-medium mb-1.5 block">Industry / Niche</label>
-                          <Select value={completionIndustry} onValueChange={setCompletionIndustry}>
+                          <Select value={completionIndustry} onValueChange={(val) => {
+                            setCompletionIndustry(val);
+                            if (val !== "__custom__") setCompletionCustomIndustry("");
+                          }}>
                             <SelectTrigger><SelectValue placeholder="Select your industry" /></SelectTrigger>
                             <SelectContent>
-                              {INDUSTRIES.map((ind) => (
+                              {INDUSTRIES.filter(i => i !== "Other").map((ind) => (
                                 <SelectItem key={ind} value={ind}>{ind}</SelectItem>
                               ))}
+                              <SelectItem value="__custom__">Type my own...</SelectItem>
                             </SelectContent>
                           </Select>
+                          {completionIndustry === "__custom__" && (
+                            <Input
+                              className="mt-2"
+                              placeholder="e.g. Medical Practitioner, Hospitality..."
+                              value={completionCustomIndustry}
+                              onChange={(e) => setCompletionCustomIndustry(e.target.value)}
+                              maxLength={100}
+                            />
+                          )}
                         </div>
                       )}
                       {!result.registrant.phone && (
