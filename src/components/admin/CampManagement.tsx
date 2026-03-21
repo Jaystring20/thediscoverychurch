@@ -1895,8 +1895,59 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                 </Card>
               )}
               <Card>
-                <CardHeader>
+                <CardHeader className="flex flex-row items-center justify-between">
                   <CardTitle>Industry / Niche Groups</CardTitle>
+                  <Button size="sm" className="gap-1.5" onClick={() => {
+                    const printWindow = window.open('', '_blank');
+                    if (!printWindow) return;
+                    const groupRows = uniqueIndustries.sort().map((ind) => {
+                      const members = registrants.filter((r) => r.industry === ind);
+                      const memberRows = members.map((m, idx) =>
+                        `<tr>
+                          <td style="padding:3px 8px;border:1px solid #ddd;">${idx + 1}</td>
+                          <td style="padding:3px 8px;border:1px solid #ddd;font-weight:600;">${m.name}</td>
+                          <td style="padding:3px 8px;border:1px solid #ddd;">${m.campus_slug || '—'}</td>
+                          <td style="padding:3px 8px;border:1px solid #ddd;">${m.phone || '—'}</td>
+                          <td style="padding:3px 8px;border:1px solid #ddd;">${m.email}</td>
+                        </tr>`
+                      ).join('');
+                      return `<div style="margin-bottom:16px;page-break-inside:avoid;">
+                        <div style="background:#f3f4f6;padding:4px 8px;border:1px solid #ccc;border-bottom:none;display:flex;justify-content:space-between;">
+                          <span style="font-weight:700;font-size:13px;">💼 ${ind}</span>
+                          <span style="font-size:11px;color:#666;">${members.length} members</span>
+                        </div>
+                        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+                          <thead><tr style="background:#f9fafb;">
+                            <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:5%;">#</th>
+                            <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:30%;">Name</th>
+                            <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:18%;">Campus</th>
+                            <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:18%;">Phone</th>
+                            <th style="text-align:left;padding:3px 8px;border:1px solid #ccc;width:29%;">Email</th>
+                          </tr></thead>
+                          <tbody>${memberRows}</tbody>
+                        </table>
+                      </div>`;
+                    }).join('');
+                    const totalAssigned = registrants.filter(r => r.industry && r.industry !== 'Other' && r.industry.trim() !== '').length;
+                    const htmlContent = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Industry Groups Roster</title>
+                      <style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;margin:20px;color:#111}@media print{body{margin:0}}@page{margin:15mm}</style>
+                    </head><body>
+                      <div style="text-align:center;margin-bottom:16px;">
+                        <h1 style="font-size:20px;margin:0;">Camp Meeting — Industry & Niche Groups</h1>
+                        <p style="font-size:13px;color:#666;margin:4px 0;">Printed ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</p>
+                      </div>
+                      <div style="font-size:13px;color:#666;margin-bottom:16px;">
+                        Total industries: ${uniqueIndustries.length} &nbsp;|&nbsp; Assigned: ${totalAssigned} &nbsp;|&nbsp; Total registrants: ${registrants.length}
+                      </div>
+                      ${groupRows}
+                    </body></html>`;
+                    printWindow.document.write(htmlContent);
+                    printWindow.document.close();
+                    printWindow.focus();
+                    printWindow.print();
+                  }}>
+                    <Printer className="h-4 w-4" /> Print
+                  </Button>
                 </CardHeader>
                 <CardContent>
                   {uniqueIndustries.length > 0 ? (
