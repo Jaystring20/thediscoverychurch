@@ -1,42 +1,27 @@
 
 
-## Spread 7 Pastors Across 7 Teams
+## Highlight Pastors in Activity Teams Print Roster
 
-### Current State
-All 7 teams have 13 members each. The pastors are distributed as follows:
+### Problem
+The printed Activity Teams roster doesn't identify which members are pastors/pastorate. All members look the same in the table.
 
-| Pastor | Current Team |
-|--------|-------------|
-| Elijah Samuel | ESTHER |
-| Atiku Samuel Imisioluwa | ESTHER |
-| Fajinmi Adeyinka Olugbenga | JOSHUA |
-| Oluwaseyi Akinbile | ISAAC |
-| Oluwaseyi Jibodu | DEBORAH |
-| Sam Ayo-Oyebamiji | RUTH |
-| Temitope Adekanmi | NEHEMIAH |
+### Solution
+In the `handlePrint` function inside `CampManagement.tsx` (lines 1745-1762), add pastor identification:
 
-**Problem**: ESTHER has 2 pastors, CALEB has 0.
+1. **Determine pastorate members** — Build a Set of registrant IDs who are assigned to reserved rooms (`is_reserved = true` in `camp_dorm_rooms`), using the same logic already used elsewhere in the file.
 
-### Action
-Only **one move** needed:
-- **Move Atiku Samuel Imisioluwa** from TEAM ESTHER → TEAM CALEB
+2. **Highlight pastor rows** — For each row in the printed table:
+   - If the registrant is in the pastorate Set, give the row a light amber/gold background (`#fef3c7`)
+   - Bold the pastor's name
+   - Add a "👑 Pastor" badge in a new "Role" column
 
-```sql
-UPDATE camp_activity_assignments 
-SET team_id = '675d8d34-1040-4cfc-a883-80c9d1fbde6a'  -- CALEB
-WHERE id = '25539f93-5b48-4070-a47a-9e8787222e00';     -- Atiku's assignment
-```
+3. **Add a Role column** to the table header (after Campus)
 
-### Result — One Pastor Per Team
-| Team | Pastor |
-|------|--------|
-| CALEB | Atiku Samuel Imisioluwa |
-| DEBORAH | Oluwaseyi Jibodu |
-| ESTHER | Elijah Samuel |
-| ISAAC | Oluwaseyi Akinbile |
-| JOSHUA | Fajinmi Adeyinka Olugbenga |
-| NEHEMIAH | Temitope Adekanmi |
-| RUTH | Sam Ayo-Oyebamiji |
+### File
+`src/components/admin/CampManagement.tsx` — modify the print handler (lines 1749-1757) to:
+- Build `pastorateIds` Set from `dormRooms` + `dormAssignments` (same pattern as line 1879)
+- Add Role column to thead
+- Conditionally style pastor rows with background highlight and badge
 
-No code changes needed — single data UPDATE operation.
+Single file, ~15 lines changed in the print HTML builder.
 
