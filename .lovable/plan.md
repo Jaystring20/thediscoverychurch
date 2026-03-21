@@ -1,42 +1,42 @@
 
 
-## Add Ruth Adeoye as New Camp Registrant + Assign to HOUSE OF SARAH
+## Spread 7 Pastors Across 7 Teams
 
-### What happened
-The previous action only moved the existing registrant **Akinpelu Olumayowa** (who already had the email mayokins@hotmail.com) to HOUSE OF SARAH. Ruth Adeoye was never inserted as a new registrant. The count remains at 88.
+### Current State
+All 7 teams have 13 members each. The pastors are distributed as follows:
 
-### What needs to happen
-Two data operations using the insert tool (no schema changes needed):
+| Pastor | Current Team |
+|--------|-------------|
+| Elijah Samuel | ESTHER |
+| Atiku Samuel Imisioluwa | ESTHER |
+| Fajinmi Adeyinka Olugbenga | JOSHUA |
+| Oluwaseyi Akinbile | ISAAC |
+| Oluwaseyi Jibodu | DEBORAH |
+| Sam Ayo-Oyebamiji | RUTH |
+| Temitope Adekanmi | NEHEMIAH |
 
-**Step 1 — Insert Ruth Adeoye into `camp_registrants`**
+**Problem**: ESTHER has 2 pastors, CALEB has 0.
+
+### Action
+Only **one move** needed:
+- **Move Atiku Samuel Imisioluwa** from TEAM ESTHER → TEAM CALEB
+
 ```sql
-INSERT INTO camp_registrants (name, email, phone, gender, campus_slug, branch_id)
-VALUES ('Ruth Adeoye', 'mayokins@hotmail.com', NULL, 'female', 'ring-road', '61911b4e-2081-483d-909b-12a1f9c94042')
-RETURNING id;
-```
-This brings the count from 88 → 89.
-
-**Step 2 — Assign her to HOUSE OF SARAH**
-Using the returned ID from Step 1:
-```sql
-INSERT INTO camp_dorm_assignments (registrant_id, room_id)
-VALUES ('<ruth_id>', '21c0f388-3654-47ca-a3d1-3668c7e5b7c6');
-```
-
-HOUSE OF SARAH currently has 3 of 4 spots filled — Ruth will take the 4th.
-
-### Also: Revert Akinpelu Olumayowa
-Since the previous move was a mistake (we moved Akinpelu instead of adding Ruth), we should move Akinpelu Olumayowa back to RSVP RING-ROAD:
-```sql
-UPDATE camp_dorm_assignments 
-SET room_id = '45bcaf6d-d966-48fd-beb0-3d04342798bc'
-WHERE id = '843cae97-2158-4aba-aac3-a3bda1de5a3d';
+UPDATE camp_activity_assignments 
+SET team_id = '675d8d34-1040-4cfc-a883-80c9d1fbde6a'  -- CALEB
+WHERE id = '25539f93-5b48-4070-a47a-9e8787222e00';     -- Atiku's assignment
 ```
 
-### Summary of changes
-1. Revert Akinpelu Olumayowa back to RSVP RING-ROAD
-2. Insert Ruth Adeoye as new female registrant (Ring Road branch)
-3. Assign Ruth to HOUSE OF SARAH (spot 4 of 4)
+### Result — One Pastor Per Team
+| Team | Pastor |
+|------|--------|
+| CALEB | Atiku Samuel Imisioluwa |
+| DEBORAH | Oluwaseyi Jibodu |
+| ESTHER | Elijah Samuel |
+| ISAAC | Oluwaseyi Akinbile |
+| JOSHUA | Fajinmi Adeyinka Olugbenga |
+| NEHEMIAH | Temitope Adekanmi |
+| RUTH | Sam Ayo-Oyebamiji |
 
-No code or schema changes needed — data operations only.
+No code changes needed — single data UPDATE operation.
 
