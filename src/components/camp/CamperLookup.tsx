@@ -192,7 +192,10 @@ export const CamperLookup = () => {
     if (!result) return;
 
     const updates: Record<string, any> = {};
-    if (!result.registrant.industry && completionIndustry) updates.industry = completionIndustry;
+    const needsIndustryUpdate = !result.registrant.industry || result.registrant.industry === "Other";
+    if (needsIndustryUpdate && (completionIndustry || completionCustomIndustry.trim())) {
+      updates.industry = completionIndustry === "__custom__" ? completionCustomIndustry.trim() : completionIndustry;
+    }
     if (!result.registrant.phone && completionPhone.trim()) updates.phone = completionPhone.trim();
 
     if (Object.keys(updates).length === 0) {
