@@ -186,7 +186,7 @@ export const CamperLookup = () => {
     }
   };
 
-  const needsCompletion = result && (!result.registrant.industry || !result.registrant.phone);
+  const needsCompletion = result && (!result.registrant.industry || result.registrant.industry === "Other" || !result.registrant.phone);
 
   const handleCompleteProfile = async () => {
     if (!result) return;
