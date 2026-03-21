@@ -1846,39 +1846,90 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
 
       {/* INDUSTRY GROUPS */}
       <TabsContent value="industry">
-        <Card>
-          <CardHeader>
-            <CardTitle>Industry / Niche Groups</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {uniqueIndustries.length > 0 ? (
-              <div className="space-y-4">
-                {uniqueIndustries.sort().map((ind) => {
-                  const members = registrants.filter((r) => r.industry === ind);
-                  return (
-                    <div key={ind}>
-                      <div className="flex items-center gap-2 mb-2">
-                        <Briefcase className="h-4 w-4 text-primary" />
-                        <h4 className="font-semibold">{ind}</h4>
-                        <Badge variant="outline">{members.length}</Badge>
-                      </div>
-                      <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-1 ml-6">
-                        {members.map((m) => (
-                          <div key={m.id} className="text-sm p-1.5 rounded bg-muted/50 flex items-center justify-between">
-                            <span>{m.name}</span>
-                            <span className="text-xs text-muted-foreground">{m.campus_slug || "—"}</span>
+        {(() => {
+          const INDUSTRY_OPTIONS = [
+            "Technology", "Finance & Banking", "Education", "Healthcare",
+            "Creative Arts & Media", "Law", "Engineering", "Agriculture",
+            "Ministry & Non-Profit", "Real Estate", "Consulting", "Medical Practitioner",
+          ];
+          const needsIndustry = registrants.filter(
+            (r) => !r.industry || r.industry === "Other" || r.industry.trim() === ""
+          );
+          const handleQuickIndustryUpdate = async (regId: string, newIndustry: string) => {
+            await supabase.from("camp_registrants" as any).update({ industry: newIndustry }).eq("id", regId);
+            fetchAll();
+            toast({ title: "Industry updated ✅" });
+          };
+          return (
+            <>
+              {needsIndustry.length > 0 && (
+                <Card className="mb-4 border-amber-300 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-700">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-base flex items-center gap-2">
+                      ⚠️ Needs Industry Assigned
+                      <Badge variant="destructive">{needsIndustry.length}</Badge>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-2">
+                      {needsIndustry.map((r) => (
+                        <div key={r.id} className="flex items-center gap-3 p-2 rounded bg-background border">
+                          <div className="flex-1 min-w-0">
+                            <span className="font-medium text-sm truncate block">{r.name}</span>
+                            <span className="text-xs text-muted-foreground">{r.campus_slug || "—"}</span>
                           </div>
-                        ))}
-                      </div>
+                          <Select onValueChange={(val) => handleQuickIndustryUpdate(r.id, val)}>
+                            <SelectTrigger className="w-44 h-8 text-xs">
+                              <SelectValue placeholder="Assign industry..." />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {INDUSTRY_OPTIONS.map((ind) => (
+                                <SelectItem key={ind} value={ind}>{ind}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ))}
                     </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-center text-muted-foreground py-8">No registrants with industry data yet.</p>
-            )}
-          </CardContent>
-        </Card>
+                  </CardContent>
+                </Card>
+              )}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Industry / Niche Groups</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {uniqueIndustries.length > 0 ? (
+                    <div className="space-y-4">
+                      {uniqueIndustries.sort().map((ind) => {
+                        const members = registrants.filter((r) => r.industry === ind);
+                        return (
+                          <div key={ind}>
+                            <div className="flex items-center gap-2 mb-2">
+                              <Briefcase className="h-4 w-4 text-primary" />
+                              <h4 className="font-semibold">{ind}</h4>
+                              <Badge variant="outline">{members.length}</Badge>
+                            </div>
+                            <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-1 ml-6">
+                              {members.map((m) => (
+                                <div key={m.id} className="text-sm p-1.5 rounded bg-muted/50 flex items-center justify-between">
+                                  <span>{m.name}</span>
+                                  <span className="text-xs text-muted-foreground">{m.campus_slug || "—"}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <p className="text-center text-muted-foreground py-8">No registrants with industry data yet.</p>
+                  )}
+                </CardContent>
+              </Card>
+            </>
+          );
+        })()}
       </TabsContent>
 
       {/* CHECK-IN / CHECK-OUT */}
