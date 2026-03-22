@@ -878,6 +878,10 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             <ClipboardCheck className="h-4 w-4" />
             <span className="hidden sm:inline">Check-In</span>
           </TabsTrigger>
+          <TabsTrigger value="feedback" className="gap-1.5">
+            <MessageSquare className="h-4 w-4" />
+            <span className="hidden sm:inline">Feedback</span>
+          </TabsTrigger>
         </TabsList>
         <Button
           variant="ghost"
