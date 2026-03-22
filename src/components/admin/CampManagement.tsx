@@ -171,6 +171,9 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [showAddForm, setShowAddForm] = useState(false);
   const [addForm, setAddForm] = useState({ name: "", email: "", phone: "", gender: "female", campus_slug: "", industry: "" });
   const [isAddingReg, setIsAddingReg] = useState(false);
+  // Feedback
+  const [feedbackData, setFeedbackData] = useState<any[]>([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
 
   const campusBranches = [
     { slug: "ago-iwoye", name: "Ago-Iwoye", branch_id: "6cc4265c-794d-463d-af09-ffdb01039d30" },
