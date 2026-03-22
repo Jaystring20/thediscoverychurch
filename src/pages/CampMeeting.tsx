@@ -7,7 +7,7 @@ import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
   Download, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
-  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize
+  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize, MessageSquare
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
@@ -28,6 +28,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { CampRegistrationForm } from "@/components/camp/CampRegistrationForm";
 import { CamperLookup } from "@/components/camp/CamperLookup";
+import { CampFeedbackForm } from "@/components/camp/CampFeedbackForm";
+import { QRCodeSVG } from "qrcode.react";
 import campFlier from "@/assets/advance-camp-flier.jpg";
 
 // Camp Meeting: March 20, 2026, 4:00 PM WAT
@@ -778,6 +780,27 @@ const CampMeeting = () => {
               Registration Closed
             </Button>
           </motion.div>
+        </div>
+      </section>
+
+      {/* FEEDBACK SECTION */}
+      <section className="py-16 px-4 bg-muted/30">
+        <div className="max-w-2xl mx-auto text-center mb-8">
+          <MessageSquare className="h-10 w-10 text-primary mx-auto mb-3" />
+          <h2 className="text-2xl md:text-3xl font-display font-bold mb-2">Share Your Feedback</h2>
+          <p className="text-muted-foreground">
+            Camp meeting is over! Help us make the next one even better by sharing your experience.
+          </p>
+        </div>
+        <div className="max-w-2xl mx-auto">
+          <CampFeedbackForm />
+          <div className="mt-10 text-center">
+            <p className="text-xs text-muted-foreground mb-3">Or share this link with other campers</p>
+            <div className="inline-block p-4 bg-white rounded-xl shadow-sm border">
+              <QRCodeSVG value="https://thediscoverychurch.lovable.app/camp-feedback" size={140} />
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">Scan to give feedback</p>
+          </div>
         </div>
       </section>
     </MainLayout>
