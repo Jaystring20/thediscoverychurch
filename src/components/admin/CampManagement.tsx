@@ -243,6 +243,13 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     setLoading(false);
   }, []);
 
+  const fetchFeedback = useCallback(async () => {
+    setFeedbackLoading(true);
+    const { data } = await supabase.from("camp_feedback" as any).select("*");
+    setFeedbackData((data as any[]) || []);
+    setFeedbackLoading(false);
+  }, []);
+
   const fetchCoordinators = useCallback(async () => {
     if (!isAdmin) return;
     const [rolesRes, pendingRes] = await Promise.all([
