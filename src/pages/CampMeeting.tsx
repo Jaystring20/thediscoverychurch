@@ -28,6 +28,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { CampRegistrationForm } from "@/components/camp/CampRegistrationForm";
 import { CamperLookup } from "@/components/camp/CamperLookup";
+import { CampFeedbackForm } from "@/components/camp/CampFeedbackForm";
+import { QRCodeSVG } from "qrcode.react";
 import campFlier from "@/assets/advance-camp-flier.jpg";
 
 // Camp Meeting: March 20, 2026, 4:00 PM WAT
