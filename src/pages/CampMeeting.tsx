@@ -7,7 +7,7 @@ import {
   Calendar, Clock, MapPin, Users, Music, BookOpen, Flame,
   Download, Tent, Sunrise, Sun, Sunset,
   Swords, Shield, Zap, Mountain, ChevronDown, CheckCircle2,
-  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize
+  Loader2, Eye, ChevronLeft, ChevronRight, Maximize, Minimize, MessageSquare
 } from "lucide-react";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { CountdownTimer } from "@/components/CountdownTimer";
