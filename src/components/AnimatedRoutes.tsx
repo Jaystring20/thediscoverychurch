@@ -20,6 +20,7 @@ import Anniversary from "@/pages/Anniversary";
 import EnthronementSunday from "@/pages/EnthronementSunday";
 import ProgramAgenda from "@/pages/ProgramAgenda";
 import CampMeeting from "@/pages/CampMeeting";
+import CampFeedback from "@/pages/CampFeedback";
 import AdminDashboard from "@/pages/AdminDashboard";
 import OnboardingCommunities from "@/pages/OnboardingCommunities";
 import NotFound from "@/pages/NotFound";
