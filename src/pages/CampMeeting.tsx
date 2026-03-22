@@ -782,6 +782,27 @@ const CampMeeting = () => {
           </motion.div>
         </div>
       </section>
+
+      {/* FEEDBACK SECTION */}
+      <section className="py-16 px-4 bg-muted/30">
+        <div className="max-w-2xl mx-auto text-center mb-8">
+          <MessageSquare className="h-10 w-10 text-primary mx-auto mb-3" />
+          <h2 className="text-2xl md:text-3xl font-display font-bold mb-2">Share Your Feedback</h2>
+          <p className="text-muted-foreground">
+            Camp meeting is over! Help us make the next one even better by sharing your experience.
+          </p>
+        </div>
+        <div className="max-w-2xl mx-auto">
+          <CampFeedbackForm />
+          <div className="mt-10 text-center">
+            <p className="text-xs text-muted-foreground mb-3">Or share this link with other campers</p>
+            <div className="inline-block p-4 bg-white rounded-xl shadow-sm border">
+              <QRCodeSVG value="https://thediscoverychurch.lovable.app/camp-feedback" size={140} />
+            </div>
+            <p className="text-xs text-muted-foreground mt-2">Scan to give feedback</p>
+          </div>
+        </div>
+      </section>
     </MainLayout>
   );
 };
