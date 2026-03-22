@@ -2328,6 +2328,166 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
           );
         })()}
       </TabsContent>
+
+      {/* FEEDBACK */}
+      <TabsContent value="feedback">
+        {(() => {
+          if (feedbackLoading) return <div className="text-center py-12"><Loader2 className="h-8 w-8 animate-spin mx-auto text-muted-foreground" /></div>;
+          if (feedbackData.length === 0) return (
+            <Card><CardContent className="py-12 text-center text-muted-foreground">No feedback responses yet.</CardContent></Card>
+          );
+
+          const avg = (key: string) => {
+            const vals = feedbackData.filter((f: any) => f[key] != null).map((f: any) => f[key]);
+            return vals.length ? (vals.reduce((a: number, b: number) => a + b, 0) / vals.length).toFixed(1) : "—";
+          };
+
+          const attendCounts = { yes: 0, maybe: 0, no: 0 };
+          feedbackData.forEach((f: any) => {
+            if (f.would_attend_again === "yes") attendCounts.yes++;
+            else if (f.would_attend_again === "maybe") attendCounts.maybe++;
+            else if (f.would_attend_again === "no") attendCounts.no++;
+          });
+
+          const ratingCategories = [
+            { key: "overall_rating", label: "Overall" },
+            { key: "accommodation_rating", label: "Accommodation" },
+            { key: "food_rating", label: "Food" },
+            { key: "sessions_rating", label: "Sessions" },
+            { key: "activities_rating", label: "Activities" },
+          ];
+
+          const handlePrintFeedback = () => {
+            const w = window.open("", "_blank");
+            if (!w) return;
+            w.document.write(`<html><head><title>Camp Feedback Summary</title><style>
+              body{font-family:system-ui,sans-serif;padding:24px;font-size:13px}
+              h1{font-size:20px;margin-bottom:4px}
+              .stats{display:flex;gap:24px;margin:16px 0;flex-wrap:wrap}
+              .stat{background:#f9fafb;padding:12px 20px;border-radius:8px;text-align:center}
+              .stat .val{font-size:24px;font-weight:700}
+              .stat .lbl{font-size:11px;color:#666;margin-top:2px}
+              table{width:100%;border-collapse:collapse;margin-top:16px}
+              th,td{border:1px solid #ddd;padding:6px 8px;text-align:left}
+              th{background:#f3f4f6;font-size:11px;text-transform:uppercase}
+              .stars{color:#f59e0b}
+              @media print{.no-print{display:none}}
+            </style></head><body>`);
+            w.document.write(`<h1>Camp Meeting Feedback Summary</h1>`);
+            w.document.write(`<p>${feedbackData.length} responses</p>`);
+            w.document.write(`<div class="stats">`);
+            ratingCategories.forEach(c => {
+              w.document.write(`<div class="stat"><div class="val">${avg(c.key)}</div><div class="lbl">${c.label}</div></div>`);
+            });
+            w.document.write(`<div class="stat"><div class="val">${attendCounts.yes}</div><div class="lbl">Would Attend Again</div></div>`);
+            w.document.write(`</div>`);
+            w.document.write(`<h2 style="margin-top:24px">Individual Responses</h2>`);
+            w.document.write(`<table><thead><tr><th>Name</th><th>Overall</th><th>Accom.</th><th>Food</th><th>Sessions</th><th>Activities</th><th>Attend Again</th><th>Favorite Part</th><th>Improvements</th></tr></thead><tbody>`);
+            feedbackData.forEach((f: any) => {
+              const reg = registrants.find((r) => r.id === f.registrant_id);
+              w.document.write(`<tr>
+                <td>${reg?.name || "Unknown"}</td>
+                <td>${f.overall_rating || "—"}</td>
+                <td>${f.accommodation_rating || "—"}</td>
+                <td>${f.food_rating || "—"}</td>
+                <td>${f.sessions_rating || "—"}</td>
+                <td>${f.activities_rating || "—"}</td>
+                <td>${f.would_attend_again || "—"}</td>
+                <td>${f.favorite_part || "—"}</td>
+                <td>${f.improvements || "—"}</td>
+              </tr>`);
+            });
+            w.document.write(`</tbody></table></body></html>`);
+            w.document.close();
+            w.print();
+          };
+
+          return (
+            <div className="space-y-6">
+              <div className="flex items-center justify-between flex-wrap gap-3">
+                <h3 className="text-lg font-bold flex items-center gap-2">
+                  <MessageSquare className="h-5 w-5" /> Feedback Responses ({feedbackData.length})
+                </h3>
+                <Button variant="outline" size="sm" className="gap-2" onClick={handlePrintFeedback}>
+                  <Printer className="h-4 w-4" /> Print Summary
+                </Button>
+              </div>
+
+              {/* Average Ratings */}
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+                {ratingCategories.map(c => (
+                  <Card key={c.key}>
+                    <CardContent className="py-4 text-center">
+                      <div className="flex items-center justify-center gap-1 mb-1">
+                        <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                        <span className="text-2xl font-bold">{avg(c.key)}</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">{c.label}</p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+
+              {/* Would Attend Again */}
+              <Card>
+                <CardContent className="py-4">
+                  <p className="text-sm font-medium mb-3">Would attend again?</p>
+                  <div className="flex gap-4">
+                    <div className="flex items-center gap-2">
+                      <Badge variant="default" className="bg-green-600">{attendCounts.yes}</Badge>
+                      <span className="text-sm">Yes</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="secondary">{attendCounts.maybe}</Badge>
+                      <span className="text-sm">Maybe</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Badge variant="destructive">{attendCounts.no}</Badge>
+                      <span className="text-sm">No</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Individual Responses */}
+              <div className="space-y-3">
+                {feedbackData.map((f: any) => {
+                  const reg = registrants.find((r) => r.id === f.registrant_id);
+                  return (
+                    <Card key={f.id}>
+                      <CardContent className="py-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold">{reg?.name || "Unknown"}</span>
+                          <div className="flex items-center gap-1">
+                            {[1, 2, 3, 4, 5].map(s => (
+                              <Star key={s} className={`h-3.5 w-3.5 ${s <= f.overall_rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/20"}`} />
+                            ))}
+                          </div>
+                        </div>
+                        {f.would_attend_again && (
+                          <p className="text-xs text-muted-foreground">
+                            Would attend again: <span className="font-medium capitalize">{f.would_attend_again}</span>
+                          </p>
+                        )}
+                        {f.favorite_part && (
+                          <p className="text-sm"><span className="font-medium">Favorite:</span> {f.favorite_part}</p>
+                        )}
+                        {f.improvements && (
+                          <p className="text-sm"><span className="font-medium">Improvements:</span> {f.improvements}</p>
+                        )}
+                        {f.additional_comments && (
+                          <p className="text-sm"><span className="font-medium">Comments:</span> {f.additional_comments}</p>
+                        )}
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
+      </TabsContent>
+
     </Tabs>
 
       {/* Confirmation dialog for removing active coordinator */}
