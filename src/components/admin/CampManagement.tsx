@@ -273,7 +273,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
     setPendingCoordinators((pendingRes.data as any[]) || []);
   }, [isAdmin]);
 
-  useEffect(() => { fetchAll(); fetchCoordinators(); }, [fetchAll, fetchCoordinators]);
+  useEffect(() => { fetchAll(); fetchCoordinators(); fetchFeedback(); }, [fetchAll, fetchCoordinators, fetchFeedback]);
 
   const handleAssignCoordinator = async () => {
     if (!coordEmail.trim()) return;
