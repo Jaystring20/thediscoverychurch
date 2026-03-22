@@ -270,6 +270,59 @@ export type Database = {
           },
         ]
       }
+      camp_feedback: {
+        Row: {
+          accommodation_rating: number | null
+          activities_rating: number | null
+          additional_comments: string | null
+          created_at: string
+          favorite_part: string | null
+          food_rating: number | null
+          id: string
+          improvements: string | null
+          overall_rating: number
+          registrant_id: string
+          sessions_rating: number | null
+          would_attend_again: string | null
+        }
+        Insert: {
+          accommodation_rating?: number | null
+          activities_rating?: number | null
+          additional_comments?: string | null
+          created_at?: string
+          favorite_part?: string | null
+          food_rating?: number | null
+          id?: string
+          improvements?: string | null
+          overall_rating: number
+          registrant_id: string
+          sessions_rating?: number | null
+          would_attend_again?: string | null
+        }
+        Update: {
+          accommodation_rating?: number | null
+          activities_rating?: number | null
+          additional_comments?: string | null
+          created_at?: string
+          favorite_part?: string | null
+          food_rating?: number | null
+          id?: string
+          improvements?: string | null
+          overall_rating?: number
+          registrant_id?: string
+          sessions_rating?: number | null
+          would_attend_again?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "camp_feedback_registrant_id_fkey"
+            columns: ["registrant_id"]
+            isOneToOne: true
+            referencedRelation: "camp_registrants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       camp_registrants: {
         Row: {
           branch_id: string | null
