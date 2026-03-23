@@ -1,17 +1,21 @@
 
 
-## Send Camp Feedback Link via WhatsApp
+## Remove Twilio Bulk Send, Keep WhatsApp Share Buttons
 
-### Two-Part Approach
+The WhatsApp share buttons on `/camp-feedback` and the Camp Meeting page are already working — no changes needed there.
 
-**Part 1: WhatsApp Share Link (no setup needed)**
-Add a "Share on WhatsApp" button on the Camp Feedback page and Camp Meeting page that opens a pre-filled WhatsApp message with the feedback URL. This works immediately — you tap it, pick a contact or group, and send.
+### Cleanup — Remove Twilio-related code
 
-**Part 2: Bulk WhatsApp via Twilio (requires Twilio account)**
-Create a backend function + admin UI button to send the feedback link to all campers who have phone numbers. This uses Twilio's WhatsApp API through the connector gateway.
+1. **Delete `supabase/functions/send-camp-feedback-whatsapp/index.ts`** — the bulk send edge function
 
-### Requirements for Twilio Bulk Send
-- A Twilio account with a WhatsApp-approved sender number (either a Twilio Sandbox for testing or a registered WhatsApp Business number)
-- The Twilio connector linked to this project
+2. **`supabase/config.toml`** — Remove the `[functions.send-camp-feedback-whatsapp]` config block
 
-### Changes
+3. **`src/components/admin/CampManagement.tsx`** — Remove the "Send via WhatsApp" bulk send button, confirmation dialog, and related handler from the Feedback sub-tab. Keep everything else (stats, feedback list, print).
+
+### What stays
+- "Share on WhatsApp" button on `/camp-feedback` page (already working)
+- "Share on WhatsApp" button on Camp Meeting page feedback section (already working)
+- QR code on both pages (already working)
+
+3 files changed, 1 file deleted. No database changes.
+
