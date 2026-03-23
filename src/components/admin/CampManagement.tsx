@@ -27,7 +27,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "@/hooks/use-toast";
 import {
   Users, BedDouble, Swords, Briefcase, Download, Loader2, Plus, Trash2, Wand2, Pencil, Check, UserPlus, X, Clock, HelpCircle,
-  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown, Printer, ClipboardCheck, MessageSquare, Star, Send,
+  ChevronDown, ArrowRightLeft, UserMinus, Search, DoorOpen, Shield, Crown, Printer, ClipboardCheck, MessageSquare, Star,
 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -2409,33 +2409,6 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                   <MessageSquare className="h-5 w-5" /> Feedback Responses ({feedbackData.length})
                 </h3>
                 <div className="flex gap-2 flex-wrap">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    onClick={async () => {
-                      const withPhone = registrants.filter(r => r.phone);
-                      const submitted = new Set(feedbackData.map((f: any) => f.registrant_id));
-                      const pending = withPhone.filter(r => !submitted.has(r.id));
-                      if (pending.length === 0) {
-                        toast({ title: "All campers with phone numbers have already submitted feedback" });
-                        return;
-                      }
-                      if (!confirm(`Send feedback link via WhatsApp to ${pending.length} camper(s) who haven't responded yet?`)) return;
-                      try {
-                        const res = await supabase.functions.invoke("send-camp-feedback-whatsapp", {
-                          body: { registrants: pending.map(r => ({ name: r.name, phone: r.phone })) },
-                        });
-                        if (res.error) throw res.error;
-                        const d = res.data as any;
-                        toast({ title: `Sent ${d.sent || 0} WhatsApp message(s)`, description: d.failed ? `${d.failed} failed` : undefined });
-                      } catch (e: any) {
-                        toast({ title: "Failed to send", description: e.message, variant: "destructive" });
-                      }
-                    }}
-                  >
-                    <Send className="h-4 w-4" /> Send via WhatsApp
-                  </Button>
                   <Button variant="outline" size="sm" className="gap-2" onClick={handlePrintFeedback}>
                     <Printer className="h-4 w-4" /> Print Summary
                   </Button>
