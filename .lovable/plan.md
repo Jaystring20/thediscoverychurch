@@ -1,21 +1,20 @@
 
 
-## Remove Twilio Bulk Send, Keep WhatsApp Share Buttons
+## Add Bulk Check-Out Button
 
-The WhatsApp share buttons on `/camp-feedback` and the Camp Meeting page are already working — no changes needed there.
+Add a "Bulk Check-Out All" button next to the existing "Bulk Check-In All" button in the Check-In tab. This will check out all currently checked-in campers at once.
 
-### Cleanup — Remove Twilio-related code
+### Changes — `src/components/admin/CampManagement.tsx`
 
-1. **Delete `supabase/functions/send-camp-feedback-whatsapp/index.ts`** — the bulk send edge function
+1. **Add state**: `isBulkCheckingOut` boolean state (same pattern as `isBulkCheckingIn`)
 
-2. **`supabase/config.toml`** — Remove the `[functions.send-camp-feedback-whatsapp]` config block
+2. **Add handler**: `handleBulkCheckOut` function that:
+   - Finds all regular campers with status `"checked_in"`
+   - Updates their `camp_checkins` records to set `checked_out_at` to current timestamp
+   - Shows toast with count of campers checked out
+   - Refreshes data
 
-3. **`src/components/admin/CampManagement.tsx`** — Remove the "Send via WhatsApp" bulk send button, confirmation dialog, and related handler from the Feedback sub-tab. Keep everything else (stats, feedback list, print).
+3. **Add button**: Place a "Bulk Check-Out All ({checkedInCount})" button next to the existing Bulk Check-In button, disabled when no one is checked in or when bulk operations are in progress. Styled with a secondary/outline variant to differentiate from check-in.
 
-### What stays
-- "Share on WhatsApp" button on `/camp-feedback` page (already working)
-- "Share on WhatsApp" button on Camp Meeting page feedback section (already working)
-- QR code on both pages (already working)
-
-3 files changed, 1 file deleted. No database changes.
+1 file modified. No database changes.
 
