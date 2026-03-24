@@ -2314,10 +2314,20 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       size="sm"
                       className="gap-1.5"
                       onClick={handleBulkCheckIn}
-                      disabled={isBulkCheckingIn || notArrivedCount === 0}
+                      disabled={isBulkCheckingIn || isBulkCheckingOut || notArrivedCount === 0}
                     >
                       {isBulkCheckingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <Users className="h-4 w-4" />}
                       Bulk Check-In All ({notArrivedCount})
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={handleBulkCheckOut}
+                      disabled={isBulkCheckingOut || isBulkCheckingIn || checkedInCount === 0}
+                    >
+                      {isBulkCheckingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <DoorOpen className="h-4 w-4" />}
+                      Bulk Check-Out All ({checkedInCount})
                     </Button>
                   </div>
 
