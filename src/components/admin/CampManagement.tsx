@@ -115,6 +115,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [checkinSearch, setCheckinSearch] = useState("");
   const [checkinFilter, setCheckinFilter] = useState("all");
   const [isBulkCheckingIn, setIsBulkCheckingIn] = useState(false);
+  const [isBulkCheckingOut, setIsBulkCheckingOut] = useState(false);
   const [registrants, setRegistrants] = useState<Registrant[]>([]);
   const [dormRooms, setDormRooms] = useState<DormRoom[]>([]);
   const [activityTeams, setActivityTeams] = useState<ActivityTeam[]>([]);
@@ -2105,6 +2106,35 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             }
           };
 
+          const handleBulkCheckOut = async () => {
+            const checkedIn = regularCampers.filter((r) => getStatus(r.id) === "checked_in");
+            if (checkedIn.length === 0) {
+              toast({ title: "No campers to check out!" });
+              return;
+            }
+            setIsBulkCheckingOut(true);
+            try {
+              const checkinIds = checkedIn
+                .map((r) => checkins.find((c: any) => c.registrant_id === r.id && c.checked_in_at && !c.checked_out_at))
+                .filter(Boolean)
+                .map((c: any) => c.id);
+              
+              for (const id of checkinIds) {
+                const { error } = await supabase
+                  .from("camp_checkins" as any)
+                  .update({ checked_out_at: new Date().toISOString() } as any)
+                  .eq("id", id);
+                if (error) throw error;
+              }
+              toast({ title: `${checkinIds.length} campers checked out! 👋` });
+              fetchAll();
+            } catch (err: any) {
+              toast({ title: "Error", description: err.message, variant: "destructive" });
+            } finally {
+              setIsBulkCheckingOut(false);
+            }
+          };
+
           const renderMobileCard = (r: Registrant) => {
             const status = getStatus(r.id);
             return (
@@ -2284,10 +2314,20 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
                       size="sm"
                       className="gap-1.5"
                       onClick={handleBulkCheckIn}
-                      disabled={isBulkCheckingIn || notArrivedCount === 0}
+                      disabled={isBulkCheckingIn || isBulkCheckingOut || notArrivedCount === 0}
                     >
                       {isBulkCheckingIn ? <Loader2 className="h-4 w-4 animate-spin" /> : <Users className="h-4 w-4" />}
                       Bulk Check-In All ({notArrivedCount})
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="gap-1.5"
+                      onClick={handleBulkCheckOut}
+                      disabled={isBulkCheckingOut || isBulkCheckingIn || checkedInCount === 0}
+                    >
+                      {isBulkCheckingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <DoorOpen className="h-4 w-4" />}
+                      Bulk Check-Out All ({checkedInCount})
                     </Button>
                   </div>
 
