@@ -115,6 +115,7 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
   const [checkinSearch, setCheckinSearch] = useState("");
   const [checkinFilter, setCheckinFilter] = useState("all");
   const [isBulkCheckingIn, setIsBulkCheckingIn] = useState(false);
+  const [isBulkCheckingOut, setIsBulkCheckingOut] = useState(false);
   const [registrants, setRegistrants] = useState<Registrant[]>([]);
   const [dormRooms, setDormRooms] = useState<DormRoom[]>([]);
   const [activityTeams, setActivityTeams] = useState<ActivityTeam[]>([]);
