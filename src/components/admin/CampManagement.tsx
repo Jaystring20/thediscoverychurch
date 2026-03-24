@@ -2106,6 +2106,35 @@ export const CampManagement = ({ isAdmin = true }: { isAdmin?: boolean }) => {
             }
           };
 
+          const handleBulkCheckOut = async () => {
+            const checkedIn = regularCampers.filter((r) => getStatus(r.id) === "checked_in");
+            if (checkedIn.length === 0) {
+              toast({ title: "No campers to check out!" });
+              return;
+            }
+            setIsBulkCheckingOut(true);
+            try {
+              const checkinIds = checkedIn
+                .map((r) => checkins.find((c: any) => c.registrant_id === r.id && c.checked_in_at && !c.checked_out_at))
+                .filter(Boolean)
+                .map((c: any) => c.id);
+              
+              for (const id of checkinIds) {
+                const { error } = await supabase
+                  .from("camp_checkins" as any)
+                  .update({ checked_out_at: new Date().toISOString() } as any)
+                  .eq("id", id);
+                if (error) throw error;
+              }
+              toast({ title: `${checkinIds.length} campers checked out! 👋` });
+              fetchAll();
+            } catch (err: any) {
+              toast({ title: "Error", description: err.message, variant: "destructive" });
+            } finally {
+              setIsBulkCheckingOut(false);
+            }
+          };
+
           const renderMobileCard = (r: Registrant) => {
             const status = getStatus(r.id);
             return (
