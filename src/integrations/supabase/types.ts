@@ -722,6 +722,7 @@ export type Database = {
           livestream_url: string | null
           location: string | null
           max_attendees: number | null
+          registration_url: string | null
           start_date: string
           title: string
           updated_at: string | null
@@ -739,6 +740,7 @@ export type Database = {
           livestream_url?: string | null
           location?: string | null
           max_attendees?: number | null
+          registration_url?: string | null
           start_date: string
           title: string
           updated_at?: string | null
@@ -756,6 +758,7 @@ export type Database = {
           livestream_url?: string | null
           location?: string | null
           max_attendees?: number | null
+          registration_url?: string | null
           start_date?: string
           title?: string
           updated_at?: string | null

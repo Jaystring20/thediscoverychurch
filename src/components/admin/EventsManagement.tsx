@@ -71,6 +71,7 @@ interface EventFormData {
   end_date: string;
   image_url: string;
   livestream_url: string;
+  registration_url: string;
   max_attendees: string;
   is_featured: boolean;
 }
@@ -84,6 +85,7 @@ const initialFormData: EventFormData = {
   end_date: "",
   image_url: "",
   livestream_url: "",
+  registration_url: "",
   max_attendees: "",
   is_featured: false,
 };
@@ -150,6 +152,7 @@ export function EventsManagement() {
       end_date: event.end_date ? format(new Date(event.end_date), "yyyy-MM-dd'T'HH:mm") : "",
       image_url: event.image_url || "",
       livestream_url: event.livestream_url || "",
+      registration_url: (event as any).registration_url || "",
       max_attendees: event.max_attendees?.toString() || "",
       is_featured: event.is_featured || false,
     });
@@ -241,6 +244,7 @@ export function EventsManagement() {
       end_date: formData.end_date || null,
       image_url: formData.image_url || null,
       livestream_url: formData.livestream_url || null,
+      registration_url: formData.registration_url || null,
       max_attendees: formData.max_attendees ? parseInt(formData.max_attendees) : null,
       is_featured: formData.is_featured,
     };
@@ -647,6 +651,19 @@ export function EventsManagement() {
                 onChange={(e) => handleInputChange("livestream_url", e.target.value)}
                 placeholder="https://youtube.com/..."
               />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="registration_url">Registration URL</Label>
+              <Input
+                id="registration_url"
+                value={formData.registration_url}
+                onChange={(e) => handleInputChange("registration_url", e.target.value)}
+                placeholder="https://forms.gle/... or https://..."
+              />
+              <p className="text-xs text-muted-foreground">
+                Link to an external registration form (e.g., Google Form). Leave empty to use built-in RSVP.
+              </p>
             </div>
 
             <div className="flex items-center space-x-2">

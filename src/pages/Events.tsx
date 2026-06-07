@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { format, parseISO, isSameDay } from "date-fns";
-import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles, Filter, ArrowRight, History } from "lucide-react";
+import { Calendar, MapPin, Clock, Users, Video, Check, Sparkles, Filter, ArrowRight, History, ArrowUpRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { trackViewContent } from "@/hooks/useMetaPixel";
@@ -545,6 +545,17 @@ const EventCard = ({
               >
                 View Details
                 <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            ) : (event as any).registration_url ? (
+              <Button
+                onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
+                asChild
+                className="min-w-[120px] rounded-full bg-primary text-primary-foreground hover:bg-primary/90"
+              >
+                <a href={(event as any).registration_url} target="_blank" rel="noopener noreferrer">
+                  Register
+                  <ArrowUpRight className="h-4 w-4 ml-2" />
+                </a>
               </Button>
             ) : isPast ? (
               <Badge variant="outline" className="rounded-full px-4 py-2 text-muted-foreground">

@@ -1,0 +1,1 @@
+UPDATE public.events SET registration_url = 'https://forms.gle/KgauqqKYc9gAZ9Nm7' WHERE id = '0872a11e-ad28-47d7-a7c8-c8ae359b4e04';
