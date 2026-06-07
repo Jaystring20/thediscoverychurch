@@ -152,6 +152,7 @@ export function EventsManagement() {
       end_date: event.end_date ? format(new Date(event.end_date), "yyyy-MM-dd'T'HH:mm") : "",
       image_url: event.image_url || "",
       livestream_url: event.livestream_url || "",
+      registration_url: (event as any).registration_url || "",
       max_attendees: event.max_attendees?.toString() || "",
       is_featured: event.is_featured || false,
     });
