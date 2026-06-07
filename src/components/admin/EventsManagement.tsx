@@ -71,6 +71,7 @@ interface EventFormData {
   end_date: string;
   image_url: string;
   livestream_url: string;
+  registration_url: string;
   max_attendees: string;
   is_featured: boolean;
 }
