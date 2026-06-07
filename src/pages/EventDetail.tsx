@@ -220,9 +220,18 @@ const EventDetail = () => {
 
               {/* Actions */}
               <div className="flex flex-wrap gap-4">
-                <Button size="lg" className="rounded-full">
-                  RSVP Now
-                </Button>
+                {(event as any).registration_url ? (
+                  <Button size="lg" className="rounded-full" asChild>
+                    <a href={(event as any).registration_url} target="_blank" rel="noopener noreferrer">
+                      <ArrowUpRight className="mr-2 h-4 w-4" />
+                      Register Now
+                    </a>
+                  </Button>
+                ) : (
+                  <Button size="lg" className="rounded-full">
+                    RSVP Now
+                  </Button>
+                )}
                 {event.livestream_url && (
                   <Button 
                     variant="outline" 
