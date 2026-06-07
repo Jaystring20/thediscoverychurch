@@ -653,6 +653,19 @@ export function EventsManagement() {
               />
             </div>
 
+            <div className="grid gap-2">
+              <Label htmlFor="registration_url">Registration URL</Label>
+              <Input
+                id="registration_url"
+                value={formData.registration_url}
+                onChange={(e) => handleInputChange("registration_url", e.target.value)}
+                placeholder="https://forms.gle/... or https://..."
+              />
+              <p className="text-xs text-muted-foreground">
+                Link to an external registration form (e.g., Google Form). Leave empty to use built-in RSVP.
+              </p>
+            </div>
+
             <div className="flex items-center space-x-2">
               <Switch
                 id="is_featured"
