@@ -244,6 +244,7 @@ export function EventsManagement() {
       end_date: formData.end_date || null,
       image_url: formData.image_url || null,
       livestream_url: formData.livestream_url || null,
+      registration_url: formData.registration_url || null,
       max_attendees: formData.max_attendees ? parseInt(formData.max_attendees) : null,
       is_featured: formData.is_featured,
     };
