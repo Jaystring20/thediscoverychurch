@@ -124,19 +124,32 @@ export const FeaturedEventSection = () => {
 
                 {/* CTAs */}
                 <div className="flex flex-wrap gap-4">
-                  <Button 
+                  {(featuredEvent as any).registration_url ? (
+                    <Button
+                      asChild
+                      size="lg"
+                      className="rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 group"
+                    >
+                      <a href={(featuredEvent as any).registration_url} target="_blank" rel="noopener noreferrer">
+                        Register Now
+                        <ArrowUpRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                      </a>
+                    </Button>
+                  ) : (
+                    <Button
+                      asChild
+                      size="lg"
+                      className="rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 group"
+                    >
+                      <Link to="/events">
+                        RSVP Now
+                        <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+                      </Link>
+                    </Button>
+                  )}
+                  <Button
                     asChild
-                    size="lg" 
-                    className="rounded-full bg-highlight text-highlight-foreground hover:bg-highlight/90 group"
-                  >
-                    <Link to="/events">
-                      RSVP Now
-                      <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                    </Link>
-                  </Button>
-                  <Button 
-                    asChild
-                    size="lg" 
+                    size="lg"
                     variant="outline"
                     className="rounded-full border-primary/30 hover:border-primary"
                   >
