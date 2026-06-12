@@ -249,6 +249,7 @@ export function EventsManagement() {
       livestream_url: formData.livestream_url || null,
       registration_url: formData.registration_url || null,
       max_attendees: formData.max_attendees ? parseInt(formData.max_attendees) : null,
+      external_attendee_count: formData.external_attendee_count ? parseInt(formData.external_attendee_count) : 0,
       is_featured: formData.is_featured,
     };
 
