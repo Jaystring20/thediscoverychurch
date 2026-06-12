@@ -156,6 +156,7 @@ export function EventsManagement() {
       livestream_url: event.livestream_url || "",
       registration_url: (event as any).registration_url || "",
       max_attendees: event.max_attendees?.toString() || "",
+      external_attendee_count: (event as any).external_attendee_count?.toString() || "",
       is_featured: event.is_featured || false,
     });
     setImagePreview(event.image_url || null);
