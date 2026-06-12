@@ -73,6 +73,7 @@ interface EventFormData {
   livestream_url: string;
   registration_url: string;
   max_attendees: string;
+  external_attendee_count: string;
   is_featured: boolean;
 }
 
@@ -87,6 +88,7 @@ const initialFormData: EventFormData = {
   livestream_url: "",
   registration_url: "",
   max_attendees: "",
+  external_attendee_count: "",
   is_featured: false,
 };
 
@@ -154,6 +156,7 @@ export function EventsManagement() {
       livestream_url: event.livestream_url || "",
       registration_url: (event as any).registration_url || "",
       max_attendees: event.max_attendees?.toString() || "",
+      external_attendee_count: (event as any).external_attendee_count?.toString() || "",
       is_featured: event.is_featured || false,
     });
     setImagePreview(event.image_url || null);
@@ -246,6 +249,7 @@ export function EventsManagement() {
       livestream_url: formData.livestream_url || null,
       registration_url: formData.registration_url || null,
       max_attendees: formData.max_attendees ? parseInt(formData.max_attendees) : null,
+      external_attendee_count: formData.external_attendee_count ? parseInt(formData.external_attendee_count) : 0,
       is_featured: formData.is_featured,
     };
 
@@ -663,6 +667,21 @@ export function EventsManagement() {
               />
               <p className="text-xs text-muted-foreground">
                 Link to an external registration form (e.g., Google Form). Leave empty to use built-in RSVP.
+              </p>
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="external_attendee_count">External Attendee Count</Label>
+              <Input
+                id="external_attendee_count"
+                type="number"
+                min="0"
+                value={formData.external_attendee_count}
+                onChange={(e) => handleInputChange("external_attendee_count", e.target.value)}
+                placeholder="0"
+              />
+              <p className="text-xs text-muted-foreground">
+                Manually enter the number of people registered via the external form (e.g., Google Form). This shows in the "Attending" count on the event page.
               </p>
             </div>
 

@@ -716,6 +716,7 @@ export type Database = {
           description: string | null
           end_date: string | null
           event_type: string | null
+          external_attendee_count: number
           id: string
           image_url: string | null
           is_featured: boolean | null
@@ -734,6 +735,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           event_type?: string | null
+          external_attendee_count?: number
           id?: string
           image_url?: string | null
           is_featured?: boolean | null
@@ -752,6 +754,7 @@ export type Database = {
           description?: string | null
           end_date?: string | null
           event_type?: string | null
+          external_attendee_count?: number
           id?: string
           image_url?: string | null
           is_featured?: boolean | null

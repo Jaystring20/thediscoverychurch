@@ -201,7 +201,10 @@ const EventDetail = () => {
                   <div>
                     <p className="text-sm text-muted-foreground">Attending</p>
                     <p className="font-semibold">
-                      {rsvpCount} {rsvpCount === 1 ? 'person' : 'people'}
+                      {(() => {
+                        const total = (rsvpCount || 0) + ((event as any).external_attendee_count || 0);
+                        return `${total} ${total === 1 ? 'person' : 'people'}`;
+                      })()}
                       {event.max_attendees && ` / ${event.max_attendees}`}
                     </p>
                   </div>
