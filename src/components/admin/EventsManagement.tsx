@@ -88,6 +88,7 @@ const initialFormData: EventFormData = {
   livestream_url: "",
   registration_url: "",
   max_attendees: "",
+  external_attendee_count: "",
   is_featured: false,
 };
 
