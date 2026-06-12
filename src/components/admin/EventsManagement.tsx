@@ -670,6 +670,21 @@ export function EventsManagement() {
               </p>
             </div>
 
+            <div className="grid gap-2">
+              <Label htmlFor="external_attendee_count">External Attendee Count</Label>
+              <Input
+                id="external_attendee_count"
+                type="number"
+                min="0"
+                value={formData.external_attendee_count}
+                onChange={(e) => handleInputChange("external_attendee_count", e.target.value)}
+                placeholder="0"
+              />
+              <p className="text-xs text-muted-foreground">
+                Manually enter the number of people registered via the external form (e.g., Google Form). This shows in the "Attending" count on the event page.
+              </p>
+            </div>
+
             <div className="flex items-center space-x-2">
               <Switch
                 id="is_featured"
