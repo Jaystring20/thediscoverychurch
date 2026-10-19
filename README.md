@@ -1,73 +1,68 @@
-# Welcome to your Lovable project
+# The Discovery Lagos
 
-## Project info
+The website and member app for **The Discovery Lagos**, a home for young people seeking authentic community, spiritual growth, and supernatural encounters in Christ.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Features
 
-## How can I edit this code?
+- **Public site:** Home, About, Events, Worship, Communities, sermons, and a branches map
+- **Campaign pages:** Anniversary, Enthronement Sunday, Program Agenda (PDF), and Camp Meeting
+- **Camp management:** Registration, camper profiles, check-ins, dorm and room assignments, and feedback
+- **Members:** Sign-up and login, profiles, achievements, notifications, and missional community onboarding
+- **Admin dashboard:** Events, registrations, sermons, content, communities, users, and newsletter subscribers
 
-There are several ways of editing your application.
+## Tech stack
 
-**Use Lovable**
+- Vite, TypeScript, and React
+- Tailwind CSS with shadcn/ui components
+- TanStack Query for data fetching
+- Supabase for auth, Postgres, and edge functions
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+## Getting started
 
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+You need Node.js and npm ([install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
+# Step 1: Clone the repository.
 git clone <YOUR_GIT_URL>
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# Step 2: Go to the project folder.
+cd thediscoverychurch
 
-# Step 3: Install the necessary dependencies.
-npm i
+# Step 3: Install dependencies.
+npm install
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# Step 4: Start the development server.
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+### Environment variables
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+The app reads its Supabase settings from a `.env` file in the project root:
 
-**Use GitHub Codespaces**
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+- `VITE_SUPABASE_PROJECT_ID`
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+## Scripts
 
-## What technologies are used for this project?
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run build` | Create a production build in `dist/` |
+| `npm run build:dev` | Create a development-mode build |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Serve the production build locally |
 
-This project is built with:
+## Project structure
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- `src/pages/`: Route pages
+- `src/components/`: Reusable components, grouped by feature
+- `src/contexts/`: Auth, branch, and theme state
+- `src/integrations/supabase/`: Supabase client and generated types
+- `supabase/migrations/`: Database migrations
+- `supabase/functions/`: Supabase edge functions
+- `public/`: Static files, including the app icons
 
-## How can I deploy this project?
+## Deployment
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Build with `npm run build` and host the `dist/` folder on any static host.
