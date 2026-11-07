@@ -193,7 +193,7 @@ Deno.serve(async (req) => {
     if (resendApiKey && registrant.email) {
       try {
         const resend = new Resend(resendApiKey);
-        const siteUrl = "https://thediscoverychurch.lovable.app";
+        const siteUrl = "https://www.thediscoverylagos.org";
         const campusLabel = registrant.campus_slug
           ? registrant.campus_slug.replace(/-/g, " ").replace(/\b\w/g, (c: string) => c.toUpperCase())
           : "N/A";
@@ -263,7 +263,7 @@ Deno.serve(async (req) => {
 
 <!-- Footer -->
 <tr><td style="background:#f5f5f5;padding:20px 24px;text-align:center;border-top:1px solid #eee;">
-  <p style="margin:0;font-size:12px;color:#999;">The Discovery Church &bull; thediscoverychurch.lovable.app</p>
+  <p style="margin:0;font-size:12px;color:#999;">The Discovery Church &bull; www.thediscoverylagos.org</p>
   <p style="margin:6px 0 0;font-size:11px;color:#bbb;">You're receiving this because you registered for ADVANCE Camp Meeting 2026.</p>
 </td></tr>
 

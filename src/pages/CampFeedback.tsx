@@ -4,7 +4,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { Tent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const FEEDBACK_URL = "https://thediscoverychurch.lovable.app/camp-feedback";
+const FEEDBACK_URL = "https://www.thediscoverylagos.org/camp-feedback";
 const WHATSAPP_MESSAGE = encodeURIComponent(
   `Hey! 👋 Please share your feedback on the Camp Meeting — it only takes 2 minutes:\n${FEEDBACK_URL}`
 );

@@ -305,7 +305,7 @@ export const generateAgendaPDF = () => {
 
   doc.setFontSize(10);
   doc.setFont("helvetica", "normal");
-  doc.text("Register at: thediscoverychurch.lovable.app/anniversary", pageWidth / 2, yPos + 22, { align: "center" });
+  doc.text("Register at: www.thediscoverylagos.org/anniversary", pageWidth / 2, yPos + 22, { align: "center" });
 
   // Footer
   doc.setFillColor(colors.lime.r, colors.lime.g, colors.lime.b);

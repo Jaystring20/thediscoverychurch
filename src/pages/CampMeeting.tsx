@@ -800,7 +800,7 @@ const CampMeeting = () => {
               className="gap-2 bg-[#25D366] hover:bg-[#1da851] text-white"
             >
               <a
-                href={`https://wa.me/?text=${encodeURIComponent("Hey! 👋 Please share your feedback on the Camp Meeting — it only takes 2 minutes:\nhttps://thediscoverychurch.lovable.app/camp-feedback")}`}
+                href={`https://wa.me/?text=${encodeURIComponent("Hey! 👋 Please share your feedback on the Camp Meeting — it only takes 2 minutes:\nhttps://www.thediscoverylagos.org/camp-feedback")}`}
                 target="_blank"
                 rel="noopener noreferrer"
               >
@@ -813,7 +813,7 @@ const CampMeeting = () => {
             <div>
               <p className="text-xs text-muted-foreground mb-3">Or scan QR code to share</p>
               <div className="inline-block p-4 bg-white rounded-xl shadow-sm border">
-                <QRCodeSVG value="https://thediscoverychurch.lovable.app/camp-feedback" size={140} />
+                <QRCodeSVG value="https://www.thediscoverylagos.org/camp-feedback" size={140} />
               </div>
               <p className="text-xs text-muted-foreground mt-2">Scan to give feedback</p>
             </div>

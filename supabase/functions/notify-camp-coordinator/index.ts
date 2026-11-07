@@ -29,7 +29,7 @@ serve(async (req) => {
     }
 
     const resend = new Resend(resendApiKey);
-    const appUrl = "https://thediscoverychurch.lovable.app";
+    const appUrl = "https://www.thediscoverylagos.org";
 
     const ctaUrl = isPending ? `${appUrl}/auth` : `${appUrl}/admin`;
     const ctaLabel = isPending ? "Create Account →" : "Sign in to Camp Dashboard →";
