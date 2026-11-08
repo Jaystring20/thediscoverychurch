@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
@@ -14,6 +14,7 @@ import { ContentManagement } from "@/components/admin/ContentManagement";
 import { SermonsManagement } from "@/components/admin/SermonsManagement";
 import { CampManagement } from "@/components/admin/CampManagement";
 import { CommunitiesManagement } from "@/components/admin/CommunitiesManagement";
+import { ServicesManagement } from "@/components/admin/ServicesManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -123,6 +124,10 @@ export default function AdminDashboard() {
                 <UsersRound className="h-4 w-4" />
                 <span className="hidden sm:inline">Communities</span>
               </TabsTrigger>
+              <TabsTrigger value="services" className="gap-2">
+                <ClipboardList className="h-4 w-4" />
+                <span className="hidden sm:inline">Services</span>
+              </TabsTrigger>
               <TabsTrigger value="camp" className="gap-2">
                 <Tent className="h-4 w-4" />
                 <span className="hidden sm:inline">Camp</span>
@@ -152,6 +157,9 @@ export default function AdminDashboard() {
               </TabsContent>
               <TabsContent value="communities">
                 <CommunitiesManagement />
+              </TabsContent>
+              <TabsContent value="services">
+                <ServicesManagement />
               </TabsContent>
             </>
           )}
