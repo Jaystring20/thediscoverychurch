@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
@@ -15,14 +15,16 @@ import { SermonsManagement } from "@/components/admin/SermonsManagement";
 import { CampManagement } from "@/components/admin/CampManagement";
 import { CommunitiesManagement } from "@/components/admin/CommunitiesManagement";
 import { ServicesManagement } from "@/components/admin/ServicesManagement";
+import { FollowUpManagement } from "@/components/admin/FollowUpManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [isCampCoordinator, setIsCampCoordinator] = useState(false);
+  const [isLeaderOnly, setIsLeaderOnly] = useState(false);
 
-  // Check admin/camp_coordinator role
+  // Check admin, camp_coordinator, and leader roles
   useEffect(() => {
     const checkRoles = async () => {
       if (!user) {
@@ -30,15 +32,18 @@ export default function AdminDashboard() {
         return;
       }
 
-      const [adminRes, coordRes] = await Promise.all([
+      const [adminRes, coordRes, leaderRes] = await Promise.all([
         supabase.rpc('has_role', { _user_id: user.id, _role: 'admin' }),
         supabase.rpc('has_role', { _user_id: user.id, _role: 'camp_coordinator' as any }),
+        supabase.rpc('has_role', { _user_id: user.id, _role: 'leader' as any }),
       ]);
 
       const admin = adminRes.data === true;
       const coord = coordRes.data === true;
-      setIsAdmin(admin || coord);
+      const leader = leaderRes.data === true;
+      setIsAdmin(admin || coord || leader);
       setIsCampCoordinator(coord && !admin);
+      setIsLeaderOnly(leader && !admin && !coord);
     };
 
     if (!authLoading) {
@@ -80,6 +85,21 @@ export default function AdminDashboard() {
           <h1 className="text-2xl font-bold">Access Denied</h1>
           <p className="text-muted-foreground">You don't have permission to access this page.</p>
           <Button onClick={() => navigate('/')}>Go Home</Button>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  // Leaders see only the follow-up cases assigned to them.
+  if (isLeaderOnly) {
+    return (
+      <MainLayout>
+        <div className="container mx-auto px-4 py-24 space-y-6">
+          <div>
+            <h1 className="text-3xl font-bold mb-2">My follow-up</h1>
+            <p className="text-muted-foreground">The people assigned to you</p>
+          </div>
+          <FollowUpManagement isAdmin={false} />
         </div>
       </MainLayout>
     );
@@ -128,6 +148,10 @@ export default function AdminDashboard() {
                 <ClipboardList className="h-4 w-4" />
                 <span className="hidden sm:inline">Services</span>
               </TabsTrigger>
+              <TabsTrigger value="followup" className="gap-2">
+                <HeartHandshake className="h-4 w-4" />
+                <span className="hidden sm:inline">Follow-up</span>
+              </TabsTrigger>
               <TabsTrigger value="camp" className="gap-2">
                 <Tent className="h-4 w-4" />
                 <span className="hidden sm:inline">Camp</span>
@@ -160,6 +184,9 @@ export default function AdminDashboard() {
               </TabsContent>
               <TabsContent value="services">
                 <ServicesManagement />
+              </TabsContent>
+              <TabsContent value="followup">
+                <FollowUpManagement isAdmin={true} />
               </TabsContent>
             </>
           )}

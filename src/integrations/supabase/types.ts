@@ -859,6 +859,99 @@ export type Database = {
           },
         ]
       }
+      follow_up_cases: {
+        Row: {
+          assigned_to: string | null
+          created_at: string
+          created_by: string | null
+          id: string
+          profile_id: string | null
+          status: string
+          updated_at: string
+          visitor_id: string | null
+        }
+        Insert: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          profile_id?: string | null
+          status?: string
+          updated_at?: string
+          visitor_id?: string | null
+        }
+        Update: {
+          assigned_to?: string | null
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          profile_id?: string | null
+          status?: string
+          updated_at?: string
+          visitor_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_cases_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_up_cases_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "public_profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "follow_up_cases_visitor_id_fkey"
+            columns: ["visitor_id"]
+            isOneToOne: false
+            referencedRelation: "visitors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      follow_up_events: {
+        Row: {
+          action: string
+          actor: string | null
+          case_id: string
+          created_at: string
+          from_user: string | null
+          id: string
+          to_user: string | null
+        }
+        Insert: {
+          action: string
+          actor?: string | null
+          case_id: string
+          created_at?: string
+          from_user?: string | null
+          id?: string
+          to_user?: string | null
+        }
+        Update: {
+          action?: string
+          actor?: string | null
+          case_id?: string
+          created_at?: string
+          from_user?: string | null
+          id?: string
+          to_user?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "follow_up_events_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "follow_up_cases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       missional_communities: {
         Row: {
           branch_id: string
