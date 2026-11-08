@@ -23,6 +23,8 @@ import CampMeeting from "@/pages/CampMeeting";
 import CampFeedback from "@/pages/CampFeedback";
 import AdminDashboard from "@/pages/AdminDashboard";
 import OnboardingCommunities from "@/pages/OnboardingCommunities";
+import CheckIn from "@/pages/CheckIn";
+import ServicePrint from "@/pages/ServicePrint";
 import NotFound from "@/pages/NotFound";
 
 export const AnimatedRoutes = () => {
@@ -209,6 +211,22 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <OnboardingCommunities />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/check-in/:serviceId"
+          element={
+            <PageTransition>
+              <CheckIn />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/admin/print/:serviceId"
+          element={
+            <PageTransition>
+              <ServicePrint />
             </PageTransition>
           }
         />

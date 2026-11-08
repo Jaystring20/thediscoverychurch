@@ -1,0 +1,138 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+// Compare phone numbers by their last ten digits, so 0803..., +234803... and 803... all match.
+const lastTen = (phone: string) => phone.replace(/\D/g, "").slice(-10);
+
+const HOUR = 60 * 60 * 1000;
+
+// Check-in opens one hour before the service and closes 24 hours after it ends.
+// Check-ins after the end time are recorded as late.
+function windowState(startsAt: string, endsAt: string) {
+  const now = Date.now();
+  const start = new Date(startsAt).getTime();
+  const end = new Date(endsAt).getTime();
+  if (now < start - HOUR || now > end + 24 * HOUR) return { open: false, late: false };
+  return { open: true, late: now > end };
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const { action, service_id, phone, full_name, email, consent } = await req.json();
+    if (!service_id) return json({ error: "service_id required" }, 400);
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    const { data: service, error: serviceError } = await supabase
+      .from("services")
+      .select("id, title, starts_at, ends_at")
+      .eq("id", service_id)
+      .maybeSingle();
+    if (serviceError) throw serviceError;
+    if (!service) return json({ error: "Service not found" }, 404);
+
+    if (action === "info") {
+      const state = windowState(service.starts_at, service.ends_at);
+      return json({
+        title: service.title,
+        starts_at: service.starts_at,
+        ends_at: service.ends_at,
+        open: state.open,
+      });
+    }
+
+    const state = windowState(service.starts_at, service.ends_at);
+    if (!state.open) return json({ status: "closed" });
+
+    if (action === "member") {
+      const digits = lastTen(phone || "");
+      if (digits.length < 10) return json({ status: "invalid_phone" }, 400);
+
+      const member = await findMemberByPhone(supabase, digits);
+      if (!member) return json({ status: "not_found" });
+
+      return checkIn(supabase, service.id, { profile_id: member.id, visitor_id: null }, state.late);
+    }
+
+    if (action === "visitor") {
+      if (!full_name || !String(full_name).trim()) return json({ status: "name_required" }, 400);
+
+      const digits = lastTen(phone || "");
+      if (digits) {
+        // A registered member should check in with their phone, not as a new visitor.
+        const member = await findMemberByPhone(supabase, digits);
+        if (member) return json({ status: "is_member" });
+      }
+
+      const { data: visitor, error: visitorError } = await supabase
+        .from("visitors")
+        .insert({
+          full_name: String(full_name).trim().slice(0, 100),
+          phone: phone ? String(phone).trim().slice(0, 20) : null,
+          email: email ? String(email).trim().toLowerCase().slice(0, 255) : null,
+          consent_messages: consent === true,
+          consent_at: consent === true ? new Date().toISOString() : null,
+        })
+        .select("id")
+        .single();
+      if (visitorError || !visitor) throw visitorError ?? new Error("Visitor not saved");
+
+      return checkIn(supabase, service.id, { profile_id: null, visitor_id: visitor.id }, state.late);
+    }
+
+    return json({ error: "Unknown action" }, 400);
+  } catch (err) {
+    console.error("service-checkin error:", err);
+    return json({ error: "Something went wrong" }, 500);
+  }
+});
+
+async function findMemberByPhone(supabase: any, digits: string) {
+  const { data: profiles, error } = await supabase
+    .from("profiles")
+    .select("id, phone")
+    .not("phone", "is", null);
+  if (error) throw error;
+
+  const matches = (profiles || []).filter((p: any) => lastTen(p.phone || "") === digits);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+async function checkIn(
+  supabase: any,
+  serviceId: string,
+  who: { profile_id: string | null; visitor_id: string | null },
+  isLate: boolean
+) {
+  const { error } = await supabase.from("attendance").insert({
+    service_id: serviceId,
+    profile_id: who.profile_id,
+    visitor_id: who.visitor_id,
+    method: "qr",
+    is_late: isLate,
+  });
+
+  if (error) {
+    // 23505 = already checked in for this service.
+    if (error.code === "23505") return json({ status: "already" });
+    throw error;
+  }
+  return json({ status: "checked_in", late: isLate });
+}

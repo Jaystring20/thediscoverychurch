@@ -21,3 +21,6 @@ verify_jwt = false
 [functions.notify-camp-coordinator]
 verify_jwt = false
 
+[functions.service-checkin]
+verify_jwt = false
+

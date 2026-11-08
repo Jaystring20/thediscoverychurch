@@ -7,7 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { CalendarCheck, Loader2, Plus, Search, UserPlus } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import { CalendarCheck, Copy, Loader2, Plus, Printer, Search, UserPlus } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
@@ -297,6 +298,17 @@ function CheckInPanel({
 
   const isLate = (endsAt: string) => new Date() > new Date(endsAt);
 
+  const checkInUrl = `${window.location.origin}/check-in/${service.id}`;
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(checkInUrl);
+      toast.success("Check-in link copied");
+    } catch {
+      toast.error("Could not copy the link");
+    }
+  };
+
   const fetchRows = useCallback(async () => {
     setLoading(true);
     const { data, error } = await supabase
@@ -426,6 +438,24 @@ function CheckInPanel({
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 md:grid-cols-2">
+        <div className="flex flex-col items-center gap-4 rounded-md border p-4 sm:flex-row md:col-span-2">
+          <QRCodeSVG value={checkInUrl} size={120} />
+          <div className="space-y-2 text-center sm:text-left">
+            <div className="font-medium">Scan to check in</div>
+            <div className="break-all text-sm text-muted-foreground">{checkInUrl}</div>
+            <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
+              <Button size="sm" variant="outline" onClick={copyLink}>
+                <Copy className="h-4 w-4 mr-2" />
+                Copy link
+              </Button>
+              <Button size="sm" onClick={() => window.open(`/admin/print/${service.id}`, "_blank")}>
+                <Printer className="h-4 w-4 mr-2" />
+                Print sheet
+              </Button>
+            </div>
+          </div>
+        </div>
+
         <div className="space-y-3">
           <h3 className="font-semibold">Find a member</h3>
           <div className="flex gap-2">
