@@ -3,7 +3,7 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 
 const SITE = "https://www.thediscoverylagos.org";
 const SENDER = "The Discovery Lagos <admin@thediscoverylagos.org>";
-const SUBSTACK_URL = "https://thediscoverymarylandlagos.substack.com";
+const SUBSTACK_URL = "https://substack.com/@thediscoverymarylandlagos";
 const COMMUNITY_URL = `${SITE}/communities`;
 
 const corsHeaders = {
