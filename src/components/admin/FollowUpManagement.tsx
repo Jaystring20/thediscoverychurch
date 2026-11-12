@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { HeartHandshake, Loader2, Phone, Plus, Search } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { MessageTestCard } from "@/components/admin/MessageTestCard";
 
 interface Person {
   id: string;
@@ -152,6 +153,7 @@ export function FollowUpManagement({ isAdmin }: { isAdmin: boolean }) {
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
+        {isAdmin && <MessageTestCard />}
         {isAdmin && <AddCaseForm leaders={leaders} onCreated={fetchCases} userId={user?.id ?? null} />}
 
         {loading ? (

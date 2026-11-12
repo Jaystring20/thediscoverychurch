@@ -24,3 +24,12 @@ verify_jwt = false
 [functions.service-checkin]
 verify_jwt = false
 
+[functions.send-message]
+verify_jwt = true
+
+[functions.consent-confirm]
+verify_jwt = false
+
+[functions.consent-unsubscribe]
+verify_jwt = false
+

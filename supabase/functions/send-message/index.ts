@@ -1,0 +1,250 @@
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { Resend } from "https://esm.sh/resend@2.0.0";
+
+const SITE = "https://www.thediscoverylagos.org";
+const SENDER = "The Discovery Lagos <admin@thediscoverylagos.org>";
+const SUBSTACK_URL = "https://thediscoverymarylandlagos.substack.com";
+const COMMUNITY_URL = `${SITE}/communities`;
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+
+interface Links {
+  confirm: string;
+  unsubscribe: string;
+}
+
+interface Template {
+  subject: string;
+  // Consent-request emails can go to people who have not confirmed yet.
+  // Every other template needs the person to have opted in first.
+  requiresOptIn: boolean;
+  // Templates stay unapproved until the wording is signed off. Unapproved
+  // templates can only be sent as a test to an address the admin types in.
+  approved: boolean;
+  render: (name: string, links: Links) => string;
+}
+
+const TEMPLATES: Record<string, Template> = {
+  welcome_confirm: {
+    subject: "We miss you at The Discovery",
+    requiresOptIn: false,
+    approved: false,
+    render: (name, links) => `
+<p>Hello ${name || "friend"},</p>
+<p>It has been a long while since we last saw you, and we wanted to reach out. We hope you are well, and we are grateful you once came through The Discovery.</p>
+<p>We would love to keep you in the loop about what is happening: services, events, teachings, and the community. If you would like to keep receiving our emails, please confirm below:</p>
+<p><a href="${links.confirm}" style="display:inline-block;background:#6B21A8;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Keep me on the list</a></p>
+<p>Only people who confirm will get our regular emails. If you do not confirm, we will not send you more of these.</p>
+<p>You can also stay connected in other ways:</p>
+<ul>
+  <li>Newsletter: <a href="${SUBSTACK_URL}">${SUBSTACK_URL}</a></li>
+  <li>Community: <a href="${COMMUNITY_URL}">${COMMUNITY_URL}</a></li>
+</ul>
+<p>With love,<br>The Discovery Lagos</p>
+<p style="font-size:12px;color:#666;">If you ever want to stop hearing from us, <a href="${links.unsubscribe}">unsubscribe here</a>.</p>`,
+  },
+};
+
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function randomToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
+    );
+
+    // Only signed-in admins can send messages.
+    const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+    const { data: userData } = await supabase.auth.getUser(jwt);
+    if (!userData.user) return json({ error: "Sign in required" }, 401);
+
+    const { data: isAdmin } = await supabase.rpc("has_role", {
+      _user_id: userData.user.id,
+      _role: "admin",
+    });
+    if (!isAdmin) return json({ error: "Admins only" }, 403);
+
+    const body = await req.json();
+    const templateKey: string = body.template;
+    const campaign: string = body.campaign || "manual";
+    const dryRun: boolean = body.dry_run === true;
+    const testTo: string | undefined = body.test_to?.trim();
+    const template = TEMPLATES[templateKey];
+    if (!template) return json({ error: "Unknown template" }, 400);
+
+    let targets: { profile_id?: string; visitor_id?: string }[] = body.recipients || [];
+    let isTest = false;
+
+    if (testTo) {
+      // A test creates a clearly labelled test record, so the send is traceable.
+      const { data: testVisitor, error } = await supabase
+        .from("visitors")
+        .insert({ full_name: "Test recipient", email: testTo, group_tag: "TEST", source: "admin test", status: "unconfirmed" })
+        .select("id")
+        .single();
+      if (error || !testVisitor) throw error ?? new Error("Could not create test recipient");
+      targets = [{ visitor_id: testVisitor.id }];
+      isTest = true;
+    } else if (!template.approved) {
+      return json({ error: "This template is not approved for sending yet. Use a test address." }, 403);
+    }
+
+    const resend = new Resend(Deno.env.get("RESEND_API_KEY")!);
+    const results: { name: string; status: string; reason?: string }[] = [];
+    const runCampaign = isTest ? `test-${Date.now()}` : campaign;
+
+    for (const target of targets) {
+      const isProfile = !!target.profile_id;
+      const personId = target.profile_id ?? target.visitor_id;
+
+      const { data: person } = isProfile
+        ? await supabase.from("profiles").select("id, full_name, email").eq("id", target.profile_id!).maybeSingle()
+        : await supabase.from("visitors").select("id, full_name, email, status").eq("id", target.visitor_id!).maybeSingle();
+
+      if (!person) {
+        results.push({ name: "Unknown", status: "skipped", reason: "Person not found" });
+        continue;
+      }
+      const name = person.full_name ?? "";
+      const status = isProfile ? null : (person as { status: string }).status;
+
+      const { data: pref } = await supabase
+        .from("message_preferences")
+        .select("opted_in, consent_source")
+        .eq(isProfile ? "profile_id" : "visitor_id", personId!)
+        .eq("channel", "email")
+        .maybeSingle();
+
+      let skip: string | null = null;
+      if (!person.email) skip = "No email address";
+      else if (pref?.consent_source === "unsubscribed" || status === "unsubscribed") skip = "Unsubscribed";
+      else if (template.requiresOptIn && !pref?.opted_in) skip = "Not opted in";
+      else if (!template.requiresOptIn && pref?.opted_in) skip = "Already confirmed";
+
+      if (skip) {
+        results.push({ name, status: "skipped", reason: skip });
+        if (!dryRun) {
+          await supabase.from("message_log").insert({
+            idempotency_key: `${templateKey}:${runCampaign}:${personId}:skipped`,
+            profile_id: target.profile_id ?? null,
+            visitor_id: target.visitor_id ?? null,
+            template_key: templateKey,
+            to_address: person.email,
+            status: "skipped",
+            reason: skip,
+            created_by: userData.user.id,
+          });
+        }
+        continue;
+      }
+
+      if (dryRun) {
+        results.push({ name, status: "would_send" });
+        continue;
+      }
+
+      const { data: logRow, error: logError } = await supabase
+        .from("message_log")
+        .insert({
+          idempotency_key: `${templateKey}:${runCampaign}:${personId}`,
+          profile_id: target.profile_id ?? null,
+          visitor_id: target.visitor_id ?? null,
+          template_key: templateKey,
+          to_address: person.email,
+          status: "queued",
+          created_by: userData.user.id,
+        })
+        .select("id")
+        .single();
+      if (logError || !logRow) {
+        results.push({ name, status: "skipped", reason: "Already sent in this campaign" });
+        continue;
+      }
+
+      const confirmToken = randomToken();
+      const unsubscribeToken = randomToken();
+      await supabase.from("consent_tokens").insert([
+        {
+          token_hash: await sha256Hex(confirmToken),
+          purpose: "confirm",
+          profile_id: target.profile_id ?? null,
+          visitor_id: target.visitor_id ?? null,
+          expires_at: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+        },
+        {
+          token_hash: await sha256Hex(unsubscribeToken),
+          purpose: "unsubscribe",
+          profile_id: target.profile_id ?? null,
+          visitor_id: target.visitor_id ?? null,
+        },
+      ]);
+
+      const links: Links = {
+        confirm: `${SITE}/confirm/${confirmToken}`,
+        unsubscribe: `${SITE}/unsubscribe/${unsubscribeToken}`,
+      };
+
+      try {
+        const sent = await resend.emails.send({
+          from: SENDER,
+          to: [person.email],
+          subject: template.subject,
+          html: template.render(name, links),
+        });
+        await supabase
+          .from("message_log")
+          .update({ status: "sent", provider_id: sent.data?.id ?? null, sent_at: new Date().toISOString() })
+          .eq("id", logRow.id);
+        results.push({ name, status: "sent" });
+      } catch (sendError) {
+        const reason = sendError instanceof Error ? sendError.message : "Send failed";
+        await supabase.from("message_log").update({ status: "failed", reason }).eq("id", logRow.id);
+        results.push({ name, status: "failed", reason });
+      }
+
+      // Stay within the sending rate limit between emails.
+      await delay(600);
+    }
+
+    const count = (s: string) => results.filter((r) => r.status === s).length;
+    return json({
+      dry_run: dryRun,
+      test: isTest,
+      summary: {
+        sent: count("sent"),
+        failed: count("failed"),
+        skipped: count("skipped"),
+        would_send: count("would_send"),
+      },
+      results,
+    });
+  } catch (err) {
+    console.error("send-message error:", err);
+    return json({ error: "Something went wrong" }, 500);
+  }
+});

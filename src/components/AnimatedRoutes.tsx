@@ -25,6 +25,8 @@ import AdminDashboard from "@/pages/AdminDashboard";
 import OnboardingCommunities from "@/pages/OnboardingCommunities";
 import CheckIn from "@/pages/CheckIn";
 import ServicePrint from "@/pages/ServicePrint";
+import ConsentConfirm from "@/pages/ConsentConfirm";
+import ConsentUnsubscribe from "@/pages/ConsentUnsubscribe";
 import NotFound from "@/pages/NotFound";
 
 export const AnimatedRoutes = () => {
@@ -219,6 +221,22 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <CheckIn />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/confirm/:token"
+          element={
+            <PageTransition>
+              <ConsentConfirm />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/unsubscribe/:token"
+          element={
+            <PageTransition>
+              <ConsentUnsubscribe />
             </PageTransition>
           }
         />
