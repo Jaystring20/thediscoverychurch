@@ -11,6 +11,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { CalendarCheck, Copy, Loader2, Plus, Printer, Search, UserPlus } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { ManualQrSend } from "@/components/admin/ManualQrSend";
 
 const SERVICE_TYPES = [
   { value: "sunday", label: "Sunday service" },
@@ -168,6 +169,8 @@ export function ServicesManagement() {
           onChanged={fetchServices}
         />
       )}
+
+      {selected && <ManualQrSend serviceId={selected.id} serviceTitle={selected.title} />}
     </div>
   );
 }

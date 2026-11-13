@@ -2,11 +2,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@2.0.0";
 import qrcode from "https://esm.sh/qrcode-generator@1.4.4";
 
-// Called by pg_cron, not by users. It creates the week's recurring services and
-// emails the check-in QR code to every leader. Actions:
-//   create - 7:00 am Lagos: create today's services and send the QR email
-//   remind - 1:00 pm Lagos: send the reminder with the same QR code
-// Body options: { action, dry_run?, test_to? }
+// Two callers:
+//   1. pg_cron (scheduled), sends the shared x-cron-secret header:
+//      create - 7:00 am Lagos: create today's services and send the QR email to leaders
+//      remind - 1:00 pm Lagos: send the reminder with the same QR code to leaders
+//   2. The admin dashboard, sends the admin's session token:
+//      manual - send the QR email for one service to one person (profile_id)
+// Body options: { action, dry_run?, test_to?, service_id?, profile_id? }
 //   dry_run: report what would happen, change nothing
 //   test_to: send the QR email to this one address only, and log nothing
 
@@ -60,12 +62,14 @@ function qrSvg(url: string): string {
   return qr.createSvgTag({ cellSize: 10, margin: 4, scalable: true });
 }
 
-function emailHtml(kind: "qr_created" | "qr_reminder", title: string, startsAt: Date, checkInUrl: string, name: string) {
+type Kind = "qr_created" | "qr_reminder" | "manual";
+
+function emailHtml(kind: Kind, title: string, startsAt: Date, checkInUrl: string, name: string) {
   const when = lagosLabel(startsAt);
   const intro =
-    kind === "qr_created"
-      ? `The check-in QR code for <strong>${title}</strong> on ${when} is ready. It is attached to this email as an image you can download and print or show on screen.`
-      : `Reminder: <strong>${title}</strong> starts at ${when}. The check-in QR code is attached again, so you can download it before the service.`;
+    kind === "qr_reminder"
+      ? `Reminder: <strong>${title}</strong> starts at ${when}. The check-in QR code is attached again, so you can download it before the service.`
+      : `The check-in QR code for <strong>${title}</strong> on ${when} is ready. It is attached to this email as an image you can download and print or show on screen.`;
   return `
 <p>Hello ${name || "leader"},</p>
 <p>${intro}</p>
@@ -74,32 +78,87 @@ function emailHtml(kind: "qr_created" | "qr_reminder", title: string, startsAt: 
 <p>With love,<br>The Discovery Lagos</p>`;
 }
 
+function qrAttachment(checkInUrl: string) {
+  return { filename: "check-in-qr.svg", content: btoa(qrSvg(checkInUrl)) };
+}
+
+// True only when the request carries a valid session for a signed-in admin.
+async function isAdminRequest(req: Request, supabase: ReturnType<typeof createClient>): Promise<boolean> {
+  const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+  if (!jwt) return false;
+  const { data: userData } = await supabase.auth.getUser(jwt);
+  if (!userData.user) return false;
+  const { data: isAdmin } = await supabase.rpc("has_role", { _user_id: userData.user.id, _role: "admin" });
+  return !!isAdmin;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
 
   try {
-    // Only the scheduler (which knows the shared secret) may run this.
-    const expected = Deno.env.get("CRON_SECRET");
-    if (!expected || req.headers.get("x-cron-secret") !== expected) {
-      return json({ error: "Not allowed" }, 401);
-    }
-
     const body = await req.json().catch(() => ({}));
     const action: string = body.action;
-    if (action !== "create" && action !== "remind") {
-      return json({ error: "action must be 'create' or 'remind'" }, 400);
-    }
     const dryRun: boolean = body.dry_run === true;
     const testTo: string | undefined = body.test_to?.trim();
-    const kind = action === "create" ? "qr_created" : "qr_reminder";
 
     const supabase = createClient(
       Deno.env.get("SUPABASE_URL")!,
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
     const resend = new Resend(Deno.env.get("RESEND_API_KEY")!);
+
+    // Manual sends come from the admin dashboard, so check the admin session.
+    if (action === "manual") {
+      if (!(await isAdminRequest(req, supabase))) return json({ error: "Admins only" }, 403);
+
+      const { data: service } = await supabase
+        .from("services")
+        .select("id, title, starts_at")
+        .eq("id", body.service_id)
+        .maybeSingle();
+      if (!service) return json({ error: "Service not found" }, 404);
+
+      let to: { name: string; email: string | null } | null = null;
+      if (testTo) {
+        to = { name: "Test", email: testTo };
+      } else {
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("full_name, email")
+          .eq("id", body.profile_id)
+          .maybeSingle();
+        if (!profile) return json({ error: "Person not found" }, 404);
+        to = { name: profile.full_name ?? "", email: profile.email };
+      }
+      if (!to.email) return json({ error: "This person has no email address" }, 400);
+
+      const startsAt = new Date(service.starts_at);
+      const checkInUrl = `${SITE}/check-in/${service.id}`;
+      if (dryRun) {
+        return json({ action, dry_run: true, to: to.email, check_in_url: checkInUrl });
+      }
+
+      const sent = await resend.emails.send({
+        from: SENDER,
+        to: [to.email],
+        subject: `Check-in QR code: ${service.title}, ${lagosLabel(startsAt, false)}`,
+        html: emailHtml("manual", service.title, startsAt, checkInUrl, to.name),
+        attachments: [qrAttachment(checkInUrl)],
+      });
+      return json({ action, sent: true, to: to.email, provider_id: sent.data?.id ?? null, check_in_url: checkInUrl });
+    }
+
+    // Everything else is the scheduler, which needs the shared secret.
+    const expected = Deno.env.get("CRON_SECRET");
+    if (!expected || req.headers.get("x-cron-secret") !== expected) {
+      return json({ error: "Not allowed" }, 401);
+    }
+    if (action !== "create" && action !== "remind") {
+      return json({ error: "action must be 'create', 'remind' or 'manual'" }, 400);
+    }
+    const kind: Kind = action === "create" ? "qr_created" : "qr_reminder";
 
     const today = lagosToday();
     const { data: rules, error: rulesError } = await supabase
@@ -159,8 +218,7 @@ Deno.serve(async (req) => {
       }
 
       const checkInUrl = `${SITE}/check-in/${service.id}`;
-      const svg = qrSvg(checkInUrl);
-      const attachment = { filename: "check-in-qr.svg", content: btoa(svg) };
+      const attachment = qrAttachment(checkInUrl);
       const subject =
         kind === "qr_created"
           ? `Check-in QR code: ${rule.title}, ${lagosLabel(startsAt, false)}`
