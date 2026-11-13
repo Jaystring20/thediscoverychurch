@@ -1,17 +1,21 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Mail, Search } from "lucide-react";
+import { Loader2, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 interface Person {
   id: string;
   full_name: string | null;
   email: string | null;
+  phone: string | null;
 }
+
+// Characters that have a special meaning in PostgREST filter strings.
+const escapeFilter = (term: string) => term.replace(/[,()%*]/g, " ").trim();
 
 // Sends the check-in QR email for one service to one person, for example a leader
 // who needs it before the service. Nothing is sent to anyone else.
@@ -19,28 +23,44 @@ export function ManualQrSend({ serviceId, serviceTitle }: { serviceId: string; s
   const [query, setQuery] = useState("");
   const [matches, setMatches] = useState<Person[]>([]);
   const [searching, setSearching] = useState(false);
+  const [searched, setSearched] = useState(false);
   const [sendingTo, setSendingTo] = useState<string | null>(null);
+  // Only the newest search may update the list, so slow old results cannot overwrite new ones.
+  const latestSearch = useRef(0);
 
-  const search = async () => {
-    const term = query.trim();
+  // Search as the admin types: after a short pause, match name, email or phone.
+  useEffect(() => {
+    const term = escapeFilter(query);
     if (term.length < 2) {
-      toast.error("Type at least two characters");
+      setMatches([]);
+      setSearched(false);
+      setSearching(false);
       return;
     }
+
+    const requestId = ++latestSearch.current;
     setSearching(true);
-    const { data, error } = await supabase
-      .from("profiles")
-      .select("id, full_name, email")
-      .ilike("full_name", `%${term}%`)
-      .limit(10);
-    setSearching(false);
-    if (error) {
-      console.error("Error searching people:", error);
-      toast.error("Search failed");
-      return;
-    }
-    setMatches((data as Person[]) || []);
-  };
+    const timer = setTimeout(async () => {
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id, full_name, email, phone")
+        .or(`full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`)
+        .order("full_name", { ascending: true })
+        .limit(10);
+
+      if (requestId !== latestSearch.current) return;
+      setSearching(false);
+      setSearched(true);
+      if (error) {
+        console.error("Error searching people:", error);
+        toast.error("Search failed");
+        return;
+      }
+      setMatches((data as Person[]) || []);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [query]);
 
   const sendTo = async (person: Person) => {
     setSendingTo(person.id);
@@ -68,16 +88,16 @@ export function ManualQrSend({ serviceId, serviceTitle }: { serviceId: string; s
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex gap-2">
+        <div className="relative">
           <Input
-            placeholder="Person's name"
+            placeholder="Type a name, email or phone number"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && search()}
+            autoComplete="off"
           />
-          <Button variant="outline" onClick={search} disabled={searching}>
-            {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-          </Button>
+          {searching && (
+            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          )}
         </div>
 
         {matches.length > 0 && (
@@ -86,7 +106,10 @@ export function ManualQrSend({ serviceId, serviceTitle }: { serviceId: string; s
               <li key={m.id} className="flex items-center justify-between gap-3 p-3">
                 <div>
                   <div className="font-medium">{m.full_name ?? "No name"}</div>
-                  <div className="text-sm text-muted-foreground">{m.email ?? "No email address"}</div>
+                  <div className="text-sm text-muted-foreground">
+                    {m.email ?? "No email address"}
+                    {m.phone ? ` · ${m.phone}` : ""}
+                  </div>
                 </div>
                 {m.email ? (
                   <Button size="sm" onClick={() => sendTo(m)} disabled={sendingTo !== null}>
@@ -98,6 +121,10 @@ export function ManualQrSend({ serviceId, serviceTitle }: { serviceId: string; s
               </li>
             ))}
           </ul>
+        )}
+
+        {searched && !searching && matches.length === 0 && query.trim().length >= 2 && (
+          <p className="text-sm text-muted-foreground">No one matches "{query.trim()}".</p>
         )}
       </CardContent>
     </Card>
