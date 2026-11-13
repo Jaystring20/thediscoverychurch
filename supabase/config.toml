@@ -33,3 +33,6 @@ verify_jwt = false
 [functions.consent-unsubscribe]
 verify_jwt = false
 
+
+[functions.sunday-service-automation]
+verify_jwt = false
