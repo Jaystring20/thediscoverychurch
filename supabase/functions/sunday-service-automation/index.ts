@@ -55,11 +55,84 @@ const lagosLabel = (d: Date, withTime = true) =>
     ...(withTime ? { hour: "numeric", minute: "2-digit" } : {}),
   });
 
-function qrSvg(url: string): string {
+// Builds a PNG of the QR code with no extra libraries: the pixels are written
+// straight into the PNG format and compressed with the built-in zlib stream.
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function crc32(data: Uint8Array): number {
+  let c = 0xffffffff;
+  for (const b of data) c = CRC_TABLE[(c ^ b) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type: string, data: Uint8Array): Uint8Array {
+  const out = new Uint8Array(12 + data.length);
+  const view = new DataView(out.buffer);
+  view.setUint32(0, data.length);
+  for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i);
+  out.set(data, 8);
+  view.setUint32(8 + data.length, crc32(out.subarray(4, 8 + data.length)));
+  return out;
+}
+
+async function qrPng(url: string, scale = 10, margin = 4): Promise<Uint8Array> {
   const qr = qrcode(0, "M");
   qr.addData(url);
   qr.make();
-  return qr.createSvgTag({ cellSize: 10, margin: 4, scalable: true });
+  const modules = qr.getModuleCount();
+  const size = (modules + margin * 2) * scale;
+
+  // One filter byte per row, then one grey byte per pixel (0 = black, 255 = white).
+  const raw = new Uint8Array(size * (size + 1));
+  for (let y = 0; y < size; y++) {
+    const my = Math.floor(y / scale) - margin;
+    for (let x = 0; x < size; x++) {
+      const mx = Math.floor(x / scale) - margin;
+      const dark = mx >= 0 && my >= 0 && mx < modules && my < modules && qr.isDark(my, mx);
+      raw[y * (size + 1) + 1 + x] = dark ? 0 : 255;
+    }
+  }
+  const compressed = new Uint8Array(
+    await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()
+  );
+
+  const header = new Uint8Array(13);
+  const hv = new DataView(header.buffer);
+  hv.setUint32(0, size);
+  hv.setUint32(4, size);
+  header[8] = 8; // bit depth
+  header[9] = 0; // greyscale
+  // compression, filter and interlace methods stay 0
+
+  const parts = [
+    Uint8Array.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk("IHDR", header),
+    pngChunk("IDAT", compressed),
+    pngChunk("IEND", new Uint8Array(0)),
+  ];
+  const png = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let offset = 0;
+  for (const p of parts) {
+    png.set(p, offset);
+    offset += p.length;
+  }
+  return png;
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
 }
 
 type Kind = "qr_created" | "qr_reminder" | "manual";
@@ -78,8 +151,8 @@ function emailHtml(kind: Kind, title: string, startsAt: Date, checkInUrl: string
 <p>With love,<br>The Discovery Lagos</p>`;
 }
 
-function qrAttachment(checkInUrl: string) {
-  return { filename: "check-in-qr.svg", content: btoa(qrSvg(checkInUrl)) };
+async function qrAttachment(checkInUrl: string) {
+  return { filename: "check-in-qr.png", content: toBase64(await qrPng(checkInUrl)), contentType: "image/png" };
 }
 
 // True only when the request carries a valid session for a signed-in admin.
@@ -145,7 +218,7 @@ Deno.serve(async (req) => {
         to: [to.email],
         subject: `Check-in QR code: ${service.title}, ${lagosLabel(startsAt, false)}`,
         html: emailHtml("manual", service.title, startsAt, checkInUrl, to.name),
-        attachments: [qrAttachment(checkInUrl)],
+        attachments: [await qrAttachment(checkInUrl)],
       });
       return json({ action, sent: true, to: to.email, provider_id: sent.data?.id ?? null, check_in_url: checkInUrl });
     }
@@ -218,7 +291,7 @@ Deno.serve(async (req) => {
       }
 
       const checkInUrl = `${SITE}/check-in/${service.id}`;
-      const attachment = qrAttachment(checkInUrl);
+      const attachment = await qrAttachment(checkInUrl);
       const subject =
         kind === "qr_created"
           ? `Check-in QR code: ${rule.title}, ${lagosLabel(startsAt, false)}`
