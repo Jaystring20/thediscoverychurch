@@ -37,7 +37,7 @@ const TEMPLATES: Record<string, Template> = {
   welcome_confirm: {
     subject: "We miss you at The Discovery",
     requiresOptIn: false,
-    approved: false,
+    approved: true,
     render: (name, links) => `
 <p>Hello ${name || "friend"},</p>
 <p>It has been a long while since we last saw you, and we wanted to reach out. We hope you are well, and we are grateful you once came through The Discovery.</p>
