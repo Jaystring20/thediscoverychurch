@@ -8,7 +8,7 @@ const COMMUNITY_URL = `${SITE}/communities`;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-cron-secret",
 };
 
 const json = (body: unknown, status = 200) =>
@@ -78,16 +78,22 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // Only signed-in admins can send messages.
-    const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
-    const { data: userData } = await supabase.auth.getUser(jwt);
-    if (!userData.user) return json({ error: "Sign in required" }, 401);
+    // Either the scheduler (shared cron secret) or a signed-in admin can send messages.
+    const cronSecret = Deno.env.get("CRON_SECRET");
+    const isScheduler = !!cronSecret && req.headers.get("x-cron-secret") === cronSecret;
+    let actorId: string | null = null;
+    if (!isScheduler) {
+      const jwt = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+      const { data: userData } = await supabase.auth.getUser(jwt);
+      if (!userData.user) return json({ error: "Sign in required" }, 401);
 
-    const { data: isAdmin } = await supabase.rpc("has_role", {
-      _user_id: userData.user.id,
-      _role: "admin",
-    });
-    if (!isAdmin) return json({ error: "Admins only" }, 403);
+      const { data: isAdmin } = await supabase.rpc("has_role", {
+        _user_id: userData.user.id,
+        _role: "admin",
+      });
+      if (!isAdmin) return json({ error: "Admins only" }, 403);
+      actorId = userData.user.id;
+    }
 
     const body = await req.json();
     const templateKey: string = body.template;
@@ -157,7 +163,7 @@ Deno.serve(async (req) => {
             to_address: person.email,
             status: "skipped",
             reason: skip,
-            created_by: userData.user.id,
+            created_by: actorId,
           });
         }
         continue;
@@ -177,7 +183,7 @@ Deno.serve(async (req) => {
           template_key: templateKey,
           to_address: person.email,
           status: "queued",
-          created_by: userData.user.id,
+          created_by: actorId,
         })
         .select("id")
         .single();

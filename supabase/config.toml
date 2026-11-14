@@ -25,7 +25,7 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.send-message]
-verify_jwt = true
+verify_jwt = false
 
 [functions.consent-confirm]
 verify_jwt = false
