@@ -1,0 +1,60 @@
+# Runs the Sunday QR-code jobs for the Lagos service by calling the
+# sunday-service-automation function. Times are UTC (Lagos is UTC+1):
+#   06:00 UTC Sunday = 7:00 am Lagos  -> create the service and email the QR
+#   12:00 UTC Sunday = 1:00 pm Lagos  -> send the reminder
+#
+# Needs a repository secret named CRON_SECRET with the same value as the
+# CRON_SECRET set for the Supabase function.
+
+name: Scheduled church jobs
+
+on:
+  schedule:
+    - cron: "0 6 * * 0"
+    - cron: "0 12 * * 0"
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "Which job to run"
+        required: true
+        default: "create"
+        type: choice
+        options:
+          - create
+          - remind
+      dry_run:
+        description: "Only report what would happen (no emails, no services created)"
+        required: true
+        default: true
+        type: boolean
+
+jobs:
+  sunday-create:
+    if: github.event_name == 'schedule' && github.event.schedule == '0 6 * * 0' || github.event_name == 'workflow_dispatch' && inputs.action == 'create'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the Sunday service and email the QR to leaders
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/sunday-service-automation" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"action\":\"create\",\"dry_run\":${DRY_RUN:-false}}"
+
+  sunday-remind:
+    if: github.event_name == 'schedule' && github.event.schedule == '0 12 * * 0' || github.event_name == 'workflow_dispatch' && inputs.action == 'remind'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the 1 pm reminder with the QR
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/sunday-service-automation" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"action\":\"remind\",\"dry_run\":${DRY_RUN:-false}}"
