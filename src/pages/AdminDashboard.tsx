@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake, Contact } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
@@ -16,6 +16,7 @@ import { CampManagement } from "@/components/admin/CampManagement";
 import { CommunitiesManagement } from "@/components/admin/CommunitiesManagement";
 import { ServicesManagement } from "@/components/admin/ServicesManagement";
 import { FollowUpManagement } from "@/components/admin/FollowUpManagement";
+import { ContactsManagement } from "@/components/admin/ContactsManagement";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -152,6 +153,10 @@ export default function AdminDashboard() {
                 <HeartHandshake className="h-4 w-4" />
                 <span className="hidden sm:inline">Follow-up</span>
               </TabsTrigger>
+              <TabsTrigger value="contacts" className="gap-2">
+                <Contact className="h-4 w-4" />
+                <span className="hidden sm:inline">Contacts</span>
+              </TabsTrigger>
               <TabsTrigger value="camp" className="gap-2">
                 <Tent className="h-4 w-4" />
                 <span className="hidden sm:inline">Camp</span>
@@ -187,6 +192,9 @@ export default function AdminDashboard() {
               </TabsContent>
               <TabsContent value="followup">
                 <FollowUpManagement isAdmin={true} />
+              </TabsContent>
+              <TabsContent value="contacts">
+                <ContactsManagement />
               </TabsContent>
             </>
           )}
