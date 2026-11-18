@@ -10,6 +10,7 @@ import { HeartHandshake, Loader2, Phone, Plus, Search } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { MessageTestCard } from "@/components/admin/MessageTestCard";
+import { VisitorReviewQueue } from "@/components/admin/VisitorReviewQueue";
 
 interface Person {
   id: string;
@@ -19,7 +20,7 @@ interface Person {
 
 interface CaseRow {
   id: string;
-  status: "open" | "closed";
+  status: "open" | "closed" | "dismissed";
   assigned_to: string | null;
   created_at: string;
   profile_id: string | null;
@@ -48,6 +49,7 @@ export function FollowUpManagement({ isAdmin }: { isAdmin: boolean }) {
       .from("follow_up_cases")
       .select("id, status, assigned_to, created_at, profile_id, visitor_id, profiles(id, full_name, phone), visitors(full_name, phone)")
       .order("created_at", { ascending: false });
+    query = query.neq("status", "dismissed");
     if (showOpenOnly) query = query.eq("status", "open");
 
     const { data, error } = await query;
@@ -154,6 +156,7 @@ export function FollowUpManagement({ isAdmin }: { isAdmin: boolean }) {
       </CardHeader>
       <CardContent className="space-y-6">
         {isAdmin && <MessageTestCard />}
+        {isAdmin && <VisitorReviewQueue leaders={leaders} userId={user?.id ?? null} onChanged={fetchCases} />}
         {isAdmin && <AddCaseForm leaders={leaders} onCreated={fetchCases} userId={user?.id ?? null} />}
 
         {loading ? (
