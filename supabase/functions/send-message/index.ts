@@ -52,6 +52,26 @@ const TEMPLATES: Record<string, Template> = {
 <p>With love,<br>The Discovery Lagos</p>
 <p style="font-size:12px;color:#666;">If you ever want to stop hearing from us, <a href="${links.unsubscribe}">unsubscribe here</a>.</p>`,
   },
+  // For people who just checked in at a service. Stays unapproved until the
+  // wording is signed off.
+  checkin_welcome: {
+    subject: "Thank you for visiting The Discovery",
+    requiresOptIn: false,
+    approved: false,
+    render: (name, links) => `
+<p>Hello ${name || "friend"},</p>
+<p>Thank you for worshipping with us at The Discovery Lagos. We were glad to have you with us, and we hope you felt welcome.</p>
+<p>We would love to stay in touch about services, events, teachings, and the community. If you would like to hear from us by email, please confirm below:</p>
+<p><a href="${links.confirm}" style="display:inline-block;background:#6B21A8;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Keep me on the list</a></p>
+<p>Only people who confirm will get our regular emails. If you do not confirm, we will not send you more of these.</p>
+<p>You can also stay connected in other ways:</p>
+<ul>
+  <li>Newsletter: <a href="${SUBSTACK_URL}">${SUBSTACK_URL}</a></li>
+  <li>Community: <a href="${COMMUNITY_URL}">${COMMUNITY_URL}</a></li>
+</ul>
+<p>With love,<br>The Discovery Lagos</p>
+<p style="font-size:12px;color:#666;">If you ever want to stop hearing from us, <a href="${links.unsubscribe}">unsubscribe here</a>.</p>`,
+  },
 };
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -105,6 +125,39 @@ Deno.serve(async (req) => {
 
     let targets: { profile_id?: string; visitor_id?: string }[] = body.recipients || [];
     let isTest = false;
+
+    // Audience "recent_checkins": visitors who checked in within the last
+    // window_hours, gave consent and an email, and have not had this template yet.
+    if (body.audience === "recent_checkins" && !testTo) {
+      const hours = Math.min(Math.max(Number(body.window_hours) || 24, 1), 24 * 30);
+      const since = new Date(Date.now() - hours * 3600_000).toISOString();
+      const { data: recent } = await supabase
+        .from("attendance")
+        .select("visitor_id")
+        .not("visitor_id", "is", null)
+        .gte("checked_in_at", since);
+      const ids = [...new Set((recent ?? []).map((a) => a.visitor_id as string))];
+      targets = [];
+      if (ids.length > 0) {
+        const { data: eligible } = await supabase
+          .from("visitors")
+          .select("id")
+          .in("id", ids)
+          .eq("consent_messages", true)
+          .not("email", "is", null)
+          .neq("status", "unsubscribed");
+        const { data: already } = await supabase
+          .from("message_log")
+          .select("visitor_id")
+          .eq("template_key", templateKey)
+          .in("visitor_id", ids);
+        const done = new Set((already ?? []).map((m) => m.visitor_id as string));
+        targets = (eligible ?? [])
+          .filter((v) => !done.has(v.id as string))
+          .slice(0, 200)
+          .map((v) => ({ visitor_id: v.id as string }));
+      }
+    }
 
     if (testTo) {
       // A test creates a clearly labelled test record, so the send is traceable.

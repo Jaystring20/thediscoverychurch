@@ -1,4 +1,4 @@
-# Runs the Sunday QR-code jobs for the Lagos service by calling the
+# Runs the Sunday QR-code jobs and the check-in welcome email by calling the
 # sunday-service-automation function. Times are UTC (Lagos is UTC+1):
 #   06:00 UTC Sunday = 7:00 am Lagos  -> create the service and email the QR
 #   12:00 UTC Sunday = 1:00 pm Lagos  -> send the reminder
@@ -12,6 +12,7 @@ on:
   schedule:
     - cron: "0 6 * * 0"
     - cron: "0 12 * * 0"
+    - cron: "*/30 * * * *"
   workflow_dispatch:
     inputs:
       action:
@@ -22,6 +23,12 @@ on:
         options:
           - create
           - remind
+          - welcome
+      window_hours:
+        description: "welcome only: include check-ins from the last N hours (24 is the normal window)"
+        required: false
+        default: "24"
+        type: string
       dry_run:
         description: "Only report what would happen (no emails, no services created)"
         required: true
@@ -58,3 +65,19 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-cron-secret: ${CRON_SECRET}" \
             -d "{\"action\":\"remind\",\"dry_run\":${DRY_RUN:-false}}"
+
+  checkin-welcome:
+    if: github.event_name == 'schedule' && github.event.schedule == '*/30 * * * *' || github.event_name == 'workflow_dispatch' && inputs.action == 'welcome'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the welcome email to recent check-ins who gave consent
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+          WINDOW_HOURS: ${{ inputs.window_hours || '24' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/send-message" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"template\":\"checkin_welcome\",\"campaign\":\"checkin-welcome\",\"audience\":\"recent_checkins\",\"window_hours\":${WINDOW_HOURS},\"dry_run\":${DRY_RUN:-false}}"
