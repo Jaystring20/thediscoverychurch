@@ -140,21 +140,35 @@ Deno.serve(async (req) => {
       if (ids.length > 0) {
         const { data: eligible } = await supabase
           .from("visitors")
-          .select("id")
+          .select("id, email, created_at")
           .in("id", ids)
           .eq("consent_messages", true)
           .not("email", "is", null)
-          .neq("status", "unsubscribed");
+          .neq("status", "unsubscribed")
+          .order("created_at", { ascending: true });
+        const emails = (eligible ?? []).map((v) => (v.email as string).trim().toLowerCase());
+        // Skip anyone already sent this template, matched by visitor or by email address,
+        // so a person who checked in twice (two visitor records) gets one email.
         const { data: already } = await supabase
           .from("message_log")
-          .select("visitor_id")
+          .select("visitor_id, to_address")
           .eq("template_key", templateKey)
-          .in("visitor_id", ids);
+          .or(
+            emails.length > 0
+              ? `visitor_id.in.(${ids.join(",")}),to_address.in.(${emails.map((e) => `"${e}"`).join(",")})`
+              : `visitor_id.in.(${ids.join(",")})`,
+          );
         const done = new Set((already ?? []).map((m) => m.visitor_id as string));
-        targets = (eligible ?? [])
-          .filter((v) => !done.has(v.id as string))
-          .slice(0, 200)
-          .map((v) => ({ visitor_id: v.id as string }));
+        const doneEmails = new Set((already ?? []).map((m) => String(m.to_address ?? "").trim().toLowerCase()));
+        const seen = new Set<string>();
+        targets = [];
+        for (const v of eligible ?? []) {
+          const email = (v.email as string).trim().toLowerCase();
+          if (done.has(v.id as string) || doneEmails.has(email) || seen.has(email)) continue;
+          seen.add(email);
+          targets.push({ visitor_id: v.id as string });
+          if (targets.length >= 200) break;
+        }
       }
     }
 
