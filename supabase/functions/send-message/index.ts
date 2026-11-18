@@ -52,12 +52,11 @@ const TEMPLATES: Record<string, Template> = {
 <p>With love,<br>The Discovery Lagos</p>
 <p style="font-size:12px;color:#666;">If you ever want to stop hearing from us, <a href="${links.unsubscribe}">unsubscribe here</a>.</p>`,
   },
-  // For people who just checked in at a service. Stays unapproved until the
-  // wording is signed off.
+  // For people who just checked in at a service. Wording approved by the church.
   checkin_welcome: {
     subject: "Thank you for visiting The Discovery",
     requiresOptIn: false,
-    approved: false,
+    approved: true,
     render: (name, links) => `
 <p>Hello ${name || "friend"},</p>
 <p>Thank you for worshipping with us at The Discovery Lagos. We were glad to have you with us, and we hope you felt welcome.</p>
