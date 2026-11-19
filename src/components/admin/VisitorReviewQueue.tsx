@@ -4,6 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Loader2, Phone, UserCheck } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { notifyLeaderOfAssignment, sendAssignmentSample } from "@/lib/notifyLeader";
 import { format } from "date-fns";
 import { toast } from "sonner";
 
@@ -47,6 +49,8 @@ export function VisitorReviewQueue({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [leaderId, setLeaderId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sampleTo, setSampleTo] = useState("");
+  const [sampling, setSampling] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -92,6 +96,7 @@ export function VisitorReviewQueue({
     if (ids.length === 0) return;
     setBusy(true);
     let done = 0;
+    const createdCaseIds: string[] = [];
     for (const visitorId of ids) {
       const { data: created, error } = await supabase
         .from("follow_up_cases")
@@ -109,6 +114,7 @@ export function VisitorReviewQueue({
         to_user: leaderId,
         actor: userId,
       });
+      createdCaseIds.push(created.id);
       done += 1;
     }
     setBusy(false);
@@ -118,6 +124,18 @@ export function VisitorReviewQueue({
     }
     const leader = leaders.find((l) => l.id === leaderId)?.full_name ?? "the leader";
     await finish(`${done} ${done === 1 ? "person" : "people"} assigned to ${leader}`);
+    await notifyLeaderOfAssignment(leaderId, createdCaseIds);
+  };
+
+  const sendSample = async () => {
+    const to = sampleTo.trim();
+    if (!to.includes("@")) {
+      toast.error("Type an email address first");
+      return;
+    }
+    setSampling(true);
+    await sendAssignmentSample(to, false);
+    setSampling(false);
   };
 
   const dismiss = async (ids: string[]) => {
@@ -249,6 +267,20 @@ export function VisitorReviewQueue({
           </Table>
         </div>
       )}
+
+      <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+        <span className="text-sm text-muted-foreground">Leaders are emailed when you assign them people. See a sample:</span>
+        <Input
+          type="email"
+          placeholder="your email"
+          className="h-9 w-56"
+          value={sampleTo}
+          onChange={(e) => setSampleTo(e.target.value)}
+        />
+        <Button size="sm" variant="outline" disabled={sampling} onClick={sendSample}>
+          {sampling ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send sample"}
+        </Button>
+      </div>
     </div>
   );
 }

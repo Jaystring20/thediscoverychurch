@@ -11,6 +11,7 @@ import { format } from "date-fns";
 import { toast } from "sonner";
 import { MessageTestCard } from "@/components/admin/MessageTestCard";
 import { VisitorReviewQueue } from "@/components/admin/VisitorReviewQueue";
+import { notifyLeaderOfAssignment } from "@/lib/notifyLeader";
 
 interface Person {
   id: string;
@@ -110,6 +111,7 @@ export function FollowUpManagement({ isAdmin }: { isAdmin: boolean }) {
 
     toast.success(`Case assigned to ${leaderName(toUser)}`);
     fetchCases();
+    await notifyLeaderOfAssignment(toUser, [caseRow.id]);
   };
 
   const closeCase = async (caseRow: CaseRow) => {
@@ -310,6 +312,7 @@ function AddCaseForm({
     setMatches([]);
     setQuery("");
     onCreated();
+    await notifyLeaderOfAssignment(leaderId, [created.id]);
   };
 
   return (

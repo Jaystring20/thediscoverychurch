@@ -39,3 +39,6 @@ verify_jwt = false
 
 [functions.leader-portal]
 verify_jwt = false
+
+[functions.notify-leader-assignment]
+verify_jwt = false
