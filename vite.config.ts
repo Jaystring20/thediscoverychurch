@@ -16,7 +16,10 @@ export default defineConfig(({ mode }) => ({
       registerType: "autoUpdate",
       workbox: {
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/~oauth/],
+        // Links people open from emails and QR codes must always load the latest app.
+        // Without this, a device that has visited before serves its cached copy, which
+        // may predate the page and shows a 404 until the next reload.
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/leader\//, /^\/confirm\//, /^\/unsubscribe\//, /^\/check-in\//],
       },
       manifest: {
         name: "The Discovery",
