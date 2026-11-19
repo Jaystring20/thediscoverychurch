@@ -3,7 +3,7 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 import qrcode from "https://esm.sh/qrcode-generator@1.4.4";
 
 // Two callers:
-//   1. pg_cron (scheduled), sends the shared x-cron-secret header:
+//   1. The scheduler (GitHub Actions), sends the shared x-cron-secret header:
 //      create - 7:00 am Lagos: create today's services and send the QR email to leaders
 //      remind - 1:00 pm Lagos: send the reminder with the same QR code to leaders
 //   2. The admin dashboard, sends the admin's session token:
@@ -137,7 +137,7 @@ function toBase64(bytes: Uint8Array): string {
 
 type Kind = "qr_created" | "qr_reminder" | "manual";
 
-function emailHtml(kind: Kind, title: string, startsAt: Date, checkInUrl: string, name: string) {
+function emailHtml(kind: Kind, title: string, startsAt: Date, checkInUrl: string, name: string, leaderUrl?: string) {
   const when = lagosLabel(startsAt);
   const intro =
     kind === "qr_reminder"
@@ -147,12 +147,34 @@ function emailHtml(kind: Kind, title: string, startsAt: Date, checkInUrl: string
 <p>Hello ${name || "leader"},</p>
 <p>${intro}</p>
 <p>Check-in link: <a href="${checkInUrl}">${checkInUrl}</a></p>
-<p>The code is unique to this service, so please use the one sent for this Sunday and not an older one.</p>
+<p>The code is unique to this service, so please use the one sent for this Sunday and not an older one.</p>${
+    leaderUrl
+      ? `
+<p><a href="${leaderUrl}" style="display:inline-block;background:#6B21A8;color:#fff;padding:12px 24px;border-radius:8px;text-decoration:none;font-weight:bold;">Open my leader page</a></p>
+<p style="font-size:13px;color:#555;">Your private page shows the QR code, how many people have checked in, and the people assigned to you. No sign-in needed. Please do not forward this link. It works for 30 days.</p>`
+      : ""
+  }
 <p>With love,<br>The Discovery Lagos</p>`;
 }
 
 async function qrAttachment(checkInUrl: string) {
   return { filename: "check-in-qr.png", content: toBase64(await qrPng(checkInUrl)), contentType: "image/png" };
+}
+
+// A private link to the leader page. Only the hash is stored, and a new link
+// is made for every email. It expires after 30 days.
+async function createLeaderLink(supabase: ReturnType<typeof createClient>, profileId: string): Promise<string | null> {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  const token = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  const tokenHash = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  const { error } = await supabase.from("leader_access_tokens").insert({ profile_id: profileId, token_hash: tokenHash });
+  if (error) {
+    console.error("Could not create leader link:", error);
+    return null;
+  }
+  return `${SITE}/leader/${token}`;
 }
 
 // True only when the request carries a valid session for a signed-in admin.
@@ -213,11 +235,12 @@ Deno.serve(async (req) => {
         return json({ action, dry_run: true, to: to.email, check_in_url: checkInUrl });
       }
 
+      const manualLeaderUrl = !testTo && body.profile_id ? await createLeaderLink(supabase, body.profile_id) : null;
       const sent = await resend.emails.send({
         from: SENDER,
         to: [to.email],
         subject: `Check-in QR code: ${service.title}, ${lagosLabel(startsAt, false)}`,
-        html: emailHtml("manual", service.title, startsAt, checkInUrl, to.name),
+        html: emailHtml("manual", service.title, startsAt, checkInUrl, to.name, manualLeaderUrl ?? undefined),
         attachments: [await qrAttachment(checkInUrl)],
       });
       return json({ action, sent: true, to: to.email, provider_id: sent.data?.id ?? null, check_in_url: checkInUrl });
@@ -339,11 +362,12 @@ Deno.serve(async (req) => {
         }
 
         try {
+          const leaderUrl = r.id ? await createLeaderLink(supabase, r.id) : null;
           const sent = await resend.emails.send({
             from: SENDER,
             to: [r.email],
             subject,
-            html: emailHtml(kind, rule.title, startsAt, checkInUrl, r.name),
+            html: emailHtml(kind, rule.title, startsAt, checkInUrl, r.name, leaderUrl ?? undefined),
             attachments: [attachment],
           });
           sendResults.push({ name: r.name, status: "sent" });
