@@ -14,6 +14,8 @@ const json = (body: unknown, status = 200) =>
 // Compare phone numbers by their last ten digits, so 0803..., +234803... and 803... all match.
 const lastTen = (phone: string) => phone.replace(/\D/g, "").slice(-10);
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+
 const HOUR = 60 * 60 * 1000;
 
 // Check-in opens one hour before the service and closes 24 hours after it ends.
@@ -74,6 +76,11 @@ Deno.serve(async (req) => {
     if (action === "visitor") {
       if (!full_name || !String(full_name).trim()) return json({ status: "name_required" }, 400);
 
+      // An email address is required, so every visitor can be reached.
+      const cleanEmail = email ? String(email).trim().toLowerCase().slice(0, 255) : "";
+      if (!cleanEmail) return json({ status: "email_required" }, 400);
+      if (!EMAIL_PATTERN.test(cleanEmail)) return json({ status: "invalid_email" }, 400);
+
       const digits = lastTen(phone || "");
       if (digits) {
         // A registered member should check in with their phone, not as a new visitor.
@@ -81,20 +88,41 @@ Deno.serve(async (req) => {
         if (member) return json({ status: "is_member" });
       }
 
-      const { data: visitor, error: visitorError } = await supabase
+      // Someone who checked in before with the same email is the same visitor,
+      // so they are not saved twice. A consent given now is recorded.
+      const { data: existing } = await supabase
         .from("visitors")
-        .insert({
-          full_name: String(full_name).trim().slice(0, 100),
-          phone: phone ? String(phone).trim().slice(0, 20) : null,
-          email: email ? String(email).trim().toLowerCase().slice(0, 255) : null,
-          consent_messages: consent === true,
-          consent_at: consent === true ? new Date().toISOString() : null,
-        })
-        .select("id")
-        .single();
-      if (visitorError || !visitor) throw visitorError ?? new Error("Visitor not saved");
+        .select("id, consent_messages")
+        .eq("email", cleanEmail)
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
 
-      return checkIn(supabase, service.id, { profile_id: null, visitor_id: visitor.id }, state.late);
+      let visitor: { id: string } | null = existing;
+      if (existing) {
+        if (consent === true && !existing.consent_messages) {
+          await supabase
+            .from("visitors")
+            .update({ consent_messages: true, consent_at: new Date().toISOString() })
+            .eq("id", existing.id);
+        }
+      } else {
+        const { data: created, error: visitorError } = await supabase
+          .from("visitors")
+          .insert({
+            full_name: String(full_name).trim().slice(0, 100),
+            phone: phone ? String(phone).trim().slice(0, 20) : null,
+            email: cleanEmail,
+            consent_messages: consent === true,
+            consent_at: consent === true ? new Date().toISOString() : null,
+          })
+          .select("id")
+          .single();
+        if (visitorError || !created) throw visitorError ?? new Error("Visitor not saved");
+        visitor = created;
+      }
+
+      return checkIn(supabase, service.id, { profile_id: null, visitor_id: visitor!.id }, state.late);
     }
 
     return json({ error: "Unknown action" }, 400);

@@ -77,8 +77,10 @@ export default function CheckIn() {
     submit({ action: "member", phone: phone.trim() });
   };
 
+  const emailValid = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.trim());
+
   const submitVisitor = () => {
-    if (!fullName.trim()) return;
+    if (!fullName.trim() || !emailValid) return;
     submit({
       action: "visitor",
       full_name: fullName.trim(),
@@ -198,13 +200,19 @@ export default function CheckIn() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="visitor-email">Email (optional)</Label>
+                      <Label htmlFor="visitor-email">Email</Label>
                       <Input
                         id="visitor-email"
                         type="email"
+                        inputMode="email"
+                        autoComplete="email"
+                        required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                       />
+                      <p className="text-xs text-muted-foreground">
+                        Required. Please use an address you check, so we can welcome you and stay in touch.
+                      </p>
                     </div>
                     <label className="flex items-start gap-2 text-sm">
                       <input
@@ -214,10 +222,11 @@ export default function CheckIn() {
                         onChange={(e) => setConsent(e.target.checked)}
                       />
                       <span>
-                        I agree to receive service reminders and messages from The Discovery. I can opt out at any time.
+                        I agree to receive a welcome email, service reminders and messages from The Discovery Lagos by
+                        email. I can opt out at any time using the unsubscribe link in every email.
                       </span>
                     </label>
-                    <Button className="w-full" onClick={submitVisitor} disabled={submitting || !fullName.trim()}>
+                    <Button className="w-full" onClick={submitVisitor} disabled={submitting || !fullName.trim() || !emailValid}>
                       {submitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                       Check in
                     </Button>
