@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake, Contact } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake, Contact, Radio } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
@@ -17,6 +17,7 @@ import { CommunitiesManagement } from "@/components/admin/CommunitiesManagement"
 import { ServicesManagement } from "@/components/admin/ServicesManagement";
 import { FollowUpManagement } from "@/components/admin/FollowUpManagement";
 import { ContactsManagement } from "@/components/admin/ContactsManagement";
+import { ServiceDayHub } from "@/components/admin/ServiceDayHub";
 
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
@@ -145,6 +146,10 @@ export default function AdminDashboard() {
                 <UsersRound className="h-4 w-4" />
                 <span className="hidden sm:inline">Communities</span>
               </TabsTrigger>
+              <TabsTrigger value="serviceday" className="gap-2">
+                <Radio className="h-4 w-4" />
+                <span className="hidden sm:inline">Service Day</span>
+              </TabsTrigger>
               <TabsTrigger value="services" className="gap-2">
                 <ClipboardList className="h-4 w-4" />
                 <span className="hidden sm:inline">Services</span>
@@ -186,6 +191,9 @@ export default function AdminDashboard() {
               </TabsContent>
               <TabsContent value="communities">
                 <CommunitiesManagement />
+              </TabsContent>
+              <TabsContent value="serviceday">
+                <ServiceDayHub />
               </TabsContent>
               <TabsContent value="services">
                 <ServicesManagement />
