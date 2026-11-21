@@ -24,10 +24,16 @@ on:
           - create
           - remind
           - welcome
+          - import-welcome
       window_hours:
         description: "welcome only: include check-ins from the last N hours (24 is the normal window)"
         required: false
         default: "24"
+        type: string
+      batch_size:
+        description: "import-welcome only: how many imported contacts to email in this run (1 to 50)"
+        required: false
+        default: "50"
         type: string
       dry_run:
         description: "Only report what would happen (no emails, no services created)"
@@ -81,3 +87,19 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-cron-secret: ${CRON_SECRET}" \
             -d "{\"template\":\"checkin_welcome\",\"campaign\":\"checkin-welcome\",\"audience\":\"recent_checkins\",\"window_hours\":${WINDOW_HOURS},\"dry_run\":${DRY_RUN:-false}}"
+
+  import-welcome:
+    if: github.event_name == 'workflow_dispatch' && inputs.action == 'import-welcome'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send the welcome email to one batch of imported contacts
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+          BATCH_SIZE: ${{ inputs.batch_size || '50' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/send-message" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"template\":\"welcome_confirm\",\"campaign\":\"import-welcome\",\"audience\":\"imported_contacts\",\"batch_size\":${BATCH_SIZE},\"dry_run\":${DRY_RUN:-false}}"

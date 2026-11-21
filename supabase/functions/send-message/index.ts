@@ -124,6 +124,7 @@ Deno.serve(async (req) => {
 
     let targets: { profile_id?: string; visitor_id?: string }[] = body.recipients || [];
     let isTest = false;
+    let audienceTotal: number | null = null;
 
     // Audience "recent_checkins": visitors who checked in within the last
     // window_hours, gave consent and an email, and have not had this template yet.
@@ -170,6 +171,53 @@ Deno.serve(async (req) => {
           if (targets.length >= 200) break;
         }
       }
+    }
+
+    // Audience "imported_contacts": people from the imported program lists who have a
+    // usable email and have not had this template yet. Sent in small batches, because
+    // the email provider allows only a limited number of emails a day.
+    // Body: { segments?: string[], batch_size?: number (1 to 50) }
+    if (body.audience === "imported_contacts" && !testTo) {
+      const segments: string[] = Array.isArray(body.segments) && body.segments.length > 0
+        ? body.segments
+        : ["Member list", "First-timer", "Event attendee"];
+      const batchSize = Math.min(Math.max(Math.floor(Number(body.batch_size)) || 50, 1), 50);
+
+      const { data: pool } = await supabase
+        .from("contact_overview")
+        .select("id, email, segment, created_at")
+        .eq("imported", true)
+        .eq("email_ok", true)
+        .neq("status", "unsubscribed")
+        .in("segment", segments)
+        .order("created_at", { ascending: true })
+        .limit(5000);
+
+      const { data: already } = await supabase
+        .from("message_log")
+        .select("visitor_id, to_address")
+        .eq("template_key", templateKey)
+        .limit(10000);
+      const done = new Set((already ?? []).map((m) => m.visitor_id as string));
+      const doneEmails = new Set((already ?? []).map((m) => String(m.to_address ?? "").trim().toLowerCase()));
+
+      // Members list first, then first-timers, then event attendees.
+      const priority = (segment: string) => {
+        const i = ["Member list", "First-timer", "Event attendee"].indexOf(segment);
+        return i === -1 ? 99 : i;
+      };
+      const ordered = [...(pool ?? [])].sort((a, b) => priority(a.segment as string) - priority(b.segment as string));
+
+      const seen = new Set<string>();
+      const eligibleIds: string[] = [];
+      for (const v of ordered) {
+        const email = String(v.email ?? "").trim().toLowerCase();
+        if (!email || done.has(v.id as string) || doneEmails.has(email) || seen.has(email)) continue;
+        seen.add(email);
+        eligibleIds.push(v.id as string);
+      }
+      audienceTotal = eligibleIds.length;
+      targets = eligibleIds.slice(0, batchSize).map((id) => ({ visitor_id: id }));
     }
 
     if (testTo) {
@@ -307,6 +355,7 @@ Deno.serve(async (req) => {
     return json({
       dry_run: dryRun,
       test: isTest,
+      ...(audienceTotal !== null ? { audience_total: audienceTotal, batch: targets.length } : {}),
       summary: {
         sent: count("sent"),
         failed: count("failed"),
