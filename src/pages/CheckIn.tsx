@@ -74,7 +74,7 @@ export default function CheckIn() {
 
   const submitMember = () => {
     if (!phone.trim()) return;
-    submit({ action: "member", phone: phone.trim() });
+    submit({ action: "member", identifier: phone.trim() });
   };
 
   const emailValid = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.trim());
@@ -153,7 +153,8 @@ export default function CheckIn() {
 
                 {result?.kind === "not_found" && (
                   <p className="rounded-md bg-muted p-3 text-sm">
-                    We could not find that phone number. Tap &quot;I am new&quot; and we will register you.
+                    We could not find that phone number or email. If you are a member, try the other one. Otherwise tap
+                    &quot;I am new&quot; and we will register you.
                   </p>
                 )}
                 {result?.kind === "is_member" && (
@@ -168,12 +169,13 @@ export default function CheckIn() {
                 {mode === "member" ? (
                   <div className="space-y-3">
                     <div className="space-y-2">
-                      <Label htmlFor="member-phone">Phone number</Label>
+                      <Label htmlFor="member-phone">Phone number or email</Label>
                       <Input
                         id="member-phone"
-                        type="tel"
-                        inputMode="tel"
-                        placeholder="080 0000 0000"
+                        type="text"
+                        autoCapitalize="none"
+                        autoCorrect="off"
+                        placeholder="080 0000 0000 or you@email.com"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                       />

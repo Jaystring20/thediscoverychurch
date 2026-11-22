@@ -34,7 +34,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { action, service_id, phone, full_name, email, consent } = await req.json();
+    const { action, service_id, phone, identifier, full_name, email, consent } = await req.json();
     if (!service_id) return json({ error: "service_id required" }, 400);
 
     const supabase = createClient(
@@ -64,10 +64,19 @@ Deno.serve(async (req) => {
     if (!state.open) return json({ status: "closed" });
 
     if (action === "member") {
-      const digits = lastTen(phone || "");
-      if (digits.length < 10) return json({ status: "invalid_phone" }, 400);
-
-      const member = await findMemberByPhone(supabase, digits);
+      // Members can check in with a phone number or an email address, because many
+      // member profiles have no phone number saved.
+      const typed = String(identifier ?? phone ?? "").trim();
+      let member: { id: string } | null = null;
+      if (typed.includes("@")) {
+        const typedEmail = typed.toLowerCase().slice(0, 255);
+        if (!EMAIL_PATTERN.test(typedEmail)) return json({ status: "invalid_email" }, 400);
+        member = await findMemberByEmail(supabase, typedEmail);
+      } else {
+        const digits = lastTen(typed);
+        if (digits.length < 10) return json({ status: "invalid_phone" }, 400);
+        member = await findMemberByPhone(supabase, digits);
+      }
       if (!member) return json({ status: "not_found" });
 
       return checkIn(supabase, service.id, { profile_id: member.id, visitor_id: null }, state.late);
@@ -80,6 +89,12 @@ Deno.serve(async (req) => {
       const cleanEmail = email ? String(email).trim().toLowerCase().slice(0, 255) : "";
       if (!cleanEmail) return json({ status: "email_required" }, 400);
       if (!EMAIL_PATTERN.test(cleanEmail)) return json({ status: "invalid_email" }, 400);
+
+      // A member who taps "I am new" is recognised by their email and checked in as a member.
+      const memberByEmail = await findMemberByEmail(supabase, cleanEmail);
+      if (memberByEmail) {
+        return checkIn(supabase, service.id, { profile_id: memberByEmail.id, visitor_id: null }, state.late);
+      }
 
       const digits = lastTen(phone || "");
       if (digits) {
@@ -140,6 +155,15 @@ async function findMemberByPhone(supabase: any, digits: string) {
   if (error) throw error;
 
   const matches = (profiles || []).filter((p: any) => lastTen(p.phone || "") === digits);
+  return matches.length === 1 ? matches[0] : null;
+}
+
+// The member with exactly this email address, if there is one.
+async function findMemberByEmail(supabase: any, email: string) {
+  const { data: profiles, error } = await supabase.from("profiles").select("id, email").ilike("email", email);
+  if (error) throw error;
+
+  const matches = (profiles || []).filter((p: any) => String(p.email || "").trim().toLowerCase() === email);
   return matches.length === 1 ? matches[0] : null;
 }
 
