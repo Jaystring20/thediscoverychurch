@@ -109,6 +109,7 @@ Deno.serve(async (req) => {
         .from("visitors")
         .select("id, consent_messages")
         .eq("email", cleanEmail)
+        .or("group_tag.is.null,group_tag.neq.TEST")
         .order("created_at", { ascending: true })
         .limit(1)
         .maybeSingle();
