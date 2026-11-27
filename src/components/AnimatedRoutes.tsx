@@ -27,6 +27,7 @@ import CheckIn from "@/pages/CheckIn";
 import ServicePrint from "@/pages/ServicePrint";
 import ConsentConfirm from "@/pages/ConsentConfirm";
 import LeaderPortal from "@/pages/LeaderPortal";
+import TwentyOneDays from "@/pages/TwentyOneDays";
 import ConsentUnsubscribe from "@/pages/ConsentUnsubscribe";
 import NotFound from "@/pages/NotFound";
 
@@ -222,6 +223,14 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <CheckIn />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/21-days"
+          element={
+            <PageTransition>
+              <TwentyOneDays />
             </PageTransition>
           }
         />

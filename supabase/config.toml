@@ -42,3 +42,6 @@ verify_jwt = false
 
 [functions.notify-leader-assignment]
 verify_jwt = false
+
+[functions.prayer-signup]
+verify_jwt = false
