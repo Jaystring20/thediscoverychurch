@@ -13,6 +13,8 @@ on:
     - cron: "0 6 * * 0"
     - cron: "0 12 * * 0"
     - cron: "*/30 * * * *"
+    - cron: "30 18 * * 1-6"
+    - cron: "0 7 * * *"
   workflow_dispatch:
     inputs:
       action:
@@ -25,6 +27,8 @@ on:
           - remind
           - welcome
           - import-welcome
+          - prayer-remind
+          - prayer-missed
       window_hours:
         description: "welcome only: include check-ins from the last N hours (24 is the normal window)"
         required: false
@@ -103,3 +107,33 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-cron-secret: ${CRON_SECRET}" \
             -d "{\"template\":\"welcome_confirm\",\"campaign\":\"import-welcome\",\"audience\":\"imported_contacts\",\"batch_size\":${BATCH_SIZE},\"dry_run\":${DRY_RUN:-false}}"
+
+  prayer-remind:
+    if: github.event_name == 'schedule' && github.event.schedule == '30 18 * * 1-6' || github.event_name == 'workflow_dispatch' && inputs.action == 'prayer-remind'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Email tonight's 21 Days reminder (backup for the external timer)
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/prayer-reminders" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"action\":\"remind\",\"dry_run\":${DRY_RUN:-false}}"
+
+  prayer-missed:
+    if: github.event_name == 'schedule' && github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch' && inputs.action == 'prayer-missed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Email the gentle 21 Days follow-up (backup for the external timer)
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/prayer-reminders" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"action\":\"missed\",\"dry_run\":${DRY_RUN:-false}}"

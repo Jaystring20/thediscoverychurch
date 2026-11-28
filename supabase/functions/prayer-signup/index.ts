@@ -107,6 +107,7 @@ Deno.serve(async (req) => {
       phone,
       available_days: days,
       reminder_channel: channel,
+      consent,
       status: "active",
       updated_at: new Date().toISOString(),
     };

@@ -4,6 +4,7 @@ import { Copy, Download, Flame, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -43,6 +44,7 @@ interface Commitment {
   last_attended: string | null;
   attended_last_two: number;
   nights_so_far: number;
+  consent: boolean;
 }
 
 // Which weekday (0 = Sunday) it is in Lagos right now.
@@ -65,6 +67,8 @@ export function PrayerDaysManagement() {
   const [people, setPeople] = useState<Commitment[]>([]);
   const [loading, setLoading] = useState(true);
   const [onlyMissed, setOnlyMissed] = useState(false);
+  const [sampleTo, setSampleTo] = useState("");
+  const [sending, setSending] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data: nightRows } = await db
@@ -90,7 +94,7 @@ export function PrayerDaysManagement() {
     const { data: overview } = await db
       .from("prayer_commitment_overview")
       .select(
-        "id, full_name, email, phone, available_days, reminder_channel, status, created_at, nights_attended, last_attended, attended_last_two, nights_so_far",
+        "id, full_name, email, phone, available_days, reminder_channel, status, created_at, nights_attended, last_attended, attended_last_two, nights_so_far, consent",
       )
       .order("created_at", { ascending: false });
     setPeople((overview as Commitment[] | null) ?? []);
@@ -107,6 +111,10 @@ export function PrayerDaysManagement() {
   const availableTonight = people.filter((p) => p.status === "active" && p.available_days.includes(tonight)).length;
   const hasMissedTwo = (p: Commitment) => p.nights_so_far >= 2 && p.attended_last_two === 0;
   const missedCount = people.filter(hasMissedTwo).length;
+  const emailTonight = people.filter(
+    (p) => p.status === "active" && p.reminder_channel === "email" && p.consent && p.available_days.includes(tonight),
+  ).length;
+  const emailTotal = people.filter((p) => p.reminder_channel === "email" && p.consent).length;
   const shown = useMemo(() => (onlyMissed ? people.filter(hasMissedTwo) : people), [people, onlyMissed]);
 
   const copy = async (text: string, what: string) => {
@@ -116,6 +124,24 @@ export function PrayerDaysManagement() {
     } catch {
       toast.error("Could not copy");
     }
+  };
+
+  const sendSample = async (kind: "reminder" | "missed") => {
+    const to = sampleTo.trim();
+    if (!to.includes("@")) {
+      toast.error("Type your email address first");
+      return;
+    }
+    setSending(kind);
+    const { data, error } = await supabase.functions.invoke("prayer-reminders", {
+      body: { action: "sample", kind, test_to: to },
+    });
+    setSending(null);
+    if (error || data?.error) {
+      toast.error(data?.error ?? "Could not send the sample");
+      return;
+    }
+    toast.success(`Sample sent to ${to}`);
   };
 
   const exportCsv = () => {
@@ -178,6 +204,44 @@ export function PrayerDaysManagement() {
                 <div className="text-sm text-muted-foreground">{s.label}</div>
               </div>
             ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Email reminders</CardTitle>
+          <CardDescription>
+            A reminder goes out at about 7:30 pm Lagos time, Monday to Saturday, to people who chose Email, agreed to
+            reminders and can join that night. A gentle follow-up goes out at about 8:00 am to anyone who has joined
+            before but missed the last two nights they could join.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-md border p-4 text-center">
+              <div className="text-3xl font-bold">{emailTonight}</div>
+              <div className="text-sm text-muted-foreground">Will get tonight's reminder</div>
+            </div>
+            <div className="rounded-md border p-4 text-center">
+              <div className="text-3xl font-bold">{emailTotal}</div>
+              <div className="text-sm text-muted-foreground">Chose email and agreed to reminders</div>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Input
+              type="email"
+              placeholder="your email"
+              className="h-9 w-60"
+              value={sampleTo}
+              onChange={(e) => setSampleTo(e.target.value)}
+            />
+            <Button size="sm" variant="outline" disabled={sending !== null} onClick={() => sendSample("reminder")}>
+              {sending === "reminder" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send sample reminder"}
+            </Button>
+            <Button size="sm" variant="outline" disabled={sending !== null} onClick={() => sendSample("missed")}>
+              {sending === "missed" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send sample follow-up"}
+            </Button>
           </div>
         </CardContent>
       </Card>

@@ -45,3 +45,6 @@ verify_jwt = false
 
 [functions.prayer-signup]
 verify_jwt = false
+
+[functions.prayer-reminders]
+verify_jwt = false
