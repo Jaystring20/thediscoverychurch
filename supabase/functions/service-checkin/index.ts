@@ -16,6 +16,9 @@ const lastTen = (phone: string) => phone.replace(/\D/g, "").slice(-10);
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
+// True when a member has no usable phone number saved.
+const needsPhone = (m: { phone?: string | null }) => lastTen(m.phone || "").length < 10;
+
 const HOUR = 60 * 60 * 1000;
 
 // Check-in opens one hour before the service and closes 24 hours after it ends.
@@ -67,7 +70,7 @@ Deno.serve(async (req) => {
       // Members can check in with a phone number or an email address, because many
       // member profiles have no phone number saved.
       const typed = String(identifier ?? phone ?? "").trim();
-      let member: { id: string } | null = null;
+      let member: { id: string; phone?: string | null } | null = null;
       if (typed.includes("@")) {
         const typedEmail = typed.toLowerCase().slice(0, 255);
         if (!EMAIL_PATTERN.test(typedEmail)) return json({ status: "invalid_email" }, 400);
@@ -92,7 +95,7 @@ Deno.serve(async (req) => {
         return json({ status: "not_found" });
       }
 
-      return checkIn(supabase, service.id, { profile_id: member.id, visitor_id: null }, state.late);
+      return checkIn(supabase, service.id, { profile_id: member.id, visitor_id: null }, state.late, false, needsPhone(member));
     }
 
     if (action === "visitor") {
@@ -106,7 +109,7 @@ Deno.serve(async (req) => {
       // A member who taps "I am new" is recognised by their email and checked in as a member.
       const memberByEmail = await findMemberByEmail(supabase, cleanEmail);
       if (memberByEmail) {
-        return checkIn(supabase, service.id, { profile_id: memberByEmail.id, visitor_id: null }, state.late);
+        return checkIn(supabase, service.id, { profile_id: memberByEmail.id, visitor_id: null }, state.late, false, needsPhone(memberByEmail));
       }
 
       const digits = lastTen(phone || "");
@@ -174,6 +177,40 @@ Deno.serve(async (req) => {
       return checkIn(supabase, service.id, { profile_id: null, visitor_id: visitor!.id }, state.late, !!existing);
     }
 
+    if (action === "save_phone") {
+      // A member who has just checked in with their email adds a phone number to their profile.
+      const typedEmail = String(identifier ?? "").trim().toLowerCase().slice(0, 255);
+      if (!EMAIL_PATTERN.test(typedEmail)) return json({ status: "invalid_email" }, 400);
+      const digits = lastTen(String(phone ?? ""));
+      if (digits.length < 10) return json({ status: "invalid_phone" }, 400);
+
+      const member = await findMemberByEmail(supabase, typedEmail);
+      if (!member) return json({ status: "not_found" }, 404);
+
+      // Only someone who checked in for this service can add their number.
+      const { data: attended } = await supabase
+        .from("attendance")
+        .select("id")
+        .eq("service_id", service.id)
+        .eq("profile_id", member.id)
+        .limit(1);
+      if (!attended || attended.length === 0) return json({ status: "not_checked_in" }, 403);
+
+      // A number already saved is never overwritten.
+      if (!needsPhone(member)) return json({ status: "already_has_phone" });
+
+      // Two members never share a number, or phone check-in would stop working for both.
+      const { data: others } = await supabase.from("profiles").select("id, phone").neq("id", member.id).not("phone", "is", null);
+      if ((others || []).some((o: any) => lastTen(o.phone || "") === digits)) return json({ status: "phone_in_use" });
+
+      const { error: updateError } = await supabase
+        .from("profiles")
+        .update({ phone: String(phone).trim().slice(0, 20) })
+        .eq("id", member.id);
+      if (updateError) throw updateError;
+      return json({ status: "saved" });
+    }
+
     return json({ error: "Unknown action" }, 400);
   } catch (err) {
     console.error("service-checkin error:", err);
@@ -194,7 +231,7 @@ async function findMemberByPhone(supabase: any, digits: string) {
 
 // The member with exactly this email address, if there is one.
 async function findMemberByEmail(supabase: any, email: string) {
-  const { data: profiles, error } = await supabase.from("profiles").select("id, email").ilike("email", email);
+  const { data: profiles, error } = await supabase.from("profiles").select("id, email, phone").ilike("email", email);
   if (error) throw error;
 
   const matches = (profiles || []).filter((p: any) => String(p.email || "").trim().toLowerCase() === email);
@@ -226,7 +263,8 @@ async function checkIn(
   serviceId: string,
   who: { profile_id: string | null; visitor_id: string | null },
   isLate: boolean,
-  returning = false
+  returning = false,
+  askPhone = false
 ) {
   const { error } = await supabase.from("attendance").insert({
     service_id: serviceId,
@@ -241,5 +279,5 @@ async function checkIn(
     if (error.code === "23505") return json({ status: "already" });
     throw error;
   }
-  return json({ status: "checked_in", late: isLate, returning });
+  return json({ status: "checked_in", late: isLate, returning, ask_phone: askPhone });
 }

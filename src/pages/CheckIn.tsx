@@ -16,7 +16,7 @@ interface ServiceInfo {
 }
 
 type Result =
-  | { kind: "checked_in"; late: boolean; returning: boolean }
+  | { kind: "checked_in"; late: boolean; returning: boolean; askPhone: boolean }
   | { kind: "already" }
   | { kind: "not_found" }
   | { kind: "is_member" }
@@ -35,6 +35,14 @@ export default function CheckIn() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
+
+  // After a member checks in with their email and has no phone saved, we offer to add one.
+  const [identityEmail, setIdentityEmail] = useState("");
+  const [phoneToSave, setPhoneToSave] = useState("");
+  const [savingPhone, setSavingPhone] = useState(false);
+  const [phoneDone, setPhoneDone] = useState(false);
+  const [phoneSaved, setPhoneSaved] = useState(false);
+  const [phoneMessage, setPhoneMessage] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -64,12 +72,47 @@ export default function CheckIn() {
       setResult({ kind: "error", message: "Check-in failed. Please try again or ask a greeter." });
       return;
     }
-    if (data.status === "checked_in") setResult({ kind: "checked_in", late: data.late, returning: data.returning === true });
+    if (data.status === "checked_in") {
+      const typedEmail =
+        typeof body.identifier === "string" && body.identifier.includes("@")
+          ? body.identifier.trim()
+          : typeof body.email === "string"
+            ? body.email.trim()
+            : "";
+      setIdentityEmail(typedEmail);
+      setResult({
+        kind: "checked_in",
+        late: data.late,
+        returning: data.returning === true,
+        askPhone: data.ask_phone === true && typedEmail !== "",
+      });
+    }
     else if (data.status === "already") setResult({ kind: "already" });
     else if (data.status === "not_found") setResult({ kind: "not_found" });
     else if (data.status === "is_member") setResult({ kind: "is_member" });
     else if (data.status === "closed") setResult({ kind: "closed" });
     else setResult({ kind: "error", message: data.error || "Check-in failed. Please ask a greeter." });
+  };
+
+  const savePhone = async () => {
+    setSavingPhone(true);
+    setPhoneMessage("");
+    const { data, error } = await supabase.functions.invoke("service-checkin", {
+      body: { action: "save_phone", service_id: serviceId, identifier: identityEmail, phone: phoneToSave.trim() },
+    });
+    setSavingPhone(false);
+    if (error || !data) {
+      setPhoneMessage("We could not save your number right now. You can add it next time.");
+      return;
+    }
+    if (data.status === "saved" || data.status === "already_has_phone") {
+      setPhoneSaved(data.status === "saved");
+      setPhoneDone(true);
+    } else if (data.status === "phone_in_use") {
+      setPhoneMessage("That number is already saved for another member. Please check it.");
+    } else {
+      setPhoneMessage("We could not save your number. Please check it and try again.");
+    }
   };
 
   const submitMember = () => {
@@ -125,6 +168,39 @@ export default function CheckIn() {
                   <p className="text-sm text-muted-foreground">Checked in after the service ended.</p>
                 )}
                 <p className="text-sm text-muted-foreground">Welcome to The Discovery.</p>
+
+                {result.askPhone && !phoneDone && (
+                  <div className="mt-4 space-y-2 rounded-md border p-3 text-left">
+                    <p className="text-sm font-medium">Make check-in quicker next time</p>
+                    <p className="text-xs text-muted-foreground">
+                      Add your phone number and you can check in with it from now on. This is optional.
+                    </p>
+                    <Input
+                      type="tel"
+                      inputMode="tel"
+                      placeholder="080 0000 0000"
+                      value={phoneToSave}
+                      onChange={(e) => setPhoneToSave(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        className="flex-1"
+                        disabled={savingPhone || phoneToSave.replace(/\D/g, "").length < 10}
+                        onClick={savePhone}
+                      >
+                        {savingPhone && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save my number
+                      </Button>
+                      <Button variant="outline" onClick={() => setPhoneDone(true)}>
+                        Not now
+                      </Button>
+                    </div>
+                    {phoneMessage && <p className="text-xs text-muted-foreground">{phoneMessage}</p>}
+                  </div>
+                )}
+                {phoneSaved && (
+                  <p className="text-sm text-green-700">Saved. You can check in with your phone from now on.</p>
+                )}
               </div>
             ) : result?.kind === "already" ? (
               <p className="text-center font-medium">You have already checked in for this service.</p>
