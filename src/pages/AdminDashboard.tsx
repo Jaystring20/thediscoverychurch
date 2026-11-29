@@ -5,7 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake, Contact, Radio, Flame } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake, Contact, Radio, Flame, HeartPulse } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
@@ -18,6 +18,7 @@ import { ServicesManagement } from "@/components/admin/ServicesManagement";
 import { FollowUpManagement } from "@/components/admin/FollowUpManagement";
 import { ContactsManagement } from "@/components/admin/ContactsManagement";
 import { ServiceDayHub } from "@/components/admin/ServiceDayHub";
+import { PeopleToCare } from "@/components/admin/PeopleToCare";
 import { PrayerDaysManagement } from "@/components/admin/PrayerDaysManagement";
 
 export default function AdminDashboard() {
@@ -151,6 +152,10 @@ export default function AdminDashboard() {
                 <Radio className="h-4 w-4" />
                 <span className="hidden sm:inline">Service Day</span>
               </TabsTrigger>
+              <TabsTrigger value="care" className="gap-2">
+                <HeartPulse className="h-4 w-4" />
+                <span className="hidden sm:inline">Care</span>
+              </TabsTrigger>
               <TabsTrigger value="prayer21" className="gap-2">
                 <Flame className="h-4 w-4" />
                 <span className="hidden sm:inline">21 Days</span>
@@ -199,6 +204,9 @@ export default function AdminDashboard() {
               </TabsContent>
               <TabsContent value="serviceday">
                 <ServiceDayHub />
+              </TabsContent>
+              <TabsContent value="care">
+                <PeopleToCare />
               </TabsContent>
               <TabsContent value="prayer21">
                 <PrayerDaysManagement />

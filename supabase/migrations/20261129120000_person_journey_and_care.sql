@@ -1,0 +1,5 @@
+-- Journey stages and the "people to care for" list (applied via MCP as person_journey_and_care).
+-- care_log: admin notes each time someone is contacted.
+-- person_journey: one row per member/visitor with Sunday visits, Sundays missed since the last
+-- visit, a stage (first_visit/returning/regular/slipping/lapsed) and a care reason.
+-- See the live database for the full definition.
