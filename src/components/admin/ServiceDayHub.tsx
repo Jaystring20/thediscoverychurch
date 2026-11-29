@@ -70,6 +70,8 @@ export function ServiceDayHub() {
   const { user } = useAuth();
   const [service, setService] = useState<ServiceRow | null>(null);
   const [attendance, setAttendance] = useState<AttendanceRow[]>([]);
+  // How many services each visitor has checked in at, to tell first-timers from returning people.
+  const [visitCounts, setVisitCounts] = useState<Record<string, number>>({});
   const [notifications, setNotifications] = useState<NotificationRow[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
   const [leaders, setLeaders] = useState<Leader[]>([]);
@@ -103,7 +105,20 @@ export function ServiceDayHub() {
           .eq("service_id", current.id)
           .order("created_at", { ascending: true }),
       ]);
-      setAttendance((checkIns as AttendanceRow[] | null) ?? []);
+      const todays = (checkIns as AttendanceRow[] | null) ?? [];
+      setAttendance(todays);
+
+      const visitorIds = todays.map((a) => a.visitor_id).filter((v): v is string => !!v);
+      if (visitorIds.length > 0) {
+        const { data: history } = await db.from("attendance").select("visitor_id").in("visitor_id", visitorIds);
+        const tally: Record<string, number> = {};
+        for (const h of (history as { visitor_id: string }[] | null) ?? []) {
+          tally[h.visitor_id] = (tally[h.visitor_id] ?? 0) + 1;
+        }
+        setVisitCounts(tally);
+      } else {
+        setVisitCounts({});
+      }
       const notices = (sent as NotificationRow[] | null) ?? [];
       setNotifications(notices);
 
@@ -160,14 +175,17 @@ export function ServiceDayHub() {
   }
 
   const checkInUrl = service ? `${SITE}/check-in/${service.id}` : "";
-  const members = attendance.filter((a) => a.profile_id).length;
-  const visitors = attendance.filter((a) => a.visitor_id).length;
+  // A member has an account, or has checked in two or more times. Only someone on their
+  // first visit is a first-time visitor.
+  const isMember = (a: AttendanceRow) => !!a.profile_id || (!!a.visitor_id && (visitCounts[a.visitor_id] ?? 0) >= 2);
+  const members = attendance.filter(isMember).length;
+  const visitors = attendance.length - members;
   const late = attendance.filter((a) => a.is_late).length;
 
   const stats = [
     { label: "Checked in", value: attendance.length },
     { label: "Members", value: members },
-    { label: "Visitors", value: visitors },
+    { label: "First-time visitors", value: visitors },
     { label: "Late", value: late },
   ];
 
@@ -241,7 +259,7 @@ export function ServiceDayHub() {
                         <span className="font-medium">
                           {a.profiles?.full_name ?? a.visitors?.full_name ?? "Unknown"}
                         </span>
-                        <Badge variant="outline">{a.profile_id ? "Member" : "Visitor"}</Badge>
+                        <Badge variant="outline">{isMember(a) ? "Member" : "First time"}</Badge>
                         {a.is_late && <Badge variant="secondary">Late</Badge>}
                       </div>
                       <span className="text-sm text-muted-foreground">{format(new Date(a.checked_in_at), "HH:mm")}</span>

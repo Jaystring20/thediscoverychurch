@@ -77,7 +77,20 @@ Deno.serve(async (req) => {
         if (digits.length < 10) return json({ status: "invalid_phone" }, 400);
         member = await findMemberByPhone(supabase, digits);
       }
-      if (!member) return json({ status: "not_found" });
+      if (!member) {
+        // Not a member with an account: someone who has been here before as a visitor is
+        // recognised too, so nobody has to register twice.
+        let returning: { id: string } | null = null;
+        try {
+          returning = await findReturningVisitor(supabase, typed);
+        } catch (lookupError) {
+          console.error("returning visitor lookup failed:", lookupError);
+        }
+        if (returning) {
+          return checkIn(supabase, service.id, { profile_id: null, visitor_id: returning.id }, state.late, true);
+        }
+        return json({ status: "not_found" });
+      }
 
       return checkIn(supabase, service.id, { profile_id: member.id, visitor_id: null }, state.late);
     }
@@ -100,28 +113,48 @@ Deno.serve(async (req) => {
       if (digits) {
         // A registered member should check in with their phone, not as a new visitor.
         const member = await findMemberByPhone(supabase, digits);
-        if (member) return json({ status: "is_member" });
+        if (member) return checkIn(supabase, service.id, { profile_id: member.id, visitor_id: null }, state.late);
       }
 
       // Someone who checked in before with the same email is the same visitor,
       // so they are not saved twice. A consent given now is recorded.
-      const { data: existing } = await supabase
+      let { data: existing } = await supabase
         .from("visitors")
-        .select("id, consent_messages")
+        .select("id, consent_messages, email, phone")
         .eq("email", cleanEmail)
         .or("group_tag.is.null,group_tag.neq.TEST")
         .order("created_at", { ascending: true })
         .limit(1)
         .maybeSingle();
 
+      // Not found by email: the same person may be on file with only a phone number.
+      if (!existing && digits.length >= 10) {
+        try {
+          const { data: phoneMatchId } = await supabase.rpc("find_visitor_by_phone", { digits });
+          if (phoneMatchId) {
+            const { data: byPhone } = await supabase
+              .from("visitors")
+              .select("id, consent_messages, email, phone")
+              .eq("id", phoneMatchId)
+              .maybeSingle();
+            existing = byPhone;
+          }
+        } catch (lookupError) {
+          console.error("phone lookup failed:", lookupError);
+        }
+      }
+
       let visitor: { id: string } | null = existing;
       if (existing) {
+        // Fill in anything we were missing, and record a consent given now.
+        const fill: Record<string, unknown> = {};
+        if (!existing.email) fill.email = cleanEmail;
+        if (!existing.phone && phone) fill.phone = String(phone).trim().slice(0, 20);
         if (consent === true && !existing.consent_messages) {
-          await supabase
-            .from("visitors")
-            .update({ consent_messages: true, consent_at: new Date().toISOString() })
-            .eq("id", existing.id);
+          fill.consent_messages = true;
+          fill.consent_at = new Date().toISOString();
         }
+        if (Object.keys(fill).length > 0) await supabase.from("visitors").update(fill).eq("id", existing.id);
       } else {
         const { data: created, error: visitorError } = await supabase
           .from("visitors")
@@ -138,7 +171,7 @@ Deno.serve(async (req) => {
         visitor = created;
       }
 
-      return checkIn(supabase, service.id, { profile_id: null, visitor_id: visitor!.id }, state.late);
+      return checkIn(supabase, service.id, { profile_id: null, visitor_id: visitor!.id }, state.late, !!existing);
     }
 
     return json({ error: "Unknown action" }, 400);
@@ -168,11 +201,32 @@ async function findMemberByEmail(supabase: any, email: string) {
   return matches.length === 1 ? matches[0] : null;
 }
 
+// A visitor on file with this email or phone number, if there is one.
+async function findReturningVisitor(supabase: any, typed: string): Promise<{ id: string } | null> {
+  if (typed.includes("@")) {
+    const email = typed.toLowerCase();
+    const { data } = await supabase
+      .from("visitors")
+      .select("id, email")
+      .ilike("email", email)
+      .or("group_tag.is.null,group_tag.neq.TEST")
+      .order("created_at", { ascending: true })
+      .limit(5);
+    const match = (data || []).find((v: any) => String(v.email || "").trim().toLowerCase() === email);
+    return match ? { id: match.id } : null;
+  }
+  const digits = lastTen(typed);
+  if (digits.length < 10) return null;
+  const { data: id } = await supabase.rpc("find_visitor_by_phone", { digits });
+  return id ? { id } : null;
+}
+
 async function checkIn(
   supabase: any,
   serviceId: string,
   who: { profile_id: string | null; visitor_id: string | null },
-  isLate: boolean
+  isLate: boolean,
+  returning = false
 ) {
   const { error } = await supabase.from("attendance").insert({
     service_id: serviceId,
@@ -187,5 +241,5 @@ async function checkIn(
     if (error.code === "23505") return json({ status: "already" });
     throw error;
   }
-  return json({ status: "checked_in", late: isLate });
+  return json({ status: "checked_in", late: isLate, returning });
 }

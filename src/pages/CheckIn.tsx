@@ -16,7 +16,7 @@ interface ServiceInfo {
 }
 
 type Result =
-  | { kind: "checked_in"; late: boolean }
+  | { kind: "checked_in"; late: boolean; returning: boolean }
   | { kind: "already" }
   | { kind: "not_found" }
   | { kind: "is_member" }
@@ -64,7 +64,7 @@ export default function CheckIn() {
       setResult({ kind: "error", message: "Check-in failed. Please try again or ask a greeter." });
       return;
     }
-    if (data.status === "checked_in") setResult({ kind: "checked_in", late: data.late });
+    if (data.status === "checked_in") setResult({ kind: "checked_in", late: data.late, returning: data.returning === true });
     else if (data.status === "already") setResult({ kind: "already" });
     else if (data.status === "not_found") setResult({ kind: "not_found" });
     else if (data.status === "is_member") setResult({ kind: "is_member" });
@@ -118,7 +118,9 @@ export default function CheckIn() {
             ) : result?.kind === "checked_in" ? (
               <div className="space-y-2 text-center">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-green-600" />
-                <p className="text-lg font-semibold">You are checked in</p>
+                <p className="text-lg font-semibold">
+                  {result.returning ? "Welcome back, you are checked in" : "You are checked in"}
+                </p>
                 {result.late && (
                   <p className="text-sm text-muted-foreground">Checked in after the service ended.</p>
                 )}
@@ -138,7 +140,7 @@ export default function CheckIn() {
                       setResult(null);
                     }}
                   >
-                    I am a member
+                    I have been here before
                   </Button>
                   <Button
                     variant={mode === "visitor" ? "default" : "outline"}
@@ -147,14 +149,14 @@ export default function CheckIn() {
                       setResult(null);
                     }}
                   >
-                    I am new
+                    This is my first time
                   </Button>
                 </div>
 
                 {result?.kind === "not_found" && (
                   <p className="rounded-md bg-muted p-3 text-sm">
-                    We could not find that phone number or email. If you are a member, try the other one. Otherwise tap
-                    &quot;I am new&quot; and we will register you.
+                    We could not find that phone number or email. Try the other one. If this is your first time, tap
+                    &quot;This is my first time&quot; and we will register you.
                   </p>
                 )}
                 {result?.kind === "is_member" && (
@@ -169,7 +171,7 @@ export default function CheckIn() {
                 {mode === "member" ? (
                   <div className="space-y-3">
                     <div className="space-y-2">
-                      <Label htmlFor="member-phone">Phone number or email</Label>
+                      <Label htmlFor="member-phone">Phone number or email you used before</Label>
                       <Input
                         id="member-phone"
                         type="text"

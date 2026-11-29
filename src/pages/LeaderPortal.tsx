@@ -137,7 +137,7 @@ export default function LeaderPortal() {
                     <div className="text-right">
                       <div className="text-2xl font-bold">{data.check_ins.total}</div>
                       <div className="text-xs text-muted-foreground">
-                        {data.check_ins.members} members, {data.check_ins.visitors} visitors
+                        {data.check_ins.members} members, {data.check_ins.visitors} first-time visitors
                       </div>
                     </div>
                   </div>

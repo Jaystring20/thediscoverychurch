@@ -96,14 +96,26 @@ Deno.serve(async (req) => {
 
     let checkIns: { total: number; members: number; visitors: number } | null = null;
     if (service) {
-      const count = async (column?: "profile_id" | "visitor_id") => {
-        let q = supabase.from("attendance").select("id", { count: "exact", head: true }).eq("service_id", service.id);
-        if (column) q = q.not(column, "is", null);
-        const { count: n } = await q;
-        return n ?? 0;
-      };
-      const [total, members, visitors] = await Promise.all([count(), count("profile_id"), count("visitor_id")]);
-      checkIns = { total, members, visitors };
+      // A member has an account, or has checked in two or more times. Only someone on
+      // their first visit is a first-time visitor.
+      const { data: rows } = await supabase
+        .from("attendance")
+        .select("profile_id, visitor_id")
+        .eq("service_id", service.id);
+      const list = rows ?? [];
+      const visitorIds = list.map((r) => r.visitor_id).filter((v): v is string => !!v);
+      const tally: Record<string, number> = {};
+      if (visitorIds.length > 0) {
+        const { data: history } = await supabase.from("attendance").select("visitor_id").in("visitor_id", visitorIds);
+        for (const h of history ?? []) tally[h.visitor_id as string] = (tally[h.visitor_id as string] ?? 0) + 1;
+      }
+      let members = 0;
+      let visitors = 0;
+      for (const r of list) {
+        if (r.profile_id || (r.visitor_id && (tally[r.visitor_id as string] ?? 0) >= 2)) members += 1;
+        else visitors += 1;
+      }
+      checkIns = { total: list.length, members, visitors };
     }
 
     const { data: cases } = await supabase
