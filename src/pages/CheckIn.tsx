@@ -16,7 +16,7 @@ interface ServiceInfo {
 }
 
 type Result =
-  | { kind: "checked_in"; late: boolean; returning: boolean; askPhone: boolean }
+  | { kind: "checked_in"; late: boolean; returning: boolean; askPhone: boolean; askEmail: boolean }
   | { kind: "already" }
   | { kind: "not_found" }
   | { kind: "is_member" }
@@ -36,13 +36,16 @@ export default function CheckIn() {
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
 
-  // After a member checks in with their email and has no phone saved, we offer to add one.
-  const [identityEmail, setIdentityEmail] = useState("");
+  // After checking in, someone with a phone or email missing from their record is offered
+  // a chance to add it. `identity` is what they checked in with.
+  const [identity, setIdentity] = useState("");
   const [phoneToSave, setPhoneToSave] = useState("");
-  const [savingPhone, setSavingPhone] = useState(false);
+  const [emailToSave, setEmailToSave] = useState("");
+  const [saving, setSaving] = useState<"phone" | "email" | null>(null);
   const [phoneDone, setPhoneDone] = useState(false);
-  const [phoneSaved, setPhoneSaved] = useState(false);
-  const [phoneMessage, setPhoneMessage] = useState("");
+  const [emailDone, setEmailDone] = useState(false);
+  const [savedNote, setSavedNote] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
 
   useEffect(() => {
     const load = async () => {
@@ -73,18 +76,19 @@ export default function CheckIn() {
       return;
     }
     if (data.status === "checked_in") {
-      const typedEmail =
-        typeof body.identifier === "string" && body.identifier.includes("@")
+      const typed =
+        typeof body.identifier === "string"
           ? body.identifier.trim()
           : typeof body.email === "string"
             ? body.email.trim()
             : "";
-      setIdentityEmail(typedEmail);
+      setIdentity(typed);
       setResult({
         kind: "checked_in",
         late: data.late,
         returning: data.returning === true,
-        askPhone: data.ask_phone === true && typedEmail !== "",
+        askPhone: data.ask_phone === true && typed !== "",
+        askEmail: data.ask_email === true && typed !== "",
       });
     }
     else if (data.status === "already") setResult({ kind: "already" });
@@ -94,24 +98,40 @@ export default function CheckIn() {
     else setResult({ kind: "error", message: data.error || "Check-in failed. Please ask a greeter." });
   };
 
-  const savePhone = async () => {
-    setSavingPhone(true);
-    setPhoneMessage("");
+  const saveContact = async (field: "phone" | "email") => {
+    setSaving(field);
+    setContactMessage("");
     const { data, error } = await supabase.functions.invoke("service-checkin", {
-      body: { action: "save_phone", service_id: serviceId, identifier: identityEmail, phone: phoneToSave.trim() },
+      body: {
+        action: "save_contact",
+        service_id: serviceId,
+        identifier: identity,
+        field,
+        value: (field === "phone" ? phoneToSave : emailToSave).trim(),
+      },
     });
-    setSavingPhone(false);
+    setSaving(null);
+    const noun = field === "phone" ? "number" : "email";
     if (error || !data) {
-      setPhoneMessage("We could not save your number right now. You can add it next time.");
+      setContactMessage(`We could not save your ${noun} right now. You can add it next time.`);
       return;
     }
-    if (data.status === "saved" || data.status === "already_has_phone") {
-      setPhoneSaved(data.status === "saved");
-      setPhoneDone(true);
+    if (data.status === "saved" || data.status === "already_has_phone" || data.status === "already_has_email") {
+      if (field === "phone") setPhoneDone(true);
+      else setEmailDone(true);
+      if (data.status === "saved") {
+        setSavedNote(
+          field === "phone"
+            ? "Saved. You can check in with your phone from now on."
+            : "Saved. Thank you, now we can stay in touch.",
+        );
+      }
     } else if (data.status === "phone_in_use") {
-      setPhoneMessage("That number is already saved for another member. Please check it.");
+      setContactMessage("That number is already saved for another member. Please check it.");
+    } else if (data.status === "email_in_use") {
+      setContactMessage("That email is already saved for someone else. Please check it.");
     } else {
-      setPhoneMessage("We could not save your number. Please check it and try again.");
+      setContactMessage(`We could not save your ${noun}. Please check it and try again.`);
     }
   };
 
@@ -185,22 +205,50 @@ export default function CheckIn() {
                     <div className="flex gap-2">
                       <Button
                         className="flex-1"
-                        disabled={savingPhone || phoneToSave.replace(/\D/g, "").length < 10}
-                        onClick={savePhone}
+                        disabled={saving !== null || phoneToSave.replace(/\D/g, "").length < 10}
+                        onClick={() => saveContact("phone")}
                       >
-                        {savingPhone && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {saving === "phone" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Save my number
                       </Button>
                       <Button variant="outline" onClick={() => setPhoneDone(true)}>
                         Not now
                       </Button>
                     </div>
-                    {phoneMessage && <p className="text-xs text-muted-foreground">{phoneMessage}</p>}
                   </div>
                 )}
-                {phoneSaved && (
-                  <p className="text-sm text-green-700">Saved. You can check in with your phone from now on.</p>
+                {result.askEmail && !emailDone && (
+                  <div className="mt-4 space-y-2 rounded-md border p-3 text-left">
+                    <p className="text-sm font-medium">Add your email</p>
+                    <p className="text-xs text-muted-foreground">
+                      We do not have an email for you yet. Add one so we can welcome you and stay in touch. This is
+                      optional.
+                    </p>
+                    <Input
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      placeholder="you@email.com"
+                      value={emailToSave}
+                      onChange={(e) => setEmailToSave(e.target.value)}
+                    />
+                    <div className="flex gap-2">
+                      <Button
+                        className="flex-1"
+                        disabled={saving !== null || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(emailToSave.trim())}
+                        onClick={() => saveContact("email")}
+                      >
+                        {saving === "email" && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Save my email
+                      </Button>
+                      <Button variant="outline" onClick={() => setEmailDone(true)}>
+                        Not now
+                      </Button>
+                    </div>
+                  </div>
                 )}
+                {contactMessage && <p className="text-xs text-muted-foreground">{contactMessage}</p>}
+                {savedNote && <p className="text-sm text-green-700">{savedNote}</p>}
               </div>
             ) : result?.kind === "already" ? (
               <p className="text-center font-medium">You have already checked in for this service.</p>
