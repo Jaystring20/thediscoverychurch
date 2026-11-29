@@ -120,7 +120,26 @@ Deno.serve(async (req) => {
       if (error) throw error;
     }
 
-    return json({ ok: true, updated: !!already });
+    // A private link that connects this person's Telegram to their sign-up.
+    let telegramUrl: string | null = null;
+    try {
+      const botToken = Deno.env.get("TELEGRAM_BOT_TOKEN");
+      if (botToken) {
+        const { data: row } = await supabase
+          .from("prayer_commitments")
+          .select("telegram_link_code")
+          .ilike("email", email)
+          .maybeSingle();
+        const me = await (await fetch(`https://api.telegram.org/bot${botToken}/getMe`)).json();
+        if (row?.telegram_link_code && me?.result?.username) {
+          telegramUrl = `https://t.me/${me.result.username}?start=${row.telegram_link_code}`;
+        }
+      }
+    } catch (_) {
+      telegramUrl = null;
+    }
+
+    return json({ ok: true, updated: !!already, telegram_url: telegramUrl });
   } catch (err) {
     console.error("prayer-signup error:", err);
     return json({ error: "Something went wrong. Please try again." }, 500);

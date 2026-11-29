@@ -122,6 +122,11 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-cron-secret: ${CRON_SECRET}" \
             -d "{\"action\":\"remind\",\"dry_run\":${DRY_RUN:-false}}"
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/telegram-bot" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"action\":\"remind\",\"dry_run\":${DRY_RUN:-false}}"
 
   prayer-missed:
     if: github.event_name == 'schedule' && github.event.schedule == '0 7 * * *' || github.event_name == 'workflow_dispatch' && inputs.action == 'prayer-missed'

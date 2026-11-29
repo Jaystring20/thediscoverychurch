@@ -38,6 +38,7 @@ interface Commitment {
   phone: string | null;
   available_days: number[];
   reminder_channel: "telegram" | "email";
+  telegram_chat_id?: number | null;
   status: string;
   created_at: string;
   nights_attended: number;
@@ -69,6 +70,8 @@ export function PrayerDaysManagement() {
   const [onlyMissed, setOnlyMissed] = useState(false);
   const [sampleTo, setSampleTo] = useState("");
   const [sending, setSending] = useState<string | null>(null);
+  const [botBusy, setBotBusy] = useState(false);
+  const [botName, setBotName] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     const { data: nightRows } = await db
@@ -97,7 +100,13 @@ export function PrayerDaysManagement() {
         "id, full_name, email, phone, available_days, reminder_channel, status, created_at, nights_attended, last_attended, attended_last_two, nights_so_far, consent",
       )
       .order("created_at", { ascending: false });
-    setPeople((overview as Commitment[] | null) ?? []);
+    const { data: links } = await db.from("prayer_commitments").select("id, telegram_chat_id");
+    const connected = new Set(
+      ((links as { id: string; telegram_chat_id: number | null }[] | null) ?? [])
+        .filter((l) => l.telegram_chat_id)
+        .map((l) => l.id),
+    );
+    setPeople(((overview as Commitment[] | null) ?? []).map((p) => ({ ...p, telegram_chat_id: connected.has(p.id) ? 1 : null })));
     setLoading(false);
   }, []);
 
@@ -180,6 +189,18 @@ export function PrayerDaysManagement() {
     { label: "Prayer nights set up", value: nights.length },
   ];
 
+  const connectBot = async () => {
+    setBotBusy(true);
+    const { data, error } = await supabase.functions.invoke("telegram-bot", { body: { action: "setup" } });
+    setBotBusy(false);
+    if (error || data?.error) {
+      toast.error(data?.error ?? "Could not connect the bot");
+      return;
+    }
+    setBotName(data.username ?? null);
+    toast.success(`Telegram bot connected${data.username ? `: @${data.username}` : ""}`);
+  };
+
   return (
     <div className="space-y-6">
       <Card>
@@ -243,6 +264,26 @@ export function PrayerDaysManagement() {
               {sending === "missed" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send sample follow-up"}
             </Button>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg">Telegram bot</CardTitle>
+          <CardDescription>
+            Connect the bot once. People who tap "Connect my Telegram" after signing up then get a private reminder
+            before each night they can join.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-3">
+          <Button size="sm" disabled={botBusy} onClick={connectBot}>
+            {botBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            Connect the bot
+          </Button>
+          {botName && <Badge variant="outline">@{botName}</Badge>}
+          <span className="text-sm text-muted-foreground">
+            {people.filter((p) => p.telegram_chat_id).length} connected
+          </span>
         </CardContent>
       </Card>
 

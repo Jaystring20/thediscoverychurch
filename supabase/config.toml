@@ -48,3 +48,6 @@ verify_jwt = false
 
 [functions.prayer-reminders]
 verify_jwt = false
+
+[functions.telegram-bot]
+verify_jwt = false

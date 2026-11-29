@@ -35,6 +35,7 @@ export default function TwentyOneDays() {
   const [website, setWebsite] = useState(""); // hidden field for bots
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [telegramUrl, setTelegramUrl] = useState<string | null>(null);
 
   const emailValid = EMAIL_PATTERN.test(email.trim());
   const canSubmit = fullName.trim().length >= 2 && emailValid && days.length > 0 && !submitting;
@@ -61,6 +62,7 @@ export default function TwentyOneDays() {
       toast.error(data?.error ?? "Something went wrong. Please try again.");
       return;
     }
+    setTelegramUrl(typeof data?.telegram_url === "string" ? data.telegram_url : null);
     setDone(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -117,7 +119,18 @@ export default function TwentyOneDays() {
                 We have saved the nights you can join. Join the Telegram channel so you do not miss a session. Each
                 night has a check-in link there.
               </p>
-              <Button asChild>
+              {telegramUrl && channel === "telegram" && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Tap here to get your reminders on Telegram:</p>
+                  <Button asChild>
+                    <a href={telegramUrl} target="_blank" rel="noopener noreferrer">
+                      <Send className="mr-2 h-4 w-4" />
+                      Connect my Telegram
+                    </a>
+                  </Button>
+                </div>
+              )}
+              <Button asChild variant={telegramUrl && channel === "telegram" ? "outline" : "default"}>
                 <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer">
                   <Send className="mr-2 h-4 w-4" />
                   Open the Telegram channel
