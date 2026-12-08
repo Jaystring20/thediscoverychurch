@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileUp, Loader2, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
+import banner from "@/assets/talent-pool-banner.jpg";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -284,24 +286,35 @@ export default function TalentPool() {
 
   return (
     <MainLayout>
-      <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-violet-600/20 via-fuchsia-500/10 to-cyan-400/20" />
-        <div className="container relative mx-auto max-w-2xl space-y-8 px-4 py-24">
-          <div className="space-y-3 text-center">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">AI · Tech · Culture · Talent</p>
-            <h1 className="bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-500 bg-clip-text text-4xl font-black tracking-tight text-transparent sm:text-5xl">
-              The Discovery Marketplace
-            </h1>
-            <p className="inline-block rounded-md bg-lime-400 px-4 py-1 text-lg font-black uppercase text-black">Talent Pool</p>
-            <p className="mx-auto max-w-xl text-muted-foreground">
-              As jobs, consulting gigs, collaborations and referrals come our way, we want to connect them to the gifted
-              people in our community. Share what you do and what you are looking for. It takes about 3 minutes.
-            </p>
-            <p className="text-sm font-medium">Join the pool · Get discovered · Level up</p>
+      <div className="min-h-screen bg-background">
+        <section className="relative overflow-hidden pb-12 pt-24 md:pt-28">
+          <div className="absolute inset-0" aria-hidden="true">
+            <img src={banner} alt="" className="h-full w-full scale-110 object-cover opacity-60 blur-2xl" />
+            <div className="absolute inset-0 bg-gradient-to-b from-background/80 via-background/85 to-background" />
           </div>
+          <div className="container relative z-10 mx-auto max-w-4xl px-4">
+            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-8 text-center">
+              <div className="overflow-hidden rounded-2xl border border-primary/20 shadow-2xl shadow-primary/20">
+                <img
+                  src={banner}
+                  alt="The Discovery Marketplace Talent Pool"
+                  width={1600}
+                  height={900}
+                  className="aspect-video w-full object-cover"
+                />
+              </div>
+              <h1 className="sr-only">The Discovery Marketplace Talent Pool</h1>
+              <p className="mx-auto max-w-2xl text-lg text-muted-foreground md:text-xl">
+                As jobs, consulting gigs, collaborations and referrals come our way, we want to connect them to the gifted
+                people in our community. Share what you do and what you are looking for. It takes about 3 minutes.
+              </p>
+            </motion.div>
+          </div>
+        </section>
 
+        <section className="container mx-auto max-w-2xl px-4 pb-24">
           {done ? (
-            <div className="space-y-4 rounded-2xl border bg-background/80 p-10 text-center shadow-lg backdrop-blur">
+            <div className="space-y-4 glass-card rounded-2xl p-10 text-center">
               <CheckCircle2 className="mx-auto h-14 w-14 text-green-600" />
               <h2 className="text-2xl font-bold">
                 {done.updated ? "Your profile is updated" : `You're in, ${a.full_name.trim().split(" ")[0]}!`}
@@ -315,7 +328,7 @@ export default function TalentPool() {
               </Button>
             </div>
           ) : (
-            <div className="space-y-6 rounded-2xl border bg-background/80 p-6 shadow-lg backdrop-blur sm:p-8">
+            <div className="space-y-6 glass-card rounded-2xl p-6 sm:p-8">
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-sm">
                   <span className="font-semibold">
@@ -609,7 +622,7 @@ export default function TalentPool() {
               <p className="text-center text-xs text-muted-foreground">Your answers are saved on this device as you go.</p>
             </div>
           )}
-        </div>
+        </section>
       </div>
     </MainLayout>
   );
