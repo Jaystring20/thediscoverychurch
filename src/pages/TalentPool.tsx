@@ -67,19 +67,31 @@ const MODES = ["Remote", "Hybrid", "On-site"];
 
 // Suggested skills for each industry, so people can tap instead of type.
 const SKILL_SUGGESTIONS: Record<string, string[]> = {
-  "Tech & Software Development": ["React.js", "Python", "Node.js", "Cloud (AWS/Azure)", "Data Analysis", "Mobile Apps", "Cybersecurity", "DevOps"],
-  "Product & Design": ["UI/UX", "Product Management", "Figma", "User Research", "Brand Design", "Prototyping"],
-  "Finance & Accounting": ["Financial Modeling", "Tax Advisory", "Bookkeeping", "Audit", "Investment Analysis", "Excel"],
-  "Marketing, Media & Communications": ["Content Strategy", "Social Media", "Copywriting", "SEO", "PR", "Video Editing"],
-  "Human Resources & Operations": ["Recruitment", "People Operations", "Payroll", "Project Management", "Supply Chain"],
-  "Legal & Compliance": ["Corporate Law", "Contract Drafting", "Regulatory Compliance", "Data Protection", "Litigation"],
-  "Healthcare & Life Sciences": ["Clinical Care", "Public Health", "Pharmacy", "Health Research", "Counselling"],
-  "Engineering & Construction": ["Civil Engineering", "AutoCAD", "Project Supervision", "Electrical Engineering", "Quantity Surveying"],
-  "Education & Training": ["Teaching", "Curriculum Design", "Coaching", "Public Speaking", "E-learning"],
-  "Creative Arts & Entertainment": ["Event Production", "Photography", "Music", "Graphic Design", "Film Making", "Writing"],
-  "Consulting & Strategy": ["Business Strategy", "Market Research", "Process Improvement", "Change Management"],
-  "Sales & Business Development": ["B2B Sales", "Negotiation", "Partnerships", "CRM", "Account Management"],
+  "Tech & Software Development": ["React.js", "Python", "JavaScript", "Node.js", "Cloud (AWS/Azure)", "Data Analysis", "Mobile Apps", "Cybersecurity", "DevOps", "AI / Machine Learning", "Databases / SQL", "No-code Tools"],
+  "Product & Design": ["UI/UX", "Product Management", "Figma", "User Research", "Brand Design", "Prototyping", "Design Systems", "Product Strategy", "Motion Design"],
+  "Finance & Accounting": ["Financial Modeling", "Tax Advisory", "Bookkeeping", "Audit", "Investment Analysis", "Excel", "Budgeting", "Financial Reporting", "Risk Management"],
+  "Marketing, Media & Communications": ["Content Strategy", "Social Media", "Copywriting", "SEO", "PR", "Video Editing", "Digital Ads", "Email Marketing", "Brand Strategy", "Community Management"],
+  "Human Resources & Operations": ["Recruitment", "People Operations", "Payroll", "Project Management", "Supply Chain", "Training & Development", "Employee Relations", "Process Design"],
+  "Legal & Compliance": ["Corporate Law", "Contract Drafting", "Regulatory Compliance", "Data Protection", "Litigation", "Intellectual Property", "Legal Research"],
+  "Healthcare & Life Sciences": ["Clinical Care", "Public Health", "Pharmacy", "Health Research", "Counselling", "Nursing", "Nutrition", "Mental Health"],
+  "Engineering & Construction": ["Civil Engineering", "AutoCAD", "Project Supervision", "Electrical Engineering", "Quantity Surveying", "Mechanical Engineering", "Architecture", "Health & Safety"],
+  "Education & Training": ["Teaching", "Curriculum Design", "Coaching", "Public Speaking", "E-learning", "Tech Training / Bootcamps", "Mentoring", "Facilitation", "Instructional Design", "Tutoring"],
+  "Creative Arts & Entertainment": ["Event Production", "Photography", "Music", "Graphic Design", "Film Making", "Writing", "Content Creation", "Sound Engineering", "Acting / Drama"],
+  "Consulting & Strategy": ["Business Strategy", "Market Research", "Process Improvement", "Change Management", "Business Analysis", "Stakeholder Management"],
+  "Sales & Business Development": ["B2B Sales", "Negotiation", "Partnerships", "CRM", "Account Management", "Lead Generation", "Customer Success"],
 };
+const MAX_INDUSTRIES = 3;
+const MAX_SKILLS = 10;
+
+// Mix suggestions from every chosen industry, taking turns so each one is represented up front.
+function suggestedSkills(industries: string[], chosen: string[]) {
+  const lists = industries.map((i) => SKILL_SUGGESTIONS[i] ?? []);
+  const out: string[] = [];
+  for (let n = 0; n < Math.max(0, ...lists.map((l) => l.length)); n++) {
+    for (const l of lists) if (l[n] && !out.includes(l[n]) && !chosen.includes(l[n])) out.push(l[n]);
+  }
+  return out;
+}
 
 interface Answers {
   email: string;
@@ -90,7 +102,7 @@ interface Answers {
   membership_status: string;
   membership_other: string;
   employment_status: string;
-  industry: string;
+  industries: string[];
   industry_other: string;
   job_title: string;
   years_experience: string;
@@ -115,7 +127,7 @@ const EMPTY: Answers = {
   membership_status: "",
   membership_other: "",
   employment_status: "",
-  industry: "",
+  industries: [],
   industry_other: "",
   job_title: "",
   years_experience: "",
@@ -138,7 +150,12 @@ const STEPS = ["About you", "Your career", "Your skills", "What you want", "Your
 function loadDraft(): Answers {
   try {
     const raw = localStorage.getItem(DRAFT_KEY);
-    return raw ? { ...EMPTY, ...JSON.parse(raw) } : EMPTY;
+    if (!raw) return EMPTY;
+    const saved = JSON.parse(raw);
+    // Older drafts stored a single industry.
+    if (!Array.isArray(saved.industries)) saved.industries = saved.industry ? [saved.industry] : [];
+    delete saved.industry;
+    return { ...EMPTY, ...saved };
   } catch {
     return EMPTY;
   }
@@ -197,7 +214,7 @@ export default function TalentPool() {
     if (parts.length === 0) return;
     setA((prev) => {
       const next = [...prev.skills];
-      for (const p of parts) if (next.length < 5 && !next.some((s) => s.toLowerCase() === p.toLowerCase())) next.push(p.slice(0, 60));
+      for (const p of parts) if (next.length < MAX_SKILLS && !next.some((s) => s.toLowerCase() === p.toLowerCase())) next.push(p.slice(0, 60));
       return { ...prev, skills: next };
     });
     setSkillInput("");
@@ -212,7 +229,7 @@ export default function TalentPool() {
     if (!a.city.trim() || !a.country.trim()) m[0].push("your city and country");
     if (!a.membership_status || (a.membership_status === "Other" && !a.membership_other.trim())) m[0].push("your membership status");
     if (!a.employment_status) m[1].push("your employment status");
-    if (!a.industry || (a.industry === "Other" && !a.industry_other.trim())) m[1].push("your industry");
+    if (a.industries.length === 0 || (a.industries.includes("Other") && !a.industry_other.trim())) m[1].push("your industry");
     if (!a.job_title.trim()) m[1].push("your job title");
     if (!a.years_experience) m[1].push("your years of experience");
     if (a.skills.length < 1) m[2].push("at least one skill");
@@ -281,7 +298,7 @@ export default function TalentPool() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const suggestions = (SKILL_SUGGESTIONS[a.industry] ?? []).filter((s) => !a.skills.includes(s));
+  const suggestions = suggestedSkills(a.industries, a.skills);
   const progress = Math.round(((step + 1) / STEPS.length) * 100);
 
   return (
@@ -401,22 +418,32 @@ export default function TalentPool() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>Primary industry</Label>
+                    <Label>Your industries</Label>
+                    <p className="text-xs text-muted-foreground">
+                      Pick up to {MAX_INDUSTRIES}. Work across a few fields? Choose them all and we will suggest skills from each.
+                    </p>
                     <div className="flex flex-wrap gap-2">
-                      {INDUSTRIES.map((i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => set("industry", i)}
-                          className={`rounded-full border px-3 py-1.5 text-sm transition ${
-                            a.industry === i ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/50"
-                          }`}
-                        >
-                          {i}
-                        </button>
-                      ))}
+                      {INDUSTRIES.map((i) => {
+                        const on = a.industries.includes(i);
+                        const full = !on && a.industries.length >= MAX_INDUSTRIES;
+                        return (
+                          <button
+                            key={i}
+                            type="button"
+                            aria-pressed={on}
+                            disabled={full}
+                            onClick={() => set("industries", on ? a.industries.filter((x) => x !== i) : [...a.industries, i])}
+                            className={`inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
+                              on ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary/50"
+                            }`}
+                          >
+                            {on && <Check className="h-3.5 w-3.5" />}
+                            {i}
+                          </button>
+                        );
+                      })}
                     </div>
-                    {a.industry === "Other" && (
+                    {a.industries.includes("Other") && (
                       <Input placeholder="Your industry" value={a.industry_other} onChange={(e) => set("industry_other", e.target.value)} />
                     )}
                   </div>
@@ -443,7 +470,7 @@ export default function TalentPool() {
               {step === 2 && (
                 <div className="space-y-5">
                   <div className="space-y-2">
-                    <Label htmlFor="tp-skill">Your top 3 to 5 skills</Label>
+                    <Label htmlFor="tp-skill">Your top skills (tap the suggestions or type your own, up to 10)</Label>
                     <div className="flex flex-wrap gap-2">
                       {a.skills.map((s) => (
                         <span key={s} className="flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-sm text-primary-foreground">
@@ -454,7 +481,7 @@ export default function TalentPool() {
                         </span>
                       ))}
                     </div>
-                    {a.skills.length < 5 && (
+                    {a.skills.length < MAX_SKILLS && (
                       <Input
                         id="tp-skill"
                         value={skillInput}
@@ -469,7 +496,7 @@ export default function TalentPool() {
                         placeholder="Type a skill and press Enter"
                       />
                     )}
-                    {suggestions.length > 0 && a.skills.length < 5 && (
+                    {suggestions.length > 0 && a.skills.length < MAX_SKILLS && (
                       <div className="flex flex-wrap items-center gap-2">
                         <Sparkles className="h-4 w-4 text-primary" />
                         {suggestions.map((s) => (

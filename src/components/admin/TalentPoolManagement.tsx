@@ -21,6 +21,7 @@ interface Talent {
   membership_status: string;
   employment_status: string;
   industry: string;
+  industries: string[] | null;
   job_title: string;
   years_experience: string;
   skills: string[];
@@ -76,13 +77,13 @@ export function TalentPoolManagement() {
     load();
   }, [load]);
 
-  const industries = useMemo(() => [...new Set(rows.map((r) => r.industry))].sort(), [rows]);
+  const industries = useMemo(() => [...new Set(rows.flatMap((r) => (r.industries?.length ? r.industries : [r.industry])))].sort(), [rows]);
   const opportunities = useMemo(() => [...new Set(rows.flatMap((r) => r.opportunity_types))].sort(), [rows]);
 
   const shown = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
-      if (industry && r.industry !== industry) return false;
+      if (industry && !(r.industries?.length ? r.industries : [r.industry]).includes(industry)) return false;
       if (opportunity && !r.opportunity_types.includes(opportunity)) return false;
       if (status && r.status !== status) return false;
       if (!q) return true;

@@ -81,7 +81,12 @@ Deno.serve(async (req) => {
     const email = text(body.email, 255).toLowerCase();
     const membershipOther = text(body.membership_other, 100);
     const industryOther = text(body.industry_other, 100);
-    const skills = [...new Set((Array.isArray(body.skills) ? body.skills : []).map((s: unknown) => text(s, 60)).filter(Boolean))].slice(0, 8);
+    const rawIndustries: unknown[] = Array.isArray(body.industries) ? body.industries : body.industry ? [body.industry] : [];
+    const industries = [...new Set(rawIndustries.map((i) => text(i, 80)).filter(Boolean))]
+      .map((i) => (i === "Other" ? (industryOther ? `Other: ${industryOther}` : "") : i))
+      .filter(Boolean)
+      .slice(0, 3);
+    const skills = [...new Set((Array.isArray(body.skills) ? body.skills : []).map((s: unknown) => text(s, 60)).filter(Boolean))].slice(0, 10);
 
     const fields = {
       email,
@@ -91,7 +96,8 @@ Deno.serve(async (req) => {
       country: text(body.country, 80),
       membership_status: body.membership_status === "Other" && membershipOther ? `Other: ${membershipOther}` : pick(body.membership_status, MEMBERSHIP),
       employment_status: pick(body.employment_status, EMPLOYMENT),
-      industry: body.industry === "Other" && industryOther ? `Other: ${industryOther}` : text(body.industry, 80),
+      industry: industries.join("; "),
+      industries,
       job_title: text(body.job_title, 120),
       years_experience: pick(body.years_experience, EXPERIENCE),
       skills,
