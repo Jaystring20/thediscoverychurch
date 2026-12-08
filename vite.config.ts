@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
         // Links people open from emails and QR codes must always load the latest app.
         // Without this, a device that has visited before serves its cached copy, which
         // may predate the page and shows a 404 until the next reload.
-        navigateFallbackDenylist: [/^\/~oauth/, /^\/leader\//, /^\/confirm\//, /^\/unsubscribe\//, /^\/check-in\//, /^\/21-days/],
+        navigateFallbackDenylist: [/^\/~oauth/, /^\/leader\//, /^\/confirm\//, /^\/unsubscribe\//, /^\/check-in\//, /^\/21-days/, /^\/talent-pool/],
       },
       manifest: {
         name: "The Discovery",
