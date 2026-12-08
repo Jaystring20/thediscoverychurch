@@ -11,6 +11,11 @@ import { Resend } from "https://esm.sh/resend@2.0.0";
 const SITE = "https://www.thediscoverylagos.org";
 const SENDER = "The Discovery Lagos <admin@thediscoverylagos.org>";
 const MAX_PER_SEND = 50; // Resend allows 100 emails a day on our plan.
+// Who hears when someone says they're interested. Override with a comma-separated TALENT_POOL_NOTIFY_EMAIL secret.
+const TEAM_EMAILS = (Deno.env.get("TALENT_POOL_NOTIFY_EMAIL") || "admin@thediscoverylagos.org")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -79,6 +84,41 @@ Deno.serve(async (req) => {
       } else {
         const { error } = await supabase.from("talent_matches").insert({ opportunity_id: opportunityId, talent_id: talentId, ...change });
         if (error) throw error;
+      }
+      // Tell the team, once, when someone newly raises their hand.
+      if (interested && match?.status !== "interested") {
+        try {
+          const { data: p } = await supabase
+            .from("talent_profiles")
+            .select("full_name, email, phone, job_title, city, years_experience, skills, pitch, linkedin_url, portfolio_url")
+            .eq("id", talentId)
+            .single();
+          if (p) {
+            const row = (label: string, value: string | null) =>
+              value ? `<tr><td style="padding:2px 12px 2px 0;color:#666">${label}</td><td>${value}</td></tr>` : "";
+            const link = (u: string | null) => (u ? `<a href="${escapeHtml(u)}">${escapeHtml(u)}</a>` : null);
+            await new Resend(Deno.env.get("RESEND_API_KEY")!).emails.send({
+              from: SENDER,
+              to: TEAM_EMAILS,
+              reply_to: p.email,
+              subject: `${p.full_name} is interested in: ${opp.title}`,
+              html: `<p><strong>${escapeHtml(p.full_name)}</strong> pressed "I'm interested" on <strong>${escapeHtml(opp.title)}</strong>${opp.organisation ? ` (${escapeHtml(opp.organisation)})` : ""}.</p>
+<table style="font-size:14px">
+${row("Role", escapeHtml(`${p.job_title} · ${String(p.years_experience).split(" (")[0]}`))}
+${row("City", escapeHtml(p.city))}
+${row("Phone", `<a href="tel:${escapeHtml(p.phone)}">${escapeHtml(p.phone)}</a>`)}
+${row("Email", `<a href="mailto:${escapeHtml(p.email)}">${escapeHtml(p.email)}</a>`)}
+${row("Skills", escapeHtml((p.skills ?? []).join(", ")))}
+${row("LinkedIn", link(p.linkedin_url))}
+${row("Portfolio", link(p.portfolio_url))}
+</table>
+<p style="color:#444"><em>${escapeHtml(p.pitch ?? "")}</em></p>
+<p>Reply to this email to reach them, or open <a href="${SITE}/admin">Admin → Talent Pool → Opportunities</a> to shortlist them.</p>`,
+            });
+          }
+        } catch (mailError) {
+          console.error("talent interest alert failed:", mailError instanceof Error ? mailError.message : mailError);
+        }
       }
       return json({ ok: true, status: change.status });
     }
