@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake, Contact, Radio, Flame, HeartPulse, Sparkles } from "lucide-react";
+import { Shield, Users, CalendarCheck, Calendar, Loader2, Mail, FileText, Video, Tent, UsersRound, ClipboardList, HeartHandshake, Contact, Radio, Flame, HeartPulse, Sparkles, ChevronDown } from "lucide-react";
 import { UserManagement } from "@/components/admin/UserManagement";
 import { RegistrationsManagement } from "@/components/admin/RegistrationsManagement";
 import { EventsManagement } from "@/components/admin/EventsManagement";
@@ -23,12 +23,69 @@ import { TalentPoolManagement } from "@/components/admin/TalentPoolManagement";
 import { TalentOpportunitiesManagement } from "@/components/admin/TalentOpportunitiesManagement";
 import { PrayerDaysManagement } from "@/components/admin/PrayerDaysManagement";
 
+const NAV_GROUPS = [
+  {
+    label: "People",
+    items: [
+      { value: "users", label: "Users & roles", icon: Users },
+      { value: "contacts", label: "Contacts", icon: Contact },
+      { value: "followup", label: "Follow-up", icon: HeartHandshake },
+      { value: "care", label: "Care", icon: HeartPulse },
+      { value: "communities", label: "Communities", icon: UsersRound },
+    ],
+  },
+  {
+    label: "Sundays",
+    items: [
+      { value: "serviceday", label: "Service Day", icon: Radio },
+      { value: "services", label: "Services", icon: ClipboardList },
+    ],
+  },
+  {
+    label: "Events",
+    items: [
+      { value: "events", label: "Events", icon: Calendar },
+      { value: "registrations", label: "Registrations", icon: CalendarCheck },
+      { value: "camp", label: "Camp", icon: Tent },
+    ],
+  },
+  {
+    label: "Content",
+    items: [
+      { value: "content", label: "Site content", icon: FileText },
+      { value: "sermons", label: "Sermons", icon: Video },
+      { value: "newsletter", label: "Newsletter", icon: Mail },
+    ],
+  },
+  {
+    label: "Programmes",
+    items: [
+      { value: "talent", label: "Talent Pool", icon: Sparkles },
+      { value: "prayer21", label: "21 Days", icon: Flame },
+    ],
+  },
+];
+const ALL_TABS = NAV_GROUPS.flatMap((g) => g.items);
+
 export default function AdminDashboard() {
   const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [isCampCoordinator, setIsCampCoordinator] = useState(false);
   const [isLeaderOnly, setIsLeaderOnly] = useState(false);
+  // The open section lives in the URL (?tab=care) so reloads and shared links land in the same place.
+  const [params, setParams] = useSearchParams();
+  const requested = params.get("tab") ?? "";
+  const tab = isCampCoordinator ? "camp" : ALL_TABS.some((t) => t.value === requested) ? requested : "users";
+  const current = ALL_TABS.find((t) => t.value === tab);
+  const setTab = (value: string) => {
+    setParams((p) => {
+      const next = new URLSearchParams(p);
+      next.set("tab", value);
+      return next;
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   // Check admin, camp_coordinator, and leader roles
   useEffect(() => {
@@ -113,78 +170,68 @@ export default function AdminDashboard() {
 
   return (
     <MainLayout>
-      <div className="container mx-auto px-4 py-24">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold mb-2">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage users, roles, and event registrations</p>
+      <div className="container mx-auto max-w-7xl px-4 py-24">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="text-3xl font-bold mb-1">Admin Dashboard</h1>
+            <p className="text-muted-foreground">Everything for running The Discovery, in one place</p>
+          </div>
         </div>
 
-        <Tabs defaultValue={isCampCoordinator ? "camp" : "users"} className="space-y-6">
+        <Tabs value={tab} onValueChange={setTab} orientation="vertical" className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
           {!isCampCoordinator && (
-            <TabsList className="flex w-full max-w-5xl overflow-x-auto [&>*]:shrink-0">
-              <TabsTrigger value="users" className="gap-2">
-                <Users className="h-4 w-4" />
-                <span className="hidden sm:inline">Users</span>
-              </TabsTrigger>
-              <TabsTrigger value="content" className="gap-2">
-                <FileText className="h-4 w-4" />
-                <span className="hidden sm:inline">Content</span>
-              </TabsTrigger>
-              <TabsTrigger value="sermons" className="gap-2">
-                <Video className="h-4 w-4" />
-                <span className="hidden sm:inline">Sermons</span>
-              </TabsTrigger>
-              <TabsTrigger value="events" className="gap-2">
-                <Calendar className="h-4 w-4" />
-                <span className="hidden sm:inline">Events</span>
-              </TabsTrigger>
-              <TabsTrigger value="registrations" className="gap-2">
-                <CalendarCheck className="h-4 w-4" />
-                <span className="hidden sm:inline">Reg.</span>
-              </TabsTrigger>
-              <TabsTrigger value="newsletter" className="gap-2">
-                <Mail className="h-4 w-4" />
-                <span className="hidden sm:inline">Newsletter</span>
-              </TabsTrigger>
-              <TabsTrigger value="communities" className="gap-2">
-                <UsersRound className="h-4 w-4" />
-                <span className="hidden sm:inline">Communities</span>
-              </TabsTrigger>
-              <TabsTrigger value="serviceday" className="gap-2">
-                <Radio className="h-4 w-4" />
-                <span className="hidden sm:inline">Service Day</span>
-              </TabsTrigger>
-              <TabsTrigger value="care" className="gap-2">
-                <HeartPulse className="h-4 w-4" />
-                <span className="hidden sm:inline">Care</span>
-              </TabsTrigger>
-              <TabsTrigger value="talent" className="gap-2">
-                <Sparkles className="h-4 w-4" />
-                <span className="hidden sm:inline">Talent Pool</span>
-              </TabsTrigger>
-              <TabsTrigger value="prayer21" className="gap-2">
-                <Flame className="h-4 w-4" />
-                <span className="hidden sm:inline">21 Days</span>
-              </TabsTrigger>
-              <TabsTrigger value="services" className="gap-2">
-                <ClipboardList className="h-4 w-4" />
-                <span className="hidden sm:inline">Services</span>
-              </TabsTrigger>
-              <TabsTrigger value="followup" className="gap-2">
-                <HeartHandshake className="h-4 w-4" />
-                <span className="hidden sm:inline">Follow-up</span>
-              </TabsTrigger>
-              <TabsTrigger value="contacts" className="gap-2">
-                <Contact className="h-4 w-4" />
-                <span className="hidden sm:inline">Contacts</span>
-              </TabsTrigger>
-              <TabsTrigger value="camp" className="gap-2">
-                <Tent className="h-4 w-4" />
-                <span className="hidden sm:inline">Camp</span>
-              </TabsTrigger>
-            </TabsList>
+            <>
+              {/* Phones and tablets: one picker instead of a row of cut-off tabs */}
+              <div className="sticky top-16 z-20 -mx-4 mb-6 border-b bg-background/95 px-4 py-3 backdrop-blur lg:hidden">
+                <label htmlFor="admin-section" className="sr-only">Section</label>
+                <div className="relative">
+                  {current && <current.icon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />}
+                  <select
+                    id="admin-section"
+                    value={tab}
+                    onChange={(e) => setTab(e.target.value)}
+                    className="h-11 w-full appearance-none rounded-lg border border-input bg-card pl-10 pr-10 text-sm font-medium"
+                  >
+                    {NAV_GROUPS.map((g) => (
+                      <optgroup key={g.label} label={g.label}>
+                        {g.items.map((i) => (
+                          <option key={i.value} value={i.value}>
+                            {i.label}
+                          </option>
+                        ))}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                </div>
+              </div>
+
+              {/* Desktop: grouped side menu */}
+              <aside className="hidden lg:block">
+                <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto pb-6 pr-1">
+                  <TabsList className="flex h-auto w-full flex-col items-stretch gap-5 bg-transparent p-0">
+                    {NAV_GROUPS.map((g) => (
+                      <div key={g.label} className="space-y-1">
+                        <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{g.label}</p>
+                        {g.items.map((i) => (
+                          <TabsTrigger
+                            key={i.value}
+                            value={i.value}
+                            className="w-full justify-start gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground data-[state=active]:bg-primary/10 data-[state=active]:text-primary data-[state=active]:shadow-none"
+                          >
+                            <i.icon className="h-4 w-4 shrink-0" />
+                            {i.label}
+                          </TabsTrigger>
+                        ))}
+                      </div>
+                    ))}
+                  </TabsList>
+                </div>
+              </aside>
+            </>
           )}
 
+          <div className={`min-w-0 ${isCampCoordinator ? "lg:col-span-2" : ""}`}>
           {!isCampCoordinator && (
             <>
               <TabsContent value="users">
@@ -246,6 +293,7 @@ export default function AdminDashboard() {
           <TabsContent value="camp">
             <CampManagement isAdmin={!isCampCoordinator} />
           </TabsContent>
+          </div>
         </Tabs>
       </div>
     </MainLayout>
