@@ -15,6 +15,7 @@ on:
     - cron: "*/30 * * * *"
     - cron: "30 18 * * 1-6"
     - cron: "0 7 * * *"
+    - cron: "17 9 * * 1"
   workflow_dispatch:
     inputs:
       action:
@@ -29,6 +30,7 @@ on:
           - import-welcome
           - prayer-remind
           - prayer-missed
+          - talent-refresh
       window_hours:
         description: "welcome only: include check-ins from the last N hours (24 is the normal window)"
         required: false
@@ -142,3 +144,18 @@ jobs:
             -H "Content-Type: application/json" \
             -H "x-cron-secret: ${CRON_SECRET}" \
             -d "{\"action\":\"missed\",\"dry_run\":${DRY_RUN:-false}}"
+
+  talent-refresh:
+    if: github.event_name == 'schedule' && github.event.schedule == '17 9 * * 1' || github.event_name == 'workflow_dispatch' && inputs.action == 'talent-refresh'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Talent Pool members with 6-month-old profiles to confirm them (Mondays 10:17 Lagos)
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          DRY_RUN: ${{ inputs.dry_run == true && 'true' || 'false' }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://auhenqsazixmtlpicofl.supabase.co/functions/v1/talent-outreach" \
+            -H "Content-Type: application/json" \
+            -H "x-cron-secret: ${CRON_SECRET}" \
+            -d "{\"action\":\"refresh\",\"dry_run\":${DRY_RUN:-false}}"

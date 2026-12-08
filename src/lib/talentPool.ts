@@ -53,6 +53,7 @@ export interface MatchableTalent {
   opportunity_types: string[];
   work_modes: string[];
   status: string;
+  confirmed_at?: string | null;
 }
 export interface MatchableOpportunity {
   opportunity_type: string;
@@ -103,5 +104,10 @@ export function matchTalent(t: MatchableTalent, o: MatchableOpportunity): MatchR
     score += 10;
     if (o.work_mode) reasons.push(o.work_mode);
   }
-  return { score: Math.min(100, score), reasons };
+  // Profiles nobody has confirmed in 7+ months may be out of date, so they rank lower.
+  if (t.confirmed_at && Date.now() - new Date(t.confirmed_at).getTime() > 213 * 86400000) {
+    score -= 15;
+    reasons.push("profile not confirmed in 7+ months");
+  }
+  return { score: Math.max(0, Math.min(100, score)), reasons };
 }

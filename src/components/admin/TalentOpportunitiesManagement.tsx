@@ -127,7 +127,7 @@ export function TalentOpportunitiesManagement() {
     setLoading(true);
     const [o, t, m] = await Promise.all([
       db.from("talent_opportunities").select("*").order("created_at", { ascending: false }),
-      db.from("talent_profiles").select("id, full_name, email, phone, job_title, city, industry, industries, skills, opportunity_types, work_modes, status"),
+      db.from("talent_profiles").select("id, full_name, email, phone, job_title, city, industry, industries, skills, opportunity_types, work_modes, status, confirmed_at"),
       db.from("talent_matches").select("*"),
     ]);
     if (o.error || t.error || m.error) {

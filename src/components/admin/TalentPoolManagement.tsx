@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { Copy, Download, ExternalLink, FileText, Loader2, Phone, Search } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { TalentPoolOutreach } from "@/components/admin/TalentPoolOutreach";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -204,6 +205,8 @@ export function TalentPoolManagement() {
           </div>
         </CardContent>
       </Card>
+
+      <TalentPoolOutreach />
 
       <div className="flex flex-wrap gap-2">
         <div className="relative min-w-[14rem] flex-1">

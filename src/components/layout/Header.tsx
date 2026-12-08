@@ -24,6 +24,7 @@ const navLinks = [
   { href: "/events", label: "Events" },
   { href: "/worship", label: "Sermons" },
   { href: "/feed", label: "Feed" },
+  { href: "/talent-pool", label: "Talent Pool" },
 ];
 
 export function Header() {

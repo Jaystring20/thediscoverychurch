@@ -73,6 +73,21 @@ Deno.serve(async (req) => {
       return json({ path, token: data.token });
     }
 
+    // ---- Pre-fill the form from the link in a "Check my profile" email ----
+    if (body.action === "load") {
+      const token = String(body.token ?? "");
+      if (!/^[0-9a-f-]{36}$/i.test(token)) return json({ error: "This link is not valid" }, 400);
+      const { data } = await supabase
+        .from("talent_profiles")
+        .select(
+          "email, full_name, phone, city, country, membership_status, employment_status, industries, job_title, years_experience, skills, pitch, side_work, opportunity_types, work_modes, linkedin_url, portfolio_url, cv_path, endorser, consent_directory, consent_share",
+        )
+        .eq("refresh_token", token)
+        .maybeSingle();
+      if (!data) return json({ error: "We couldn't find that profile" }, 404);
+      return json({ profile: data });
+    }
+
     if (body.action !== "submit") return json({ error: "Unknown action" }, 400);
 
     // A filled-in hidden field means a bot. Pretend it worked.
@@ -112,6 +127,7 @@ Deno.serve(async (req) => {
       consent_directory: body.consent_directory === true,
       consent_share: body.consent_share === true,
       updated_at: new Date().toISOString(),
+      confirmed_at: new Date().toISOString(),
     };
 
     const missing: string[] = [];

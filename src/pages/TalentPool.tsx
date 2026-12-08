@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileUp, Loader2, Sparkles, X } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
@@ -150,6 +150,37 @@ export default function TalentPool() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState<null | { updated: boolean }>(null);
   const [website, setWebsite] = useState(""); // hidden field for bots
+  // "Check my profile" emails link here with ?r=<token>; we pre-fill the saved answers.
+  const [params] = useSearchParams();
+  const refreshToken = params.get("r");
+  const [returning, setReturning] = useState(false);
+
+  useEffect(() => {
+    if (!refreshToken) return;
+    supabase.functions.invoke("talent-signup", { body: { action: "load", token: refreshToken } }).then(({ data, error }) => {
+      const p = data?.profile;
+      if (error || !p) {
+        toast.error(data?.error ?? "We couldn't load your profile. You can fill the form again with the same email.");
+        return;
+      }
+      const other = (v: string) => (v?.startsWith("Other: ") ? v.slice(7) : "");
+      const industries: string[] = p.industries ?? [];
+      const otherIndustry = industries.find((i) => i.startsWith("Other: "));
+      setA({
+        ...EMPTY,
+        ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== null)),
+        membership_status: other(p.membership_status) ? "Other" : p.membership_status,
+        membership_other: other(p.membership_status),
+        industries: industries.map((i) => (i.startsWith("Other: ") ? "Other" : i)),
+        industry_other: otherIndustry ? other(otherIndustry) : "",
+      } as Answers);
+      if (p.cv_path) {
+        setCvPath(p.cv_path);
+        setCvName(String(p.cv_path).split("/").pop() ?? "Your CV");
+      }
+      setReturning(true);
+    });
+  }, [refreshToken]);
 
   useEffect(() => {
     try {
@@ -281,6 +312,12 @@ export default function TalentPool() {
                 />
               </div>
               <h1 className="sr-only">The Discovery Marketplace Talent Pool</h1>
+              {returning && (
+                <p className="mx-auto max-w-xl rounded-xl border border-primary/30 bg-primary/10 px-4 py-3 text-sm font-medium">
+                  Welcome back, {a.full_name.trim().split(" ")[0]}! Your answers are filled in. Change anything that's new, then
+                  save on the last step.
+                </p>
+              )}
               <p className="mx-auto max-w-2xl text-lg text-muted-foreground md:text-xl">
                 As jobs, consulting gigs, collaborations and referrals come our way, we want to connect them to the gifted
                 people in our community. Share what you do and what you are looking for. It takes about 3 minutes.
@@ -607,7 +644,7 @@ export default function TalentPool() {
                 ) : (
                   <Button type="button" onClick={submit} disabled={submitting || uploading}>
                     {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Join the Talent Pool
+                    {returning ? "Save my profile" : "Join the Talent Pool"}
                   </Button>
                 )}
               </div>

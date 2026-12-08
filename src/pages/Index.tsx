@@ -15,6 +15,7 @@ import { LeadershipTeam } from "@/components/sections/LeadershipTeam";
 import { FAQSection } from "@/components/sections/FAQSection";
 import { NewsletterSection } from "@/components/sections/NewsletterSection";
 import { AboutPreviewSection } from "@/components/sections/AboutPreviewSection";
+import { TalentPoolSection } from "@/components/sections/TalentPoolSection";
 import heroWorship from "@/assets/hero-worship.jpg";
 import communityFellowship from "@/assets/community-fellowship.jpg";
 import eventsConference from "@/assets/events-conference.jpg";
@@ -562,6 +563,9 @@ const Index = () => {
 
       {/* Testimonials */}
       <TestimonialsCarousel />
+
+      {/* Talent Pool */}
+      <TalentPoolSection />
 
       {/* Social Proof Stats */}
       <SocialProofStats />

@@ -57,3 +57,6 @@ verify_jwt = false
 
 [functions.talent-opportunities]
 verify_jwt = false
+
+[functions.talent-outreach]
+verify_jwt = false

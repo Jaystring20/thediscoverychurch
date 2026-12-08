@@ -22,6 +22,8 @@ const communityLinks = [
   { label: "Volunteer", href: "/volunteer" },
   { label: "Give", href: "/give" },
   { label: "Prayer Requests", href: "/prayer" },
+  { label: "Talent Pool", href: "/talent-pool" },
+  { label: "Opportunities", href: "/talent-pool/opportunities" },
 ];
 
 export function Footer() {
