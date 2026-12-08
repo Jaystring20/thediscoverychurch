@@ -29,6 +29,7 @@ import ConsentConfirm from "@/pages/ConsentConfirm";
 import LeaderPortal from "@/pages/LeaderPortal";
 import TwentyOneDays from "@/pages/TwentyOneDays";
 import TalentPool from "@/pages/TalentPool";
+import TalentOpportunities from "@/pages/TalentOpportunities";
 import ConsentUnsubscribe from "@/pages/ConsentUnsubscribe";
 import NotFound from "@/pages/NotFound";
 
@@ -240,6 +241,22 @@ export const AnimatedRoutes = () => {
           element={
             <PageTransition>
               <TalentPool />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/talent-pool/opportunities"
+          element={
+            <PageTransition>
+              <TalentOpportunities />
+            </PageTransition>
+          }
+        />
+        <Route
+          path="/talent-pool/opportunities/:id"
+          element={
+            <PageTransition>
+              <TalentOpportunities />
             </PageTransition>
           }
         />

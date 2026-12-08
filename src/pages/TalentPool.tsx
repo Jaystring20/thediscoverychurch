@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Check, CheckCircle2, FileUp, Loader2, Sparkles, 
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import banner from "@/assets/talent-pool-banner.jpg";
+import { INDUSTRIES, MODES, OPPORTUNITIES, SKILL_SUGGESTIONS } from "@/lib/talentPool";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -25,21 +26,6 @@ const EMPLOYMENT = [
   "Student / Intern",
   "Actively Job Hunting / In Transition",
 ];
-const INDUSTRIES = [
-  "Tech & Software Development",
-  "Product & Design",
-  "Finance & Accounting",
-  "Marketing, Media & Communications",
-  "Human Resources & Operations",
-  "Legal & Compliance",
-  "Healthcare & Life Sciences",
-  "Engineering & Construction",
-  "Education & Training",
-  "Creative Arts & Entertainment",
-  "Consulting & Strategy",
-  "Sales & Business Development",
-  "Other",
-];
 const EXPERIENCE = [
   { value: "Less than 1 year (Entry-level / Intern)", label: "Less than 1 year", hint: "Entry-level / Intern" },
   { value: "1-3 years (Junior / Early Career)", label: "1 to 3 years", hint: "Junior / Early career" },
@@ -53,33 +39,7 @@ const SIDE_WORK = [
   "No, only open to full-time roles",
   "Not currently available for new commitments",
 ];
-const OPPORTUNITIES = [
-  "Full-Time Employment",
-  "Part-Time / Contract Roles",
-  "Freelance / Short-Term Gigs",
-  "Speaking / Teaching / Panelist Opportunities",
-  "Mentorship (Looking to mentor others)",
-  "Mentorship (Looking to be mentored)",
-  "Business Partnerships / Co-founding",
-  "None right now (Just want to be listed in the community directory)",
-];
-const MODES = ["Remote", "Hybrid", "On-site"];
 
-// Suggested skills for each industry, so people can tap instead of type.
-const SKILL_SUGGESTIONS: Record<string, string[]> = {
-  "Tech & Software Development": ["React.js", "Python", "JavaScript", "Node.js", "Cloud (AWS/Azure)", "Data Analysis", "Mobile Apps", "Cybersecurity", "DevOps", "AI / Machine Learning", "Databases / SQL", "No-code Tools"],
-  "Product & Design": ["UI/UX", "Product Management", "Figma", "User Research", "Brand Design", "Prototyping", "Design Systems", "Product Strategy", "Motion Design"],
-  "Finance & Accounting": ["Financial Modeling", "Tax Advisory", "Bookkeeping", "Audit", "Investment Analysis", "Excel", "Budgeting", "Financial Reporting", "Risk Management"],
-  "Marketing, Media & Communications": ["Content Strategy", "Social Media", "Copywriting", "SEO", "PR", "Video Editing", "Digital Ads", "Email Marketing", "Brand Strategy", "Community Management"],
-  "Human Resources & Operations": ["Recruitment", "People Operations", "Payroll", "Project Management", "Supply Chain", "Training & Development", "Employee Relations", "Process Design"],
-  "Legal & Compliance": ["Corporate Law", "Contract Drafting", "Regulatory Compliance", "Data Protection", "Litigation", "Intellectual Property", "Legal Research"],
-  "Healthcare & Life Sciences": ["Clinical Care", "Public Health", "Pharmacy", "Health Research", "Counselling", "Nursing", "Nutrition", "Mental Health"],
-  "Engineering & Construction": ["Civil Engineering", "AutoCAD", "Project Supervision", "Electrical Engineering", "Quantity Surveying", "Mechanical Engineering", "Architecture", "Health & Safety"],
-  "Education & Training": ["Teaching", "Curriculum Design", "Coaching", "Public Speaking", "E-learning", "Tech Training / Bootcamps", "Mentoring", "Facilitation", "Instructional Design", "Tutoring"],
-  "Creative Arts & Entertainment": ["Event Production", "Photography", "Music", "Graphic Design", "Film Making", "Writing", "Content Creation", "Sound Engineering", "Acting / Drama"],
-  "Consulting & Strategy": ["Business Strategy", "Market Research", "Process Improvement", "Change Management", "Business Analysis", "Stakeholder Management"],
-  "Sales & Business Development": ["B2B Sales", "Negotiation", "Partnerships", "CRM", "Account Management", "Lead Generation", "Customer Success"],
-};
 const MAX_INDUSTRIES = 3;
 const MAX_SKILLS = 10;
 
@@ -340,9 +300,14 @@ export default function TalentPool() {
                 We have saved your profile and sent you a confirmation email. When an opportunity matches what you shared,
                 we will reach out.
               </p>
-              <Button asChild variant="outline">
-                <Link to="/">Back to the home page</Link>
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <Button asChild>
+                  <Link to="/talent-pool/opportunities">See open opportunities</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/">Back to the home page</Link>
+                </Button>
+              </div>
             </div>
           ) : (
             <div className="space-y-6 glass-card rounded-2xl p-6 sm:p-8">

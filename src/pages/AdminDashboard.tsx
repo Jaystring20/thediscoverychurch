@@ -20,6 +20,7 @@ import { ContactsManagement } from "@/components/admin/ContactsManagement";
 import { ServiceDayHub } from "@/components/admin/ServiceDayHub";
 import { PeopleToCare } from "@/components/admin/PeopleToCare";
 import { TalentPoolManagement } from "@/components/admin/TalentPoolManagement";
+import { TalentOpportunitiesManagement } from "@/components/admin/TalentOpportunitiesManagement";
 import { PrayerDaysManagement } from "@/components/admin/PrayerDaysManagement";
 
 export default function AdminDashboard() {
@@ -214,7 +215,18 @@ export default function AdminDashboard() {
                 <PeopleToCare />
               </TabsContent>
               <TabsContent value="talent">
-                <TalentPoolManagement />
+                <Tabs defaultValue="people" className="space-y-4">
+                  <TabsList>
+                    <TabsTrigger value="people">People</TabsTrigger>
+                    <TabsTrigger value="opportunities">Opportunities</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="people">
+                    <TalentPoolManagement />
+                  </TabsContent>
+                  <TabsContent value="opportunities">
+                    <TalentOpportunitiesManagement />
+                  </TabsContent>
+                </Tabs>
               </TabsContent>
               <TabsContent value="prayer21">
                 <PrayerDaysManagement />
